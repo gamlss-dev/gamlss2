@@ -21,17 +21,17 @@ website:
         file: man/gamlss2-package.qmd
       - text: Vignettes
         menu:
-        - text: "First steps"
+        - text: "First Steps"
           file: vignettes/firststeps.qmd
-        - text: "Prediction and uncertainty"
-          file: vignettes/prediction.qmd
-        - text: "Forecasting and assessment"
+        - text: "Forecasting and Assessment"
           file: vignettes/topmodels.qmd
-        - text: "Family objects"
+        - text: "Prediction and Uncertainty"
+          file: vignettes/prediction.qmd
+        - text: "Family Objects"
           file: vignettes/families.qmd
-        - text: "Family extensions"
+        - text: "Family Extensions"
           file: vignettes/family_extensions.qmd
-        - text: "Special model terms"
+        - text: "Special Model Terms"
           file: vignettes/specials.qmd
         - text: "Bayesian GAMLSS"
           file: vignettes/bayesian.qmd

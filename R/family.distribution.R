@@ -6,7 +6,7 @@ hasS3method <- function (method, classes) {
 }
 
 ## S3 method for generating a gamlss2.family from a distribution object (from distributions3)
-family.distribution <- function(object, links, score = TRUE, hessian = FALSE, update = FALSE, expected = FALSE, ...) {
+family.distribution <- function(object, links, score = TRUE, hessian = FALSE, update = FALSE, expected = FALSE, initialize = NULL, ...) {
   ## distributions3 class
   cl <- class(object)
   d <- setdiff(cl, "distribution")
@@ -29,11 +29,20 @@ family.distribution <- function(object, links, score = TRUE, hessian = FALSE, up
     create_distribution <- function(par) structure(par, class = cl)
   }
 
-  ## process links
+  ## process links and initialization
   if (is.null(names(links)) || !all(nams %in% names(links))) {
     stop("'links' must be a named vector or list providing links for ", paste(nams, collapse = ", "))
   }
   links <- links[nams]
+  
+  if (!is.null(initialize)) {
+    if (!is.list(initialize) || is.null(names(initialize)) || !all(nams %in% names(initialize))) { ## FIXME: Do we need _all_ parameters in the initialization?
+      warning("'initialize' must be a named list providing initializations for ", paste(nams, collapse = ", "))
+      initialize <- NULL
+    } else {
+      initialize <- initialize[nams]
+    }
+  }
 
   ## score and hessian methods available?
   has_score <- hasS3method("score", d)
@@ -45,6 +54,7 @@ family.distribution <- function(object, links, score = TRUE, hessian = FALSE, up
     hessian = hessian && has_hessian,
     update = update && has_score && has_hessian,
     expected = expected,
+    initialize = initialize,
     create_distribution = create_distribution,
     ...)
 }
@@ -201,7 +211,9 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
   ## family elements that are difficult to infer automatically
   rval$valid.response <- if (is.null(valid.response)) function(x) TRUE else valid.response
   if (!is.null(type)) rval$type <- match.arg(type, c("continuous", "discrete")) ## FIXME: further types allowed?
-  if (!is.null(initialize) && is.list(initialize) && all(names(initialize) %in% nams)) rval$initialize <- initialize
+  if (!is.null(initialize) && is.list(initialize) && all(names(initialize) %in% nams)) { ## FIXME: Is the check of the names correct? See also family.distribution.
+    rval$initialize <- initialize
+  }
 
   ## return classed list
   class(rval) <- "gamlss2.family"
@@ -247,14 +259,21 @@ family.Bernoulli <- function(object, links = NULL, initialize = NULL, ...) {
     valid.response = function(x) all(is.finite(x) & x %in% c(0, 1)), ...)
 }
 
-family.NegativeBinomial <- function(object, links = NULL, initialize = NULL, ...) {
-  nams <- names(as.list(object))
-  if (!is.null(names(links))) nams <- names(links)
-  nams <- if ("mu" %in% nams) c("mu", "size") else c("p", "size") ## FIXME: find way to use mu/size parameters by default
-  if (is.null(links)) links <- if (nams[1L] == "mu") c(mu = "log", size = "log") else c(p = "logit", size = "log")
+## internal convenience function for checking "links" and "initialize" arguments
+.null_or_has_mu <- function(x) is.null(x) || ("mu" %in% names(x))
+
+family.NegativeBinomial <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
+
+  ## switch to regression specification (mu rather than p) by default
+  if (regression && length(object) == 0L && .null_or_has_mu(links) && .null_or_has_mu(initialize)) {
+    object <- structure(list(mu = numeric(), size = numeric()), class = c("NegativeBinomial", "distribution"))
+  }
+
+  ## default links and initialization for all parameters (subset is done in NextMethod)
+  if (is.null(links)) links <- c(p = "logit", mu = "log", size = "log")
   if (is.null(initialize)) {
-    ## Use a mean-dependent upper size bound targeting 1% excess variance.
-    initial <- function(y) {
+    ## use a mean-dependent upper size bound targeting 1% excess variance.
+    initial_size <- function(y) {
       if (!any(y > 0)) return(100)
       mu <- max(mean(y), 1e-8)
       upper <- max(100, 100 * min(mu, .Machine$double.xmax/100))
@@ -270,24 +289,23 @@ family.NegativeBinomial <- function(object, links = NULL, initialize = NULL, ...
     initialize <- list(
       mu = function(y, ...) 0 * y + max(mean(y), 1e-8),
       p = function(y, ...) {
-        size <- initial(y)
+        size <- initial_size(y)
         p <- plogis(log(size) - log(max(mean(y), 1e-8)))
         0 * y + min(1 - .Machine$double.eps, max(.Machine$double.eps, p))
       },
-      size = function(y, ...) 0 * y + initial(y))
-    initialize <- initialize[nams]
+      size = function(y, ...) 0 * y + initial_size(y))
   }
   if (isFALSE(initialize)) initialize <- NULL
-  rval <- NextMethod(object, links = links, initialize = initialize, type = "discrete",
-    valid.response = function(x) all(is.finite(x) & x >= 0 & x == floor(x)), ...)
-  ## Model the mean or probability before the size parameter.
-  rval$names <- intersect(nams, rval$names)
-  rval$links <- rval$links[rval$names]
-  return(rval)
+  
+  ## finite non-negative count?
+  valid_count <- function(x) all(is.finite(x) & x >= 0 & x == floor(x))
+
+  ## pass on to family.distribution
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid_count, ...)
 }
 
 family.Gamma <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
-  if (regression && length(object) == 0L && is.null(links) && is.null(initialize)) {
+  if (regression && length(object) == 0L && .null_or_has_mu(links) && .null_or_has_mu(initialize)) {
     object <- structure(list(mu = numeric(), sigma = numeric()), class = c("GammaR", "distribution"))
     return(family(object, links = NULL, initialize = NULL, ...))
   }
@@ -438,7 +456,7 @@ family.Binomial <- function(object, links = NULL, initialize = NULL, ...) {
 }
 
 family.Exponential <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
-  if (regression && length(object) == 1L && object$rate == 1L && is.null(links) && is.null(initialize)) {
+  if (regression && length(object) == 1L && object$rate == 1L && .null_or_has_mu(links) && .null_or_has_mu(initialize)) {
     object <- structure(list(mu = numeric()), class = c("ExponentialR", "distribution"))
     return(family(object, links = NULL, initialize = NULL, ...))
   }

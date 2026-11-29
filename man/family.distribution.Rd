@@ -22,6 +22,7 @@ package).
   hessian = FALSE,
   update = FALSE,
   expected = FALSE,
+  initialize = NULL,
   ...
 )
 

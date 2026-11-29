@@ -151,14 +151,11 @@ barplot(
 ## count response example using HarzTraffic data
 data("HarzTraffic", package = "gamlss2")
 
-## generate family from distribution object
-fam <- family(NegativeBinomial(mu = 1, size = 1))
-
 ## seasonal count model for motorcycles
 m2 <- gamlss2(
   bikes ~ s(yday, bs = "cc") | s(yday, bs = "cc"),
   data = HarzTraffic,
-  family = fam
+  family = NegativeBinomial
 )
 
 ## summary

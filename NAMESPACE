@@ -26,7 +26,8 @@ importFrom("mvtnorm", "dmvnorm", "rmvnorm")
 
 importFrom("distributions3", "variance", "pdf", "cdf", "skewness",
   "kurtosis", "random", "is_continuous", "is_discrete", "prodist",
-  "log_pdf", "log_likelihood", "support", "score", "hessian")
+  "log_pdf", "log_likelihood", "support", "score", "hessian",
+  "Normal")
 
 export(
   "ALD",

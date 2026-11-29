@@ -61,6 +61,11 @@ special_terms <- function(x, data, binning = FALSE, digits = Inf, ...)
         changed <- TRUE
       }
 
+      ## Resolve neural-network terms independently of masked n() functions,
+      ## while retaining the formula environment for their control arguments.
+      if(sjpc == "n")
+        sjp[[1L]] <- n
+
       sj <- if(sjpc == "n" && !is.null(dots$formula.env)) {
         eval(sjp, envir = if(binj) dj else data, enclos = dots$formula.env)
       } else {

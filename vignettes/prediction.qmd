@@ -15,6 +15,7 @@ vignette: >
   %\VignetteDepends{gamlss2}
   %\VignetteKeywords{prediction, uncertainty, distributional regression}
   %\VignettePackage{gamlss2}
+  %\VignetteEncoding{UTF-8}
 ---
 
 A fitted `gamlss2` model predicts the entire conditional response distribution.

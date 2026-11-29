@@ -14,6 +14,7 @@ vignette: >
   %\VignetteDepends{gamlss2}
   %\VignetteKeywords{distributional regression, family objects, truncation, censoring, inflation}
   %\VignettePackage{gamlss2}
+  %\VignetteEncoding{UTF-8}
 ---
 
 A response distribution should reflect how the observations were obtained.

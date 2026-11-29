@@ -15,6 +15,7 @@ vignette: >
   %\VignetteDepends{gamlss2}
   %\VignetteKeywords{Bayesian distributional regression, MCMC}
   %\VignettePackage{gamlss2}
+  %\VignetteEncoding{UTF-8}
 ---
 
 Generalized additive models for location, scale, and shape can be estimated by

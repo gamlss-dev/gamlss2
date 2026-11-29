@@ -645,7 +645,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code class="language-R">gamlss2(formula, ...)
 
 ## S3 method for class 'formula'
-gamlss2(formula, data, family = NO,
+gamlss2(formula, data, family = Normal,
   subset, na.action, weights, offset, start = NULL,
   knots = NULL, control = gamlss2_control(...), ...)
 
@@ -677,7 +677,7 @@ A data frame, list, or environment containing the variables in the model. If not
 <code id="family">family</code>
 </td>
 <td>
-A <code>gamlss.family</code> or <code>gamlss2.family</code> object defining the response distribution and the link functions of its parameters.
+A <span class="pkg">distributions3</span> distribution object or constructor (default <code>Normal</code>) from which the family is created, or a <code>gamlss2.family</code> object.
 </td>
 </tr>
 <tr>
@@ -751,9 +751,6 @@ Arguments passed to <code>gamlss2_control</code>.
 <p>The function <code>gamlss2()</code> is the main entry point for fitting distributional regression models in <span class="pkg">gamlss2</span>.</p>
 <ul>
 <li>
-<p>The response distribution is specified through a family object, either from <span class="pkg">gamlss.dist</span> or created as a <code>gamlss2.family</code> object.</p>
-</li>
-<li>
 <p>By default, estimation is carried out with the <code>RS</code> algorithm. The optimizer can be changed through <code>gamlss2_control</code>. A family object may also provide its own optimizer.</p>
 </li>
 <li>
@@ -790,48 +787,47 @@ Arguments passed to <code>gamlss2_control</code>.
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> Ozone <span class="sc">~</span> <span class="fu">s</span>(Temp) <span class="sc">+</span> <span class="fu">s</span>(Wind) <span class="sc">|</span> <span class="fu">s</span>(Temp)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="do">## estimate model</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(f, <span class="at">data =</span> air, <span class="at">family =</span> GA)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(f, <span class="at">data =</span> air, <span class="at">family =</span> Gamma)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = 934.9808 eps = 0.150303     
-GAMLSS-RS iteration  2: Global Deviance = 927.3127 eps = 0.008201     
-GAMLSS-RS iteration  3: Global Deviance = 924.8517 eps = 0.002653     
-GAMLSS-RS iteration  4: Global Deviance = 925.5146 eps = 0.000716     
-GAMLSS-RS iteration  5: Global Deviance = 926.9917 eps = 0.001595     
-GAMLSS-RS iteration  6: Global Deviance = 928.0621 eps = 0.001154     
-GAMLSS-RS iteration  7: Global Deviance = 928.6793 eps = 0.000665     
-GAMLSS-RS iteration  8: Global Deviance = 928.9916 eps = 0.000336     
-GAMLSS-RS iteration  9: Global Deviance = 929.1382 eps = 0.000157     
-GAMLSS-RS iteration 10: Global Deviance = 929.2117 eps = 0.000079     
-GAMLSS-RS iteration 11: Global Deviance = 929.2443 eps = 0.000035     
-GAMLSS-RS iteration 12: Global Deviance = 929.2588 eps = 0.000015     
-GAMLSS-RS iteration 13: Global Deviance = 929.2643 eps = 0.000005     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 955.5719 eps = 0.131590     
+GAMLSS-RS iteration  2: Global Deviance = 947.5833 eps = 0.008360     
+GAMLSS-RS iteration  3: Global Deviance = 947.358 eps = 0.000237     
+GAMLSS-RS iteration  4: Global Deviance = 946.3136 eps = 0.001102     
+GAMLSS-RS iteration  5: Global Deviance = 945.2432 eps = 0.001131     
+GAMLSS-RS iteration  6: Global Deviance = 943.8286 eps = 0.001496     
+GAMLSS-RS iteration  7: Global Deviance = 942.2717 eps = 0.001649     
+GAMLSS-RS iteration  8: Global Deviance = 941.3593 eps = 0.000968     
+GAMLSS-RS iteration  9: Global Deviance = 942.2644 eps = 0.000961     
+GAMLSS-RS iteration 10: Global Deviance = 942.4317 eps = 0.000177     
+GAMLSS-RS iteration 11: Global Deviance = 942.3489 eps = 0.000087     
+GAMLSS-RS iteration 12: Global Deviance = 942.3481 eps = 0.000000     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="do">## model summary</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
-gamlss2(formula = f, data = air, family = GA)
+gamlss2(formula = f, data = air, family = Gamma)
 ---
-Family: GA(log(mu), log(sigma)) 
+Family: GammaR(log(mu), log(sigma)) 
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.55382    0.04386   81.02   &lt;2e-16 ***
-sigma.(Intercept) -0.87025    0.06335  -13.74   &lt;2e-16 ***
+mu.(Intercept)     3.54754    0.04536   78.21   &lt;2e-16 ***
+sigma.(Intercept) -0.81488    0.06426  -12.68   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                  edf Ref.df  Chi.sq   p-value    
-mu.s(Temp)    4.4762 5.4458 387.949 &lt; 2.2e-16 ***
-mu.s(Wind)    1.0718 1.1404  33.078 &lt; 2.2e-16 ***
-sigma.s(Temp) 3.9513 4.9014  55.741 &lt; 2.2e-16 ***
+mu.s(Temp)    3.3827 4.2204 262.989 &lt; 2.2e-16 ***
+mu.s(Wind)    1.5689 1.9643  43.842 &lt; 2.2e-16 ***
+sigma.s(Temp) 1.8343 2.2937  22.928 2.445e-05 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 116 df =  11.5 res.df =  104.5
-Deviance = 929.2643 Null Dev. Red. = 14.2%
-AIC = 952.263 elapsed =  0.39sec</code></pre>
+n = 116 df =  8.79 res.df =  107.21
+Deviance = 942.3481 Null Dev. Red. = 12.99%
+AIC = 959.9199 elapsed =  0.27sec</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="do">## plot parameter-specific effects</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m1, <span class="at">which =</span> <span class="st">"effects"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -856,12 +852,12 @@ AIC = 952.263 elapsed =  0.39sec</code></pre>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">head</span>(par))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        mu     sigma
-1 22.86957 0.4849417
-2 23.62326 0.5090063
-3 20.71022 0.5219236
-4 16.65926 0.6021705
-6 16.22035 0.4917132
-7 20.78846 0.5063877</code></pre>
+1 22.86717 0.6081630
+2 25.19418 0.5611616
+3 21.16158 0.5414091
+4 15.63745 0.6709633
+6 14.90887 0.6188527
+7 20.12000 0.6304585</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="do">## create new data:</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="do">## vary temperature while holding wind constant</span></span>
@@ -920,44 +916,46 @@ AIC = 952.263 elapsed =  0.39sec</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="do">## count response example using HarzTraffic data</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"HarzTraffic"</span>, <span class="at">package =</span> <span class="st">"gamlss2"</span>)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="do">## seasonal count model for motorcycles</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  bikes <span class="sc">~</span> <span class="fu">s</span>(yday, <span class="at">bs =</span> <span class="st">"cc"</span>) <span class="sc">|</span> <span class="fu">s</span>(yday, <span class="at">bs =</span> <span class="st">"cc"</span>),</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> HarzTraffic,</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> NBI</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="do">## generate family from distribution object</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>fam <span class="ot">&lt;-</span> <span class="fu">family</span>(<span class="fu">NegativeBinomial</span>(<span class="at">mu =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">1</span>))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="do">## seasonal count model for motorcycles</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  bikes <span class="sc">~</span> <span class="fu">s</span>(yday, <span class="at">bs =</span> <span class="st">"cc"</span>) <span class="sc">|</span> <span class="fu">s</span>(yday, <span class="at">bs =</span> <span class="st">"cc"</span>),</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> HarzTraffic,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> fam</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = 10163.0634 eps = 0.148403     
-GAMLSS-RS iteration  2: Global Deviance = 10151.0415 eps = 0.001182     
-GAMLSS-RS iteration  3: Global Deviance = 10150.8407 eps = 0.000019     
-GAMLSS-RS iteration  4: Global Deviance = 10150.7454 eps = 0.000009     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 10159.0354 eps = 0.125501     
+GAMLSS-RS iteration  2: Global Deviance = 10152.6851 eps = 0.000625     
+GAMLSS-RS iteration  3: Global Deviance = 10152.671 eps = 0.000001     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="do">## summary</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
 gamlss2(formula = bikes ~ s(yday, bs = "cc") | s(yday, bs = "cc"), 
-    data = HarzTraffic, family = NBI)
+    data = HarzTraffic, family = fam)
 ---
-Family: NBI(log(mu), log(sigma)) 
+Family: NegativeBinomial(log(mu), log(size)) 
 *--------
 Coefficients:
-                  Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.99888    0.05059  79.037   &lt;2e-16 ***
-sigma.(Intercept)  0.46596    0.05269   8.844   &lt;2e-16 ***
+                 Estimate Std. Error t value Pr(&gt;|t|)    
+mu.(Intercept)    4.00753    0.05172  77.482   &lt;2e-16 ***
+size.(Intercept) -0.46720    0.04871  -9.591   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
-                 edf Ref.df  Chi.sq   p-value    
-mu.s(yday)    7.1494 7.7546 4175.58 &lt; 2.2e-16 ***
-sigma.s(yday) 5.9745 7.0023  387.07 &lt; 2.2e-16 ***
+                edf Ref.df Chi.sq   p-value    
+mu.s(yday)   6.3983 7.2845 4076.7 &lt; 2.2e-16 ***
+size.s(yday) 5.7745 6.8340  488.2 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 1057 df =  15.12 res.df =  1041.88
-Deviance = 10150.7454 Null Dev. Red. = 12.62%
-AIC = 10180.9933 elapsed =  0.10sec</code></pre>
+n = 1057 df =  14.17 res.df =  1042.83
+Deviance = 10152.671 Null Dev. Red. = 12.6%
+AIC = 10181.0166 elapsed =  0.10sec</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="do">## effect plots</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

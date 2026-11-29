@@ -20,7 +20,7 @@
 \usage{
 gamlss2(formula, \dots)
 
-\method{gamlss2}{formula}(formula, data, family = NO,
+\method{gamlss2}{formula}(formula, data, family = Normal,
   subset, na.action, weights, offset, start = NULL,
   knots = NULL, control = gamlss2_control(\dots), \dots)
 
@@ -36,8 +36,9 @@ gamlss2(formula, \dots)
   \item{data}{A data frame, list, or environment containing the variables in the model.
     If not found in \code{data}, the variables are taken from \code{environment(formula)},
     typically the environment from which \code{gamlss2()} is called.}
-  \item{family}{A \code{gamlss.family} or \code{gamlss2.family} object defining
-    the response distribution and the link functions of its parameters.}
+  \item{family}{A \pkg{distributions3} distribution object or constructor
+    (default \code{\link[distributions3]{Normal}}) from which the family is
+    created, or a \code{\link{gamlss2.family}} object.}
   \item{subset}{An optional vector specifying a subset of observations to be used
     in the fitting process.}
   \item{na.action}{\code{NA} processing for setting up the \code{\link[stats]{model.frame}}.}
@@ -59,8 +60,6 @@ gamlss2(formula, \dots)
   The function \code{gamlss2()} is the main entry point for fitting distributional
   regression models in \pkg{gamlss2}.
   \itemize{
-    \item The response distribution is specified through a family object, either
-      from \pkg{gamlss.dist} or created as a \code{\link{gamlss2.family}} object.
     \item By default, estimation is carried out with the \code{\link{RS}} algorithm.
       The optimizer can be changed through \code{\link{gamlss2_control}}. A family
       object may also provide its own optimizer.
@@ -92,7 +91,7 @@ hist(air$Ozone)
 f <- Ozone ~ s(Temp) + s(Wind) | s(Temp)
 
 ## estimate model
-m1 <- gamlss2(f, data = air, family = GA)
+m1 <- gamlss2(f, data = air, family = Gamma)
 
 ## model summary
 summary(m1)
@@ -152,11 +151,14 @@ barplot(
 ## count response example using HarzTraffic data
 data("HarzTraffic", package = "gamlss2")
 
+## generate family from distribution object
+fam <- family(NegativeBinomial(mu = 1, size = 1))
+
 ## seasonal count model for motorcycles
 m2 <- gamlss2(
   bikes ~ s(yday, bs = "cc") | s(yday, bs = "cc"),
   data = HarzTraffic,
-  family = NBI
+  family = fam
 )
 
 ## summary

@@ -1,4 +1,5 @@
 ^R/GA\.R$
+^man/Gaussian\.Rd$
 ^inst/tests\.qmd$
 ^inst/SGT\.R$
 ^inst/disttests\.R$

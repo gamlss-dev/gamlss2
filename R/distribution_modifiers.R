@@ -54,14 +54,16 @@
   fml <- names(formals(cdf))
   args <- list(par = par, y = y)
   direct.tail <- "lower.tail" %in% fml || "..." %in% fml
-  direct.log <- "log.p" %in% fml || "log" %in% fml
+  ## Prefer explicit log arguments: legacy wrappers translate log to log.p
+  ## themselves. Other wrappers can forward log.p through their dots.
+  log.arg <- if("log.p" %in% fml) "log.p" else
+    if("log" %in% fml) "log" else if("..." %in% fml) "log.p" else NULL
+  direct.log <- !is.null(log.arg)
 
   if(direct.tail)
     args$lower.tail <- lower.tail
-  if("log.p" %in% fml)
-    args$log.p <- log.p && (lower.tail || direct.tail)
-  else if("log" %in% fml)
-    args$log <- log.p && (lower.tail || direct.tail)
+  if(direct.log)
+    args[[log.arg]] <- log.p && (lower.tail || direct.tail)
 
   dots <- list(...)
   dots[c("par", "y", "lower.tail", "log.p", "log")] <- NULL
@@ -69,11 +71,13 @@
 
   if(!direct.tail && !lower.tail) {
     if(direct.log && log.p) {
-      args[[if("log.p" %in% fml) "log.p" else "log"]] <- FALSE
+      args[[log.arg]] <- FALSE
       value <- as.numeric(do.call(cdf, c(args, dots)))
     }
     value <- pmin(pmax(value, 0), 1)
     value <- if(log.p) log1p(-value) else 1 - value
+  } else if(log.p && !direct.log) {
+    value <- log(value)
   }
 
   value

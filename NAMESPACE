@@ -30,7 +30,6 @@ importFrom("distributions3", "variance", "pdf", "cdf", "skewness",
 
 export(
   "ALD",
-  "Gaussian",
   "fake_formula",
   "gamlss2",
   "gamlss2.formula",

@@ -219,7 +219,21 @@ family.Normal <- function(object, links = NULL, initialize = NULL, ...) {
     mu = function(y, ...) y/2 + mean(y)/2,
     sigma = function(y, ...) 0 * y + initial_scale(y))
   if (isFALSE(initialize)) initialize <- NULL
-  NextMethod(object, links = links, initialize = initialize, ...)
+  rval <- NextMethod(object, links = links, initialize = initialize, ...)
+
+  ## The C update assumes identity/log links and parameters ordered mu, sigma.
+  ## Leave explicit derivative settings (including positional ones) untouched.
+  default_derivatives <- function(score, hessian, update, expected, ...) {
+    missing(score) && missing(hessian) && missing(update) && missing(expected)
+  }
+  link_spec <- as.list(links)
+  if (!is.null(names(link_spec))) link_spec <- link_spec[c("mu", "sigma")]
+  if (do.call(default_derivatives, list(...)) &&
+      identical(rval$names, c("mu", "sigma")) &&
+      identical(unname(link_spec), list("identity", "log"))) {
+    rval$update <- update_Gaussian
+  }
+  return(rval)
 }
 
 family.Poisson <- function(object, links = NULL, initialize = NULL, ...) {

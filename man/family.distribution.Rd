@@ -113,6 +113,12 @@ dedicated methods for specific classes such as \code{GAMLSS} or \code{Normal} et
 define further family elements for which no standard generic functions are available
 (e.g., the \code{links} or \code{initialize} functions) and then call the 
 \code{distributions3_family} workhorse function.
+
+For \code{Normal}, the default identity link for \code{mu} and log link for
+\code{sigma} use the compiled Fisher-scoring update of \code{\link{Gaussian}}.
+Other links, including user-supplied link objects, retain the generic derivative
+path. Explicitly supplying any of \code{score}, \code{hessian}, \code{update}, or
+\code{expected} also retains the generic path and its requested settings.
 }
 
 \value{

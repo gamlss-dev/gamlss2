@@ -53,7 +53,7 @@
 f <- dist ~ s(speed) | 1
 
 ## estimate model
-m1 <- gamlss2(f, data = cars, family = GA)
+m1 <- gamlss2(f, data = cars, family = Gamma)
 
 ## total deviance
 deviance(m1)
@@ -66,7 +66,7 @@ sum(di)
 deviance(m1)
 
 ## compare two models
-m2 <- gamlss2(dist ~ s(speed) | s(speed), data = cars, family = GA)
+m2 <- gamlss2(dist ~ s(speed) | s(speed), data = cars, family = Gamma)
 deviance(m1, m2)
 
 ## compare observation-wise deviance contributions

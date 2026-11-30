@@ -130,14 +130,17 @@ data("HarzTraffic", package = "gamlss2")
 ## specify the model formula
 f <- bikes ~ s(yday, bs = "cc") + s(temp) + s(rain) | .
 
+## generate family from distribution object
+fam <- family(NegativeBinomial(mu = 1, size = 1))
+
 ## estimate model using RS (default)
-m1 <- gamlss2(f, data = HarzTraffic, family = NBI, optimizer = RS)
+m1 <- gamlss2(f, data = HarzTraffic, family = fam, optimizer = RS)
 
 ## now with CG
-m2 <- gamlss2(f, data = HarzTraffic, family = NBI, optimizer = CG)
+m2 <- gamlss2(f, data = HarzTraffic, family = fam, optimizer = CG)
 
 ## first 2 RS iterations and afterwards switch to CG
-m3 <- gamlss2(f, data = HarzTraffic, family = NBI, CG = 3)
+m3 <- gamlss2(f, data = HarzTraffic, family = fam, CG = 3)
 }}
 
 \keyword{models}

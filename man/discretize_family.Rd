@@ -56,7 +56,7 @@ breaks <- c(-Inf, -1, 0, 1, Inf)
 values <- 0:3
 
 ## discretize a normal family
-fam <- discretize_family(NO, breaks = breaks, values = values)
+fam <- discretize_family(Normal, breaks = breaks, values = values)
 
 ## simulate data whose location depends on x
 set.seed(6020)
@@ -81,7 +81,7 @@ plot(m)
 d <- predict(m)
 head(pdf(d, y))
 
-## predict median
+## fitted median
 p <- quantile(d, probs = 0.5)
 plot(y ~ x, data = df)
 lines(p ~ x, lwd = 2, col = 4)

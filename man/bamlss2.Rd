@@ -55,7 +55,7 @@ set.seed(123)
 m <- bamlss2(
   Ozone ~ s(Temp) + s(Wind) | s(Temp),
   data = air,
-  family = GA
+  family = Gamma
 )
 
 ## posterior summary

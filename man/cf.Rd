@@ -36,8 +36,7 @@ air <- subset(airquality, !is.na(Ozone))
 set.seed(6020)
 m <- gamlss2(
   Ozone ~ cf(Temp, minsplit = 2L, minbucket = 2L, alpha = 0.1) | .,
-  data = air,
-  family = GA
+  data = air, family = Gamma
 )
 
 plot(m)

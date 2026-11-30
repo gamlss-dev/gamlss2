@@ -241,7 +241,9 @@ family.Poisson <- function(object, links = NULL, initialize = NULL, ...) {
   if (is.null(initialize)) initialize <- list(
     lambda = function(y, ...) pmax(y/2 + mean(y)/2, 1e-8))
   if (isFALSE(initialize)) initialize <- NULL
-  NextMethod(object, links = links, initialize = initialize, ...)
+  NextMethod(object, links = links, initialize = initialize,
+    type = "discrete",
+    valid.response = function(x) all(is.finite(x) & x >= 0 & x == floor(x)), ...)
 }
 
 family.Bernoulli <- function(object, links = NULL, initialize = NULL, ...) {

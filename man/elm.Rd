@@ -93,10 +93,10 @@ d <- subset(SpirometryUS, gender == "female")
 ## the default sampler is deterministic; set
 ## a seed only for sampler = "random"
 ## formula for all 4 parameters
-f <- fev1 ~ elm(age,k=100,a="tanh") | . | . | .
+f <- fev1 ~ elm(age,k=100,a="tanh") | .
 
 ## estimate model
-m <- gamlss2(f, data = d, family = BCT)
+m <- gamlss2(f, data = d, family = Gamma)
 
 ## estimated effects
 plot(m)
@@ -113,9 +113,9 @@ matlines(d$age[i], fit[i, ],
 
 ## main effects and interactions
 f <- fev1 ~ s(age) + s(height) + s(weight) +
-  elm(~age+height+weight,k=200) | . | . | .
+  elm(~age+height+weight,k=200) | .
 
-m <- gamlss2(f, data = d, family = BCT)
+m <- gamlss2(f, data = d, family = Gamma)
 
 ## summary to inspect effect of interactions
 ## of the elm()s
@@ -123,9 +123,6 @@ summary(m)
 
 ## plot main effects
 plot(m)
-
-## quantile residuals
-plot(m, which = "resid")
 
 ## prediction is handled automatically via
 ## the special term interface

@@ -91,14 +91,14 @@ set.seed(123)
 cv1 <- cv_gamlss2(
   Ozone ~ s(Temp),
   data = air,
-  family = GA, maxit = 100
+  family = Gamma, maxit = 100
 )
 
 ## now, add effects
 cv2 <- cv_gamlss2(
   Ozone ~ s(Temp) + s(Wind) | s(Temp),
   data = air,
-  family = GA,
+  family = Gamma,
   folds = cv1$fold, maxit = 100
 )
 
@@ -108,7 +108,7 @@ sum(cv2$score)
 
 ## evaluate folds with two workers, reusing the same fold assignments
 cv_parallel <- cv_gamlss2(
-  Ozone ~ s(Temp), data = air, family = GA,
+  Ozone ~ s(Temp), data = air, family = Gamma,
   folds = cv1$fold, maxit = 100, cores = 2L
 )
 sum(cv_parallel$score)

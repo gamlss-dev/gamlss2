@@ -83,9 +83,10 @@ jr(object, trace = TRUE, ...)
 }
 
 \examples{\dontrun{
-m <- gamlss2(dist ~ s(speed), data = cars, family = NO)
+m <- gamlss2(dist ~ s(speed), data = cars, family = Normal)
 m <- jr(m)
 vcov(m, unconditional = TRUE)
 }}
 
 \keyword{models}
+

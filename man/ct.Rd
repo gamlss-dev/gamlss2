@@ -33,12 +33,13 @@ ct(formula, ...)
 }
 
 \examples{\dontrun{
-m <- gamlss2(
-  mag ~ ct(depth) | .,
-  data = quakes,
-  family = truncate_family(NO, lower = 3.99)
-)
+## generate truncated normal family
+fam <- truncate_family(Normal, lower = 3.99)
 
+## estimate model
+m <- gamlss2(mag ~ ct(depth) | ., data = quakes, family = fam)
+
+## plot estimated trees
 plot(m)
 
 ## predicted distributions and quantiles

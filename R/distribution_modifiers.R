@@ -112,6 +112,27 @@
   as.numeric(do.call(quantile, c(args, dots)))
 }
 
+.modifier_call_random <- function(family, par, n, ...)
+{
+  if(!is.numeric(n) || length(n) != 1L || !is.finite(n) || n < 0 ||
+      n != floor(n) || n > .Machine$integer.max)
+    stop("'n' must be a nonnegative integer", call. = FALSE)
+  n <- as.integer(n)
+  if(!n) return(numeric())
+
+  ## Family RNGs can return n draws per parameter row. Match parameters to
+  ## probabilities instead, so modifiers return n elementwise draws.
+  par <- .modifier_subset(par, seq_len(n), n)
+  value <- if(is.function(family$quantile)) {
+    .modifier_call_quantile(family, par, stats::runif(n), ...)
+  } else {
+    as.numeric(family$random(par = par, n = n, ...))
+  }
+  if(length(value) != n)
+    stop("the base family must return one value per observation", call. = FALSE)
+  value
+}
+
 .modifier_mass <- function(family, par, y, log = FALSE, ...)
 {
   if(is.function(family$mass))
@@ -305,7 +326,7 @@
 }
 
 ## Construct the push-forward by a fixed monotone transformation.
-transform_family <- function(family = NO, transform, inverse,
+transform_family <- function(family = Normal, transform, inverse,
   log_jacobian, increasing = TRUE, support = c(-Inf, Inf),
   valid.response = NULL, name = NULL)
 {
@@ -380,7 +401,7 @@ transform_family <- function(family = NO, transform, inverse,
   }
 
   fam$random <- function(par, n, ...)
-    transform(family$random(par = par, n = n, ...))
+    transform(.modifier_call_random(family, par, n, ...))
   fam$valid.response <- function(y) all(is.na(y) | valid.response(y))
   fam$initialize <- .modifier_initialize(family, inverse)
   fam$score <- lapply(family$score, function(fun) {
@@ -409,7 +430,7 @@ transform_family <- function(family = NO, transform, inverse,
 }
 
 ## Logistic push-forward of a continuous family.
-logit_family <- function(family = NO)
+logit_family <- function(family = Normal)
 {
   transform_family(
     family = family,
@@ -423,7 +444,7 @@ logit_family <- function(family = NO)
 }
 
 ## Construct a family conditioned to fixed, possibly observation-specific intervals.
-truncate_family <- function(family = NO, lower = -Inf, upper = Inf,
+truncate_family <- function(family = Normal, lower = -Inf, upper = Inf,
   include = c(FALSE, TRUE), numhessian = FALSE)
 {
   family <- complete_family(family)
@@ -659,7 +680,7 @@ truncate_family <- function(family = NO, lower = -Inf, upper = Inf,
 }
 
 ## Construct the observed law after fixed-boundary or right censoring.
-censor_family <- function(family = NO, lower = -Inf, upper = Inf)
+censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
 {
   family <- complete_family(family)
   if(length(lower) != 1L || length(upper) != 1L || is.na(lower) ||
@@ -711,7 +732,7 @@ censor_family <- function(family = NO, lower = -Inf, upper = Inf)
     pmin(pmax(family$quantile(par = par, p = probability, ...), lower), upper)
   }
   fam$random <- function(par, n, ...)
-    pmin(pmax(family$random(par = par, n = n, ...), lower), upper)
+    pmin(pmax(.modifier_call_random(family, par, n, ...), lower), upper)
   fam$mass <- function(par, y, log = FALSE, ...) {
     n <- max(length(y), .modifier_rows(par))
     yy <- .modifier_recycle(y, n)
@@ -810,7 +831,7 @@ censor_family <- function(family = NO, lower = -Inf, upper = Inf)
       family, par, p, lower.tail = lower.tail, log.p = log.p, ...
     )
   fam$random <- function(par, n, ...)
-    family$random(par = par, n = n, ...)
+    .modifier_call_random(family, par, n, ...)
 
   links <- .modifier_links(family)
   fam$score <- list()
@@ -865,7 +886,7 @@ censor_family <- function(family = NO, lower = -Inf, upper = Inf)
 }
 
 ## Add one or more explicit point masses to a base family.
-inflate_family <- function(family = NO, at = 0)
+inflate_family <- function(family = Normal, at = 0)
 {
   family <- complete_family(family)
   if(!is.numeric(at) || !length(at) || anyNA(at) ||
@@ -1010,7 +1031,7 @@ inflate_family <- function(family = NO, at = 0)
     value <- rep.int(NA_real_, n)
     base <- component == 0L
     if(any(base))
-      value[base] <- family$random(
+      value[base] <- .modifier_call_random(family,
         par = .modifier_subset(base.parameters(par), base, n),
         n = sum(base), ...
       )
@@ -1148,7 +1169,7 @@ inflate_family <- function(family = NO, at = 0)
 }
 
 ## Add a hurdle and condition the base component away from that point.
-hurdle_family <- function(family = PO, at = 0)
+hurdle_family <- function(family = Poisson, at = 0)
 {
   family <- complete_family(family)
   if(!is.numeric(at) || length(at) != 1L || is.na(at) || !is.finite(at))
@@ -1267,7 +1288,7 @@ hurdle_family <- function(family = PO, at = 0)
 }
 
 ## Coarsen a base law into fixed adjacent intervals.
-discretize_family <- function(family = NO, breaks,
+discretize_family <- function(family = Normal, breaks,
   values = seq_len(length(breaks) - 1L), right = TRUE)
 {
   family <- complete_family(family)
@@ -1394,7 +1415,7 @@ discretize_family <- function(family = NO, breaks,
 }
 
 ## Round a continuous base law to a fixed number of decimal digits.
-round_family <- function(family = NO, digits = 0L)
+round_family <- function(family = Normal, digits = 0L)
 {
   family <- complete_family(family)
   if(!identical(tolower(family$type[1L]), "continuous"))
@@ -1444,7 +1465,7 @@ round_family <- function(family = NO, digits = 0L)
     round(family$quantile(par = par, p = probability, ...), digits)
   }
   fam$random <- function(par, n, ...)
-    round(family$random(par = par, n = n, ...), digits)
+    round(.modifier_call_random(family, par, n, ...), digits)
   fam$score <- fam$hessian <- fam$update <- NULL
   fam$map2par <- family$map2par
   fam$log_likelihood <- function(par, y, ...)

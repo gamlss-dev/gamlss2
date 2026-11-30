@@ -20,28 +20,28 @@
 }
 
 \usage{
-transform_family(family = NO, transform, inverse, log_jacobian,
+transform_family(family = Normal, transform, inverse, log_jacobian,
   increasing = TRUE, support = c(-Inf, Inf), valid.response = NULL,
   name = NULL)
 
-logit_family(family = NO)
+logit_family(family = Normal)
 
-truncate_family(family = NO, lower = -Inf, upper = Inf,
+truncate_family(family = Normal, lower = -Inf, upper = Inf,
   include = c(FALSE, TRUE), numhessian = FALSE)
 
-censor_family(family = NO, lower = -Inf, upper = Inf)
+censor_family(family = Normal, lower = -Inf, upper = Inf)
 
-inflate_family(family = NO, at = 0)
+inflate_family(family = Normal, at = 0)
 
-hurdle_family(family = PO, at = 0)
+hurdle_family(family = Poisson, at = 0)
 
-round_family(family = NO, digits = 0L)
+round_family(family = Normal, digits = 0L)
 }
 
 \arguments{
   \item{family}{
-    A distribution family accepted by the \pkg{gamlss2} family
-    infrastructure, such as \code{NO} or \code{PO}, or another modified
+    A distribution or family accepted by the \pkg{gamlss2} family
+    infrastructure, such as \code{Normal} or \code{Poisson}, or another modified
     family.
   }
   \item{transform}{
@@ -182,26 +182,16 @@ n <- 300
 x <- sort(runif(n, -3, 3))
 
 ## logistic transformation of a normal distribution
-fam <- logit_family(NO)
+fam <- logit_family(Normal)
 y <- fam$random(list(mu = sin(x), sigma = exp(-1 + cos(x))), n)
 hist(y)
 m <- gamlss2(y ~ s(x) | s(x), family = fam)
 plot(m)
 
 ## zero-truncated Poisson distribution
-fam <- truncate_family(PO, lower = 0)
-y <- fam$random(list(mu = exp(1/2 + sin(x))), n)
+fam <- truncate_family(Poisson, lower = 0)
+y <- fam$random(list(lambda = exp(1/2 + sin(x))), n)
 m <- gamlss2(y ~ s(x), family = fam)
-plot(x, y)
-
-## observation-specific truncation intervals
-lower <- 10 + 2 * sin(x)
-upper <- 30 + cos(x)
-fam <- truncate_family(TF, lower = lower, upper = upper)
-y <- fam$random(list(mu = 20 + 2 * sin(x), sigma = 3, nu = 8), n)
-m <- gamlss2(y ~ s(x) | 1 | 1, family = fam,
-  start = list(nu = 8), fixed = c(nu = TRUE))
-quantile(m, probs = c(0.1, 0.5, 0.9))
 
 ## small helper for plotting fitted quantiles
 fq <- function(model) {
@@ -214,8 +204,19 @@ fq <- function(model) {
 plot(x, y)
 fq(m)
 
+## observation-specific truncation intervals
+lower <- 10 + 2 * sin(x)
+upper <- 30 + cos(x)
+fam <- truncate_family(Normal, lower = lower, upper = upper)
+y <- fam$random(list(mu = 20 + 2 * sin(x), sigma = 3), n)
+m <- gamlss2(y ~ s(x) | 1, family = fam)
+head(quantile(m, probs = c(0.1, 0.5, 0.9)))
+
+plot(x, y)
+fq(m)
+
 ## normal distribution censored at both boundaries
-fam <- censor_family(NO, lower = -1, upper = 1)
+fam <- censor_family(Normal, lower = -1, upper = 1)
 y <- fam$random(list(mu = sin(x), sigma = exp(-1 + cos(x))), n)
 hist(y)
 m <- gamlss2(y ~ s(x) | s(x), family = fam)
@@ -224,9 +225,9 @@ plot(x, y)
 fq(m)
 
 ## zero-inflated Poisson distribution
-fam <- inflate_family(PO, at = 0)
+fam <- inflate_family(Poisson, at = 0)
 ## pi1 is the added-mass odds; its mixture probability is plogis(cos(x))
-y <- fam$random(list(mu = exp(1/2 + sin(x)), pi1 = exp(-1 + cos(x))), n)
+y <- fam$random(list(lambda = exp(1/2 + sin(x)), pi1 = exp(-1 + cos(x))), n)
 barplot(table(y))
 m <- gamlss2(y ~ s(x) | s(x), family = fam)
 plot(m)
@@ -234,9 +235,9 @@ plot(x, y)
 fq(m)
 
 ## zero-hurdle Poisson distribution
-fam <- hurdle_family(PO, at = 0)
+fam <- hurdle_family(Poisson, at = 0)
 ## pi1 is the hurdle odds; the probability of zero is plogis(cos(x))
-y <- fam$random(list(mu = exp(1/2 + sin(x)), pi1 = exp(cos(x))), n)
+y <- fam$random(list(lambda = exp(1/2 + sin(x)), pi1 = exp(cos(x))), n)
 barplot(table(y))
 m <- gamlss2(y ~ s(x) | s(x), family = fam)
 plot(m)
@@ -244,7 +245,7 @@ plot(x, y)
 fq(m)
 
 ## decimal rounding
-fam <- round_family(NO, digits = 1)
+fam <- round_family(Normal, digits = 1)
 y <- fam$random(list(mu = sin(x), sigma = exp(-1 + cos(x))), n)
 m <- gamlss2(y ~ s(x) | s(x), family = fam)
 plot(m)

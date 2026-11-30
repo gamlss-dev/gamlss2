@@ -437,24 +437,44 @@ family.Weibull <- function(object, links = NULL, initialize = NULL, ...) {
 }
 
 family.Binomial <- function(object, links = NULL, initialize = NULL, ...) {
+  ## default: if no size specified, use size = 1
+  if (length(object) == 0L) object <- structure(list(p = NA_real_, size = 1L), class = c("Binomial", "distribution"))
+
+  ## treat size as fixed extra parameter, retain only p as distribution parameter
   size <- object$size
-  stopifnot(length(size) > 0L, all(is.finite(size) & size >= 0 & size == floor(size)))
+  if (!all(!is.na(size) & size >= 0 & is.finite(size) & size == floor(size))) {
+    stop("'size' must be a vector of finite, non-negative counts")
+  }
   if (all(size == size[1L])) size <- size[1L]
+  object$size <- NULL
+  object <- object[1L]
+
+  ## add size again when setting up distributions3 object
+  create_distribution <- function(par) {
+    n <- length(par[[1L]])
+    if (length(size) == 1L) size <- rep.int(size, n)
+    if (n != length(size)) {
+      warning(sprintf("no 'size' vector of length %s available, use size = 1 instead", n))
+      size <- rep.int(1L, n)
+    }
+    structure(c(par, list(size = size)), class = c("Binomial", "distribution"))
+  }
+
+  ## default links and initialization
   if (is.null(links)) links <- c(p = "logit")
-  stopifnot(length(links) == 1L, is.null(names(links)) || identical(names(links), "p"))
-  names(links) <- "p"
   if (is.null(initialize)) initialize <- list(p = function(y, ...) (y + 0.5)/(size + 1))
   if (isFALSE(initialize)) initialize <- NULL
-  ## The number of trials is known and is not modeled.
-  create_distribution <- function(par) distributions3::Binomial(size = size, p = par$p) ## FIXME: Why not use structure() here?
-  rval <- distributions3_family("Binomial", links = links, initialize = initialize, type = "discrete", ## FIXME: Can this be avoided using Binomial(size = size, p = NA)?
-    valid.response = function(x) {
-      (length(size) == 1L || length(size) == length(x)) &&
-        all(is.finite(x) & x >= 0 & x <= size & x == floor(x))
-    }, create_distribution = create_distribution, ...)
-  ## Avoid the legacy binomial response conversion in gamlss2(). ## FIXME: Is this still needed?
-  rval$family <- "distributions3::Binomial"
-  return(rval)
+  valid_binomial <- function(x) (length(size) == 1L || length(size) == length(x)) && all(is.finite(x) & x >= 0 & x <= size & x == floor(x))
+
+  ## set up family
+  rval <- distributions3_family("Binomial",
+    links = links,
+    initialize = initialize,
+    type = "discrete",
+    valid.response = valid_binomial,
+    create_distribution = create_distribution,
+    ...)
+  rval$family <- "Binomial " ## FIXME: to keep gamlss2 from making get_y_bd() computations
 }
 
 family.Exponential <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {

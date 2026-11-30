@@ -18,7 +18,7 @@ family.distribution <- function(object, links, score = TRUE, hessian = FALSE, up
   nams <- names(object)
 
   ## create distribution object, possibly with fixed parameters
-  if (!n0 && any(na <- sapply(object, is.na))) {
+  if (!n0 && any(na <- sapply(object, is.na)) && any(!na)) {
     fix <- object[!na]
     nams <- nams[na]
     create_distribution <- function(par) {
@@ -36,23 +36,25 @@ family.distribution <- function(object, links, score = TRUE, hessian = FALSE, up
   links <- links[nams]
   
   if (!is.null(initialize)) {
-    if (!is.list(initialize) || is.null(names(initialize)) || !all(nams %in% names(initialize))) { ## FIXME: Do we need _all_ parameters in the initialization?
+    if (!is.list(initialize) || is.null(names(initialize))) {
       warning("'initialize' must be a named list providing initializations for ", paste(nams, collapse = ", "))
       initialize <- NULL
     } else {
-      initialize <- initialize[nams]
+      initialize <- initialize[names(initialize) %in% nams]
+      if (length(initialize) == 0L) initialize <- NULL
     }
   }
 
   ## score and hessian methods available?
   has_score <- hasS3method("score", d)
   has_hessian <- hasS3method("hessian", d)
+  if (is.logical(update)) update <- update && has_score && has_hessian
 
   distributions3_family(d[1L],
     links = links,
     score = score && has_score,
     hessian = hessian && has_hessian,
-    update = update && has_score && has_hessian,
+    update = update,
     expected = expected,
     initialize = initialize,
     create_distribution = create_distribution,
@@ -67,7 +69,7 @@ family.GAMLSS <- function(object, ...) {
   NextMethod()
 }
 
-family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, update = FALSE, ...) {
+family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, ...) {
   ## links specifications
   links <- unlist(object[endsWith(names(object), "link")])
   names(links) <- gsub(".link", "", names(links), fixed = TRUE)
@@ -81,7 +83,7 @@ family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, update =
   ## distributions3 class
   create_distribution <- function(par) structure(par, class = c("GAMLSS", "distribution"), family = object$family)
 
-  distributions3_family("GAMLSS", links = links, score = score, hessian = hessian, update = update,
+  distributions3_family("GAMLSS", links = links, score = score, hessian = hessian,
     create_distribution = create_distribution, type = tolower(object$type), initialize = initialize, ...)
 }
 
@@ -89,7 +91,7 @@ family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, update =
 distributions3_family <- function(distribution, links, score = TRUE, hessian = FALSE, update = FALSE, expected = FALSE, create_distribution = "structure",
   type = NULL, valid.response = NULL, initialize = NULL, ...) {
 
-  ## distribution class/generator ## FIXME: apply any sanity checking?
+  ## distribution class/generator
   if (!is.character(distribution)) stop("'distribution' must be a character corresponding to a distribution class and generator function")
 
   ## links must be provided as named vector or list (with matching names)
@@ -130,15 +132,15 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
     "family"   = distribution,
     "names"    = nams,
     "links"    = links,
-    "log_likelihood"   = function(par, y, ...) sum(log_pdf(d3(par), y, ...)), ## FIXME: elementwise = TRUE?
+    "log_likelihood"   = function(par, y, ...) sum(log_pdf(d3(par), y, elementwise = TRUE, ...)),
     "mu"       = function(par, ...) mean(d3(par), ...),
     "pdf"      = function(par, y, log = FALSE) {
-      if(log) log_pdf(d3(par), y) else pdf(d3(par), y) ## FIXME: elementwise = TRUE?
+      if(log) log_pdf(d3(par), y) else pdf(d3(par), y, elementwise = TRUE)
     },
-    "cdf"      = function(par, y, ...) cdf(d3(par), y, ...), ## FIXME: elementwise = TRUE?
+    "cdf"      = function(par, y, ...) cdf(d3(par), y, elementwise = TRUE, ...),
     "random"   = function(par, n) random(d3(par), n),
-    "quantile" = function(par, p) quantile(d3(par), p), ## FIXME: elementwise = TRUE?
-    "crps"     = function(par, y, ...) sum(scoringRules::crps(d3(par), y, ...)), ## FIXME: elementwise = TRUE?
+    "quantile" = function(par, p) quantile(d3(par), p, elementwise = TRUE),
+    "crps"     = function(par, y, ...) sum(scoringRules::crps(d3(par), y, elementwise = TRUE, ...)),
     "mean"     = function(par) mean(d3(par)),
     "variance" = function(par) variance(d3(par)),
     "skewness" = function(par) skewness(d3(par)),
@@ -162,57 +164,55 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
 
   ## add hessian function if desired and available
   has_hessian <- hasS3method("hessian", distribution)
-  if (hessian && has_hessian) rval$hessian <- structure(lapply(nams, function(n) {
-    if (expected) function(par, y, ...) { ## FIXME: Why duplicate the code here?
-      lnk <- links[[n]]
-      eta <- lnk$linkfun(par[[n]])
-      h <- hessian(d3(par), y, which = n, expected = TRUE, ...)
-      h * lnk$mu.eta(eta)^2
-    } else function(par, y, ...) {
+  if (hessian && has_hessian) rval$hessian <- structure(lapply(nams, function(n) { ## FIXME: hessian(par, y, which, ...)
+    function(par, y, ...) {
       lnk <- links[[n]]
       eta <- lnk$linkfun(par[[n]])
       par <- d3(par)
-      s <- score(par, y, which = n, ...)
-      h <- hessian(par, y, which = n, ...)
-      h * lnk$mu.eta(eta)^2 + s * lnk$mu.eta2(eta)
+      h <- hessian(par, y, which = n, expected = expected, ...)
+      if (expected) {      
+        h * lnk$mu.eta(eta)^2
+      } else {
+        h * lnk$mu.eta(eta)^2 + score(par, y, which = n, ...) * lnk$mu.eta2(eta)
+      }
     }
   }), names = nams)
 
   ## add Newton/Fisher update function if desired and available
-  if (update && has_score && has_hessian && expected) rval$update <- function(par, y, eta, which) { ## FIXME: update(par, y, eta, which) -> list(eta, weights)
-    lnk <- links[[which]]
-    mu.eta <- lnk$mu.eta(eta)
-    par <- d3(par)
+  if (is.function(update)) {
+    rval$update <- update
+  } else if (is.logical(update) && update && has_score && has_hessian) {
+    rval$update <- if (expected) {
+      function(par, y, eta, which) { ## FIXME: update(par, y, eta, which) -> list(eta, weights)
+        lnk <- links[[which]]
+        mu.eta <- lnk$mu.eta(eta)
+        par <- d3(par)
 
-    s <- score(par, y, which = which)
-    score <- s * mu.eta
-    score <- deriv_checks(score, is.weight = FALSE)
+        s <- score(par, y, which = which)
+        score <- deriv_checks(s * mu.eta, is.weight = FALSE)
 
-    h <- hessian(par, y, which = which, expected = TRUE)
-    hessian <- h * mu.eta^2
-    hessian <- deriv_checks(hessian, is.weight = TRUE)
+        h <- hessian(par, y, which = which, expected = expected)
+        hessian <- if (expected) {
+          h * mu.eta^2
+        } else {
+          h * mu.eta^2 + s * lnk$mu.eta2(eta)
+        }
+        hessian <- deriv_checks(hessian, is.weight = TRUE)
 
-    list(
-      eta = eta + 1/hessian * score,
-      weights = hessian
-    )
+        list(
+          eta = eta + 1/hessian * score,
+          weights = hessian
+        )
+      }
+    }
   }
 
-  if (update && has_score && has_hessian && !expected) rval$update <- function(par, y, eta, which) {
-    lnk <- links[[which]]
-    mu.eta <- lnk$mu.eta(eta)
-    par <- d3(par)
-    s <- score(par, y, which = which)
-    score <- deriv_checks(s * mu.eta, is.weight = FALSE)
-    h <- hessian(par, y, which = which)
-    hessian <- deriv_checks(h * mu.eta^2 + s * lnk$mu.eta2(eta), is.weight = TRUE)
-    list(eta = eta + 1 / hessian * score, weights = hessian)
-  }
   ## family elements that are difficult to infer automatically
   rval$valid.response <- if (is.null(valid.response)) function(x) TRUE else valid.response
   if (!is.null(type)) rval$type <- match.arg(type, c("continuous", "discrete")) ## FIXME: further types allowed?
-  if (!is.null(initialize) && is.list(initialize) && all(names(initialize) %in% nams)) { ## FIXME: Is the check of the names correct? See also family.distribution.
-    rval$initialize <- initialize
+  if (!is.null(initialize) && is.list(initialize)) {
+    initialize <- initialize[names(initialize) %in% nams]
+    if (length(initialize) > 0L) rval$initialize <- initialize
   }
 
   ## return classed list
@@ -236,10 +236,12 @@ initial_scale <- function(y, robust = FALSE) {
 
 family.Normal <- function(object, links = NULL, initialize = NULL, ...) {
   if (is.null(links)) links <- c(mu = "identity", sigma = "log")
+
   if (is.null(initialize)) initialize <- list(
     mu = function(y, ...) y/2 + mean(y)/2,
     sigma = function(y, ...) 0 * y + initial_scale(y))
   if (isFALSE(initialize)) initialize <- NULL
+
   NextMethod(object, links = links, initialize = initialize, ...)
 }
 
@@ -279,7 +281,7 @@ family.NegativeBinomial <- function(object, links = NULL, initialize = NULL, ...
       upper <- max(100, 100 * min(mu, .Machine$double.xmax/100))
       if (mean((y - mu)^2) <= mu) return(upper)
       objective <- function(eta) {
-        -sum(stats::dnbinom(y, size = exp(eta), mu = mu, log = TRUE)) ## FIXME: Why is stats:: needed here? Why not import it in the NAMESPACE?
+        -sum(dnbinom(y, size = exp(eta), mu = mu, log = TRUE))
       }
       interval <- log(c(1e-8, upper))
       eta <- optimize(objective, interval = interval, tol = 1e-6)$minimum

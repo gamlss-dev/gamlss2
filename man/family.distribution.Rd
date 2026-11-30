@@ -26,7 +26,7 @@ package).
   ...
 )
 
-\method{family}{gamlss.family}(object, score = TRUE, hessian = FALSE, update = FALSE, ...)
+\method{family}{gamlss.family}(object, score = TRUE, hessian = FALSE, ...)
 
 \method{family}{GAMLSS}(object, ...)
 
@@ -68,10 +68,11 @@ approximated numerically.}
 the distribution object be used to compute the Hessians? If set to \code{FALSE} they are
 approximated numerically.}
 
-\item{update}{logical. Should the \code{\link[distributions3]{score}} and
+\item{update}{logical or function. Should the \code{\link[distributions3]{score}} and
 \code{\link[distributions3]{hessian}} methods for the distribution object be used
 to compute the updates of the linear predictor and the corresponding weights?
-If set to \code{FALSE} they are approximated numerically.}
+If set to \code{FALSE} they are approximated numerically. Instead of a logical
+a \code{function(par, y, eta, which)} can be provided directly.}
 
 \item{expected}{logical. Should the expected rather than the observed Hessian
 be used?}
@@ -89,7 +90,8 @@ function can be specified or such a function is set up internally. If
 \code{create_distribution = "structure"} then only the class attribute is added in
 a \code{structure()} call. If set to \code{"do.call"} then the distribution object is
 created via \code{do.call()} to the class creator (such as \code{\link[distributions3]{Normal}}
-etc.). The latter is safer but requires much more overhead.}
+etc.). The latter is safer but requires much more overhead, e.g., for checking validity
+of all parameters.}
 
 \item{type}{character. Specification of the type of distribution (\code{"continuous"}
 vs. \code{"discrete"}).}
@@ -118,7 +120,20 @@ A list inheriting from \code{\link{gamlss2.family}}.
 }
 
 \examples{
-library("distributions3")
+## fit classical Poisson GLM for FIFA goals
+data("FIFA2018", package = "distributions3")
+m1 <- glm(goals ~ difference, data = FIFA2018, family = poisson)
+
+## same model as GAMLSS using family from distributions3
+m2 <- gamlss2(goals ~ difference, data = FIFA2018, family = Poisson)
+
+## same with family set up explicitly
 f <- family(Poisson(), links = c(lambda = "log"))
+m3 <- gamlss2(goals ~ difference, data = FIFA2018, family = f)
+
+## compare coefficients
+cbind(coef(m1), coef(m2), coef(m3))
+
+## inspect family structure
 str(f)
 }

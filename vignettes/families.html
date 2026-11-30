@@ -331,7 +331,7 @@ Derivative functions:
 [10] "crps"                "mean"                "variance"           
 [13] "skewness"            "kurtosis"            "create_distribution"
 [16] "support"             "score"               "valid.response"     
-[19] "initialize"         </code></pre>
+[19] "initialize"          "update"             </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>normal_family<span class="sc">$</span>names</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -362,21 +362,21 @@ Family: Normal(identity(mu), log(sigma))
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)      42.425      2.139   19.83   &lt;2e-16 ***
+mu.(Intercept)      42.430      2.139   19.84   &lt;2e-16 ***
 sigma.(Intercept)    2.638      0.100   26.38   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
-                  edf Ref.df   Chi.sq   p-value    
-mu.s(speed)    1.2175 1.4031 169.7450 &lt; 2.2e-16 ***
-sigma.s(speed) 1.0000 1.0000   7.7925  0.005247 ** 
+                  edf Ref.df  Chi.sq   p-value    
+mu.s(speed)    1.2186 1.4049 169.423 &lt; 2.2e-16 ***
+sigma.s(speed) 1.0000 1.0000  10.331  0.001308 ** 
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
 n = 50 df =  4.22 res.df =  45.78
-Deviance = 405.6622 Null Dev. Red. = 12.91%
-AIC = 414.0972 elapsed =  0.05sec</code></pre>
+Deviance = 405.6596 Null Dev. Red. = 12.91%
+AIC = 414.0968 elapsed =  0.04sec</code></pre>
 </div>
 </div>
 <p>By default, <code>predict()</code> performs the reverse operation: it extracts the fitted parameters and returns a vector of <code>distributions3</code> objects. The explicit <code>prodist()</code> interface is equivalent.</p>
@@ -386,9 +386,9 @@ AIC = 414.0972 elapsed =  0.05sec</code></pre>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>d</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                  1                                   2 
-"Normal(mu = 23.07, sigma = 10.03)" "Normal(mu = 58.88, sigma = 18.55)" 
+"Normal(mu = 23.06, sigma = 10.03)" "Normal(mu = 58.89, sigma = 18.54)" 
                                   3 
-"Normal(mu = 96.16, sigma = 34.31)" </code></pre>
+"Normal(mu = 96.20, sigma = 34.27)" </code></pre>
 </div>
 </div>
 <p>All ordinary <code>distributions3</code> methods can then be used. The <code>elementwise</code> argument controls whether a vector of probabilities is paired with the distribution vector or expanded to all distribution-probability combinations.</p>
@@ -396,36 +396,36 @@ AIC = 414.0972 elapsed =  0.05sec</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       1        2        3 
-23.06591 58.88142 96.16345 </code></pre>
+23.06351 58.89341 96.20125 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">variance</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        1         2         3 
- 100.6198  344.1271 1176.9385 </code></pre>
+ 100.7002  343.8611 1174.1825 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cdf</span>(d, <span class="dv">50</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         1          2          3 
-0.99637459 0.31605261 0.08921306 </code></pre>
+0.99636556 0.31575682 0.08878124 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(d, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>), <span class="at">elementwise =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     q_0.1    q_0.5     q_0.9
-1 10.21074 23.06591  35.92109
-2 35.10779 58.88142  82.65505
-3 52.19786 96.16345 140.12905</code></pre>
+1 10.20321 23.06351  35.92381
+2 35.12897 58.89341  82.65786
+3 52.28716 96.20125 140.11535</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(d, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>), <span class="at">elementwise =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        1         2         3 
- 10.21074  58.88142 140.12905 </code></pre>
+ 10.20321  58.89341 140.11535 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">random</span>(d, <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        r_1      r_2
-1  36.72844 11.16295
-2  73.20455 83.56637
-3 108.56321 89.56058</code></pre>
+<pre><code>        r_1       r_2
+1  11.08631  28.12202
+2  29.98910  75.38654
+3 132.92098 147.56468</code></pre>
 </div>
 </div>
 <p>This gives the complete workflow:</p>
@@ -496,7 +496,7 @@ AIC = 414.0972 elapsed =  0.05sec</code></pre>
 <div class="cell-output cell-output-stdout">
 <pre><code>                AIC       df
 m_softplus 414.0375 4.228413
-m          414.0972 4.217505</code></pre>
+m          414.0968 4.218599</code></pre>
 </div>
 </div>
 </section>

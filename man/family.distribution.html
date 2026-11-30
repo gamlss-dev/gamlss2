@@ -782,6 +782,7 @@ list of functions. A named list with one <code>function(y, …)</code> per param
 <section id="details" class="level3">
 <h3 class="anchored" data-anchor-id="details">Details</h3>
 <p>Using <code>family</code> methods, it is possible to set up <code>gamlss2.family</code> objects based on <code>distribution</code> objects leveraging the <span class="pkg">distributions3</span> infrastructure. The workhorse function is <code>distributions3_family</code> that defines all family elements using the standard <span class="pkg">distributions3</span> generics. Additionally, dedicated methods for specific classes such as <code>GAMLSS</code> or <code>Normal</code> etc. define further family elements for which no standard generic functions are available (e.g., the <code>links</code> or <code>initialize</code> functions) and then call the <code>distributions3_family</code> workhorse function.</p>
+<p>For <code>Normal</code>, the default identity link for <code>mu</code> and log link for <code>sigma</code> use the compiled Fisher-scoring update of <code>Gaussian</code>. Other links, including user-supplied link objects, retain the generic derivative path. Explicitly supplying any of <code>score</code>, <code>hessian</code>, <code>update</code>, or <code>expected</code> also retains the generic path and its requested settings.</p>
 </section>
 <section id="value" class="level3">
 <h3 class="anchored" data-anchor-id="value">Value</h3>

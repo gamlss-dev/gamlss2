@@ -211,7 +211,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a></li>
-  <li><a href="#licence" id="toc-licence" class="nav-link" data-scroll-target="#licence">Licence</a></li>
+  <li><a href="#license" id="toc-license" class="nav-link" data-scroll-target="#license">License</a></li>
   <li><a href="#vignettes" id="toc-vignettes" class="nav-link" data-scroll-target="#vignettes">Vignettes</a></li>
   </ul></li>
   </ul>
@@ -229,8 +229,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>gamlss2: Infrastructure for Flexible Distributional Regression</h1>
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>The primary purpose of this package is to facilitate the creation of advanced infrastructures designed to enhance the GAMLSS modeling framework. Notably, the <code>gamlss2</code> package represents a significant overhaul of its predecessor, <a href="https://cran.r-project.org/package=gamlss"><code>gamlss</code></a>, with a key emphasis on improving estimation speed and incorporating more flexible infrastructures. These enhancements enable the seamless integration of various algorithms into GAMLSS, including gradient boosting, Bayesian estimation, regression trees, and forests, fostering a more versatile and powerful modeling environment.</p>
-<p>Moreover, the package expands its compatibility by supporting all model terms from the base R <a href="https://cran.r-project.org/package=mgcv"><code>mgcv</code></a> package. Additionally, the <code>gamlss2</code> package introduces the capability to accommodate more than four parameter families. Essentially, this means that users can now specify any type of model using these new infrastructures, making the package highly flexible and accommodating to a wide range of modeling requirements.</p>
+<p>The <code>gamlss2</code> is a fresh implementation of generalized additive models for location, scale, and shape (GAMLSS) as well as other flexible distributional regression models. Compared to its predecessor, <a href="https://CRAN.R-project.org/package=gamlss"><code>gamlss</code></a>, the key emphasis is on improving estimation speed and incorporating more flexible infrastructure. These enhancements enable the seamless integration of various algorithms into GAMLSS, including gradient boosting, Bayesian estimation, regression trees, and forests, fostering a more versatile and powerful modeling environment.</p>
+<p>Moreover, the package expands its compatibility by supporting all model terms from the base R <a href="https://CRAN.R-project.org/package=mgcv"><code>mgcv</code></a> package. Additionally, the <code>gamlss2</code> package introduces the capability to accommodate more than four parameter families. Essentially, this means that users can now specify any type of model using this new infrastructure, making the package highly flexible and accommodating to a wide range of modeling requirements.</p>
 <ul>
 <li>The main model function is <a href="https://gamlss-dev.github.io/gamlss2/man/gamlss2.html"><code>gamlss2()</code></a>.</li>
 <li>The default optimizer functions is <a href="https://gamlss-dev.github.io/gamlss2/man/RS_CG.html"><code>RS()</code></a>. Optimizer functions can be exchanged.</li>
@@ -248,17 +248,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://gamlss-dev.R-universe.dev"</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"https://cloud.R-project.org"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="licence" class="level2">
-<h2 class="anchored" data-anchor-id="licence">Licence</h2>
-<p>The package is available under the <a href="https://www.r-project.org/Licenses/GPL-3">General Public License version 3</a> or <a href="https://www.r-project.org/Licenses/GPL-2">version 2</a></p>
+<section id="license" class="level2">
+<h2 class="anchored" data-anchor-id="license">License</h2>
+<p>The package is available under the <a href="https://www.R-project.org/Licenses/GPL-3">General Public License version 3</a> or <a href="https://www.R-project.org/Licenses/GPL-2">version 2</a></p>
 </section>
 <section id="vignettes" class="level2">
 <h2 class="anchored" data-anchor-id="vignettes">Vignettes</h2>
 <ul>
-<li>The basic workflow is illustrated in the vignette <a href="https://gamlss-dev.github.io/gamlss2/vignettes/firststeps.html">First Steps</a>.</li>
-<li>To learn about distribution families in <code>gamlss2</code>, see the vignette <a href="https://gamlss-dev.github.io/gamlss2/vignettes/families.html">Families</a>, which provides an overview and examples on how to implement custom families.</li>
-<li>For information on using and setting up new special model terms (e.g., neural networks), the vignette <a href="https://gamlss-dev.github.io/gamlss2/vignettes/specials.html">Specials</a> provides a concise introduction.</li>
-<li>Model assessment and calibration using the <code>topmodels</code> package are discussed in the <a href="https://gamlss-dev.github.io/gamlss2/vignettes/topmodels.html">Topmodels</a> vignette.</li>
+<li><a href="https://gamlss-dev.github.io/gamlss2/vignettes/firststeps.html">First Steps</a>: Basic workflow.</li>
+<li><a href="https://gamlss-dev.github.io/gamlss2/vignettes/families.html">Family Objects</a>: Overview and examples on how to implement custom families.</li>
+<li><a href="https://gamlss-dev.github.io/gamlss2/vignettes/specials.html">Special Model Terms</a>: Using and setting up new special model terms (e.g., neural networks).</li>
+<li><a href="https://gamlss-dev.github.io/gamlss2/vignettes/topmodels.html">Forecasting and Assessment with topmodels</a>: Model assessment and calibration using the <code>topmodels</code> package.</li>
 </ul>
 
 

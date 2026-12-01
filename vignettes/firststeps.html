@@ -298,7 +298,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>The response is a count and its variance is much larger than its mean. We therefore use the negative binomial <code>NBI</code> family. It has two parameters: <code>mu</code>, the conditional mean, and <code>sigma</code>, a dispersion parameter. Both use a log link.</p>
+<p>The response is a count and its variance is much larger than its mean. We therefore use the <code>NegativeBinomial</code> family. It has two parameters: <code>mu</code>, the conditional mean, and <code>size</code>, the overdispersion parameter (often denoted <code>theta</code> in other implementations such as <code>glm.nb()</code> from <em>MASS</em>, <span class="citation" data-cites="Venables+Ripley:2002">Venables and Ripley (<a href="#ref-Venables+Ripley:2002" role="doc-biblioref">2002</a>)</span>). Both use a log link.</p>
 </section>
 <section id="a-first-model" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="a-first-model"><span class="header-section-number">2</span> A first model</h2>
@@ -307,30 +307,30 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  bikes <span class="sc">~</span> <span class="fu">s</span>(yday, <span class="at">bs =</span> <span class="st">"cc"</span>, <span class="at">k =</span> <span class="dv">20</span>),</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> HarzTraffic,</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> NBI,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> NegativeBinomial,</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Only one right-hand side is supplied, so it is used for the first family parameter, <code>mu</code>. The remaining parameter, <code>sigma</code>, receives an intercept-only predictor. More generally, the right-hand sides separated by <code>|</code> correspond to the family parameters in their displayed order:</p>
+<p>Only one right-hand side is supplied, so it is used for the first family parameter, <code>mu</code>. The remaining parameter, <code>size</code>, receives an intercept-only predictor. More generally, the right-hand sides separated by <code>|</code> correspond to the family parameters in their displayed order:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>Formula</th>
-<th>Interpretation for <code>NBI</code></th>
+<th>Interpretation for <code>NegativeBinomial</code></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>bikes ~ x</code></td>
-<td>model <code>mu</code> with <code>x</code> and keep <code>sigma</code> constant</td>
+<td>Model <code>mu</code> with <code>x</code> and keep <code>size</code> constant</td>
 </tr>
 <tr class="even">
 <td><code>bikes ~ x | z</code></td>
-<td>model <code>mu</code> with <code>x</code> and <code>sigma</code> with <code>z</code></td>
+<td>Model <code>mu</code> with <code>x</code> and <code>size</code> with <code>z</code></td>
 </tr>
 <tr class="odd">
 <td><code>bikes ~ x | .</code></td>
-<td>use the predictor <code>x</code> for both parameters</td>
+<td>Use the predictor <code>x</code> for both parameters</td>
 </tr>
 </tbody>
 </table>
@@ -339,7 +339,7 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  bikes <span class="sc">~</span> <span class="fu">s</span>(yday, <span class="at">bs =</span> <span class="st">"cc"</span>, <span class="at">k =</span> <span class="dv">20</span>) <span class="sc">|</span> .,</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> HarzTraffic,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> NBI,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> NegativeBinomial,</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -353,27 +353,27 @@ window.Quarto = {
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
 gamlss2(formula = bikes ~ s(yday, bs = "cc", k = 20) | ., data = HarzTraffic, 
-    family = NBI, trace = FALSE)
+    family = NegativeBinomial, trace = FALSE)
 ---
-Family: NBI(log(mu), log(sigma)) 
+Family: NegativeBinomial(log(mu), log(size)) 
 *--------
 Coefficients:
-                  Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.90966    0.04840  80.775  &lt; 2e-16 ***
-sigma.(Intercept)  0.40371    0.05364   7.526 1.14e-13 ***
+                 Estimate Std. Error t value Pr(&gt;|t|)    
+mu.(Intercept)    4.00458    0.05230  76.564   &lt;2e-16 ***
+size.(Intercept) -0.45679    0.04882  -9.357   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
-                  edf  Ref.df Chi.sq   p-value    
-mu.s(yday)    13.5642 15.5671 4682.3 &lt; 2.2e-16 ***
-sigma.s(yday)  5.9588  7.5808  344.4 &lt; 2.2e-16 ***
+                edf Ref.df  Chi.sq   p-value    
+mu.s(yday)   8.0403 9.9694 4138.91 &lt; 2.2e-16 ***
+size.s(yday) 6.3867 8.1083  478.47 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 1057 df =  21.52 res.df =  1035.48
-Deviance = 10112.7247 Null Dev. Red. = 12.95%
-AIC = 10155.7706 elapsed =  0.14sec</code></pre>
+n = 1057 df =  16.43 res.df =  1040.57
+Deviance = 10143.5402 Null Dev. Red. = 12.68%
+AIC = 10176.3941 elapsed =  0.20sec</code></pre>
 </div>
 </div>
 <p>Use <code>plot()</code> to inspect the seasonal effect on each parameter’s log scale.</p>
@@ -418,18 +418,18 @@ AIC = 10155.7706 elapsed =  0.14sec</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pf <span class="ot">&lt;-</span> <span class="fu">predict</span>(m2, <span class="at">newdata =</span> nd)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pf)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                                       1 
-"GAMLSS2 NBI(mu = 1.314, sigma = 5.439)" 
-                                       2 
-"GAMLSS2 NBI(mu = 1.338, sigma = 5.442)" 
-                                       3 
-"GAMLSS2 NBI(mu = 1.355, sigma = 5.443)" 
-                                       4 
-"GAMLSS2 NBI(mu = 1.366, sigma = 5.443)" 
-                                       5 
-"GAMLSS2 NBI(mu = 1.371, sigma = 5.440)" 
-                                       6 
-"GAMLSS2 NBI(mu = 1.371, sigma = 5.436)" </code></pre>
+<pre><code>                                            1 
+"NegativeBinomial(mu = 1.275, size = 0.1486)" 
+                                            2 
+"NegativeBinomial(mu = 1.260, size = 0.1495)" 
+                                            3 
+"NegativeBinomial(mu = 1.246, size = 0.1505)" 
+                                            4 
+"NegativeBinomial(mu = 1.234, size = 0.1515)" 
+                                            5 
+"NegativeBinomial(mu = 1.223, size = 0.1525)" 
+                                            6 
+"NegativeBinomial(mu = 1.215, size = 0.1536)" </code></pre>
 </div>
 </div>
 <p>Raw distribution parameters can be requested explicitly.</p>
@@ -437,13 +437,13 @@ AIC = 10155.7706 elapsed =  0.14sec</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>parameters <span class="ot">&lt;-</span> <span class="fu">predict</span>(m2, <span class="at">newdata =</span> nd, <span class="at">type =</span> <span class="st">"parameter"</span>)</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(parameters)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        mu    sigma
-1 1.313657 5.439014
-2 1.337804 5.442149
-3 1.355222 5.443389
-4 1.366264 5.442793
-5 1.371398 5.440421
-6 1.371184 5.436336</code></pre>
+<pre><code>        mu      size
+1 1.275425 0.1486388
+2 1.259961 0.1495436
+3 1.246151 0.1504969
+4 1.233982 0.1514973
+5 1.223443 0.1525431
+6 1.214532 0.1536328</code></pre>
 </div>
 </div>
 <p>For example, the fitted probability of more than 500 motorcycles on a day is <span class="math inline">\(1 - F(500)\)</span>.</p>
@@ -489,7 +489,7 @@ AIC = 10155.7706 elapsed =  0.14sec</code></pre>
 </section>
 <section id="relation-to-gamlss" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="relation-to-gamlss"><span class="header-section-number">5</span> Relation to <code>gamlss</code></h2>
-<p><code>gamlss2</code> is a fresh implementation of the GAMLSS framework, but it can also use the family objects from <a href="https://cran.r-project.org/package=gamlss.dist"><code>gamlss.dist</code></a>. Unlike the classic <a href="https://cran.r-project.org/package=gamlss"><code>gamlss</code></a> workflow, <code>gamlss2()</code> supports <a href="https://cran.r-project.org/package=mgcv"><code>mgcv</code></a> smooth terms directly and uses the <code>|</code> notation to place the predictors for all distribution parameters in a single formula.</p>
+<p><code>gamlss2</code> is a fresh implementation of the GAMLSS framework, but it can also use the family objects from <a href="https://CRAN.R-project.org/package=gamlss.dist"><code>gamlss.dist</code></a>. Unlike the classic <a href="https://CRAN.R-project.org/package=gamlss"><code>gamlss</code></a> workflow, <code>gamlss2()</code> supports <a href="https://CRAN.R-project.org/package=mgcv"><code>mgcv</code></a> smooth terms directly and uses the <code>|</code> notation to place the predictors for all distribution parameters in a single formula.</p>
 </section>
 <section id="next-steps" class="level2" data-number="6">
 <h2 data-number="6" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">6</span> Next steps</h2>
@@ -502,6 +502,9 @@ AIC = 10155.7706 elapsed =  0.14sec</code></pre>
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Rigby+Stasinopoulos:2005" class="csl-entry" role="listitem">
 Rigby, R. A., and D. M. Stasinopoulos. 2005. <span>“Generalized Additive Models for Location, Scale and Shape.”</span> <em>Journal of the Royal Statistical Society C</em> 54 (3): 507–54. <a href="https://doi.org/10.1111/j.1467-9876.2005.00510.x">https://doi.org/10.1111/j.1467-9876.2005.00510.x</a>.
+</div>
+<div id="ref-Venables+Ripley:2002" class="csl-entry" role="listitem">
+Venables, William N., and Brian D. Ripley. 2002. <em>Modern Applied Statistics with <span>S</span></em>. 4th ed. Springer-Verlag.
 </div>
 </div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

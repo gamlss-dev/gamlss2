@@ -648,11 +648,12 @@ family(
   hessian = FALSE,
   update = FALSE,
   expected = FALSE,
+  initialize = NULL,
   ...
 )
 
 ## S3 method for class 'gamlss.family'
-family(object, score = TRUE, hessian = FALSE, update = FALSE, ...)
+family(object, score = TRUE, hessian = FALSE, ...)
 
 ## S3 method for class 'GAMLSS'
 family(object, ...)
@@ -718,7 +719,7 @@ logical. Should the <code>hessian</code> method for the distribution object be u
 <code id="update">update</code>
 </td>
 <td>
-logical. Should the <code>score</code> and <code>hessian</code> methods for the distribution object be used to compute the updates of the linear predictor and the corresponding weights? If set to <code>FALSE</code> they are approximated numerically.
+logical or function. Should the <code>score</code> and <code>hessian</code> methods for the distribution object be used to compute the updates of the linear predictor and the corresponding weights? If set to <code>FALSE</code> they are approximated numerically. Instead of a logical a <code>function(par, y, eta, which)</code> can be provided directly.
 </td>
 </tr>
 <tr>
@@ -750,7 +751,7 @@ character. Name of the class and distribution object creator, e.g., <code>“Nor
 <code id="create_distribution">create_distribution</code>
 </td>
 <td>
-either a function or one of the character strings <code>“structure”</code> or <code>“do.call”</code>. This specifies how to create a distribution object from a (fitted) parameter list (typically from <code>gamlss2</code>). Either a dedicated function can be specified or such a function is set up internally. If <code>create_distribution = “structure”</code> then only the class attribute is added in a <code>structure()</code> call. If set to <code>“do.call”</code> then the distribution object is created via <code>do.call()</code> to the class creator (such as <code>Normal</code> etc.). The latter is safer but requires much more overhead.
+either a function or one of the character strings <code>“structure”</code> or <code>“do.call”</code>. This specifies how to create a distribution object from a (fitted) parameter list (typically from <code>gamlss2</code>). Either a dedicated function can be specified or such a function is set up internally. If <code>create_distribution = “structure”</code> then only the class attribute is added in a <code>structure()</code> call. If set to <code>“do.call”</code> then the distribution object is created via <code>do.call()</code> to the class creator (such as <code>Normal</code> etc.). The latter is safer but requires much more overhead, e.g., for checking validity of all parameters.
 </td>
 </tr>
 <tr>
@@ -793,9 +794,32 @@ list of functions. A named list with one <code>function(y, …)</code> per param
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"gamlss2"</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"distributions3"</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">family</span>(<span class="fu">Poisson</span>(), <span class="at">links =</span> <span class="fu">c</span>(<span class="at">lambda =</span> <span class="st">"log"</span>))</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(f)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="do">## fit classical Poisson GLM for FIFA goals</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"FIFA2018"</span>, <span class="at">package =</span> <span class="st">"distributions3"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">glm</span>(goals <span class="sc">~</span> difference, <span class="at">data =</span> FIFA2018, <span class="at">family =</span> poisson)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="do">## same model as GAMLSS using family from distributions3</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(goals <span class="sc">~</span> difference, <span class="at">data =</span> FIFA2018, <span class="at">family =</span> Poisson)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 355.3942 eps = 0.045327     
+GAMLSS-RS iteration  2: Global Deviance = 355.3942 eps = 0.000000     </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="do">## same with family set up explicitly</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">family</span>(<span class="fu">Poisson</span>(), <span class="at">links =</span> <span class="fu">c</span>(<span class="at">lambda =</span> <span class="st">"log"</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(goals <span class="sc">~</span> difference, <span class="at">data =</span> FIFA2018, <span class="at">family =</span> f)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 355.3942 eps = 0.045327     
+GAMLSS-RS iteration  2: Global Deviance = 355.3942 eps = 0.000000     </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="do">## compare coefficients</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="fu">coef</span>(m1), <span class="fu">coef</span>(m2), <span class="fu">coef</span>(m3))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 [,1]      [,2]      [,3]
+(Intercept) 0.2127212 0.2127212 0.2127212
+difference  0.4134365 0.4134365 0.4134365</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="do">## inspect family structure</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(f)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>List of 20
  $ family             : chr "Poisson"

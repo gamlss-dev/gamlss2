@@ -688,49 +688,40 @@ tF <- function(x, ...)
 }
 
 ## Factory for numerically approximated score functions.
-make_numeric_score <- function(parameter, pdf, linkfun, linkinv,
-  step = .Machine$double.eps^(1/3))
-{
-  force(parameter)
+make_numeric_score <- function(pdf, linkfun, linkinv, step = .Machine$double.eps^(1/3)) {
   force(pdf)
   force(linkfun)
   force(linkinv)
   force(step)
 
-  function(par, y, ...) {
-    eta <- linkfun(par[[parameter]])
-
-    par[[parameter]] <- linkinv(eta + step)
+  function(par, y, which, ...) drop(sapply(which, function(parameter) {
+    eta <- linkfun[[parameter]](par[[parameter]])
+    
+    par[[parameter]] <- linkinv[[parameter]](eta + step)
     upper <- pdf(par = par, y = y, log = TRUE)
 
-    par[[parameter]] <- linkinv(eta - step)
+    par[[parameter]] <- linkinv[[parameter]](eta - step)
     lower <- pdf(par = par, y = y, log = TRUE)
 
     (upper - lower) / (2 * step)
-  }
+  }))
 }
 
 ## Factory for numerically approximated negative Hessian functions.
-make_numeric_hessian <- function(parameter, score, linkfun, linkinv,
-  step = .Machine$double.eps^(1/3))
-{
-  force(parameter)
+make_numeric_hessian <- function(score, linkfun, linkinv, step = .Machine$double.eps^(1/3)) {
   force(score)
   force(linkfun)
   force(linkinv)
   force(step)
 
-  function(par, y, ...) {
-    eta <- linkfun(par[[parameter]])
-
-    par[[parameter]] <- linkinv(eta + step)
-    upper <- score(par = par, y = y, ...)
-
-    par[[parameter]] <- linkinv(eta - step)
-    lower <- score(par = par, y = y, ...)
-
-    -(upper - lower) / (2 * step)
-  }
+  function(par, y, which, ...) drop(sapply(which, function(parameter) {
+    parameter <- strsplit(parameter, ":", fixed = TRUE)[[1L]]
+    parameter <- rep_len(parameter, 2L)
+    par1 <- par2 <- par
+    par1[[parameter[2L]]] <- linkinv[[parameter[2L]]](linkfun[[parameter[2L]]](par1[[parameter[2L]]]) + step)
+    par2[[parameter[2L]]] <- linkinv[[parameter[2L]]](linkfun[[parameter[2L]]](par2[[parameter[2L]]]) - step)
+      (score(par1, y, which = parameter[1L]) - score(par2, y, which = parameter[1L])) / (2 * step)
+  }))
 }
 
 ## Factory for joint numerical score and negative Hessian updates.
@@ -2516,62 +2507,16 @@ complete_family <- function(family, .links = NULL)
   err01 <- .Machine$double.eps^(1/3)
   err11 <- .Machine$double.eps^(1/4)
 
-  if(is.null(family$score) && !is.null(family$pdf))
-    family$score <- list()
-  for(parameter in family$names) {
-    if(is.null(family$score[[parameter]]) && !is.null(family$pdf)) {
-      family$score[[parameter]] <- make_numeric_score(
-        parameter = parameter,
-        pdf = family$pdf,
-        linkfun = linkfun[[parameter]],
-        linkinv = linkinv[[parameter]],
-        step = err01
-      )
-      attr(family$score[[parameter]], "dnum") <- TRUE
-    }
+  if(is.null(family$score) && !is.null(family$pdf)) {
+    family$score <- make_numeric_score(pdf = family$pdf, linkfun = linkfun, linkinv = linkinv, step = err01)
+    numscore <- TRUE
+  } else {
+    numscore <- FALSE
   }
 
-  if(is.null(family[["hessian"]]) && !is.null(family[["hess"]])) {
-    family[["hessian"]] <- family[["hess"]]
-    family[["hess"]] <- NULL
-  }
-
-  if(is.null(family$hessian) && !is.null(family$pdf))
-    family$hessian <- list()
-  for(parameter in family$names) {
-    if(is.null(family$hessian[[parameter]]) && !is.null(family$pdf)) {
-      score <- family$score[[parameter]]
-      step <- if(isTRUE(attr(score, "dnum"))) err11 else err01
-      family$hessian[[parameter]] <- make_numeric_hessian(
-        parameter = parameter,
-        score = score,
-        linkfun = linkfun[[parameter]],
-        linkinv = linkinv[[parameter]],
-        step = step
-      )
-    }
-  }
-  for(i in seq_along(family$names)) {
-    for(j in seq_along(family$names)) {
-      if(i < j) {
-        hij <- paste0(family$names[i], ":", family$names[j])
-        if(is.null(family$hessian[[hij]])) {
-          ni <- family$names[i]
-          nj <- family$names[j]
-
-          family$hessian[[hij]] <- make_numeric_hessian(
-            parameter = ni,
-            score = family$score[[nj]],
-            linkfun = linkfun[[ni]],
-            linkinv = linkinv[[ni]],
-            step = err01
-          )
-        }
-        hji <- paste0(family$names[j], ":", family$names[i])
-        if(is.null(family$hessian[[hji]]))
-          family$hessian[[hji]] <- family$hessian[[hij]]
-      }
-    }
+  if(is.null(family[["hessian"]]) && !is.null(family$pdf)) { ## FIXME: handle family[["hess"]] for bamlss
+    family$hessian <- make_numeric_hessian(score = family$score, linkfun = linkfun, linkinv = linkinv,
+      step = if (numscore) err11 else err01)
   }
 
   if(is.null(family$type)) {
@@ -2693,13 +2638,6 @@ Gaussian <- function(...)
       return(TRUE)
     }
   )
-
-#  rval$update <- function(par, y, eta, which) {
-#    score <- deriv_checks(rval$score[[which]](par = par, y = y, id = which), is.weight = FALSE)
-#    hessian <- deriv_checks(rval$hessian[[which]](par = par, y = y, id = which), is.weight = TRUE)
-#    z <- eta + 1 / hessian * score
-#    return(list("eta" = z, "weights" = hessian))
-#  }
 
   rval$update <- update_Gaussian
   rval$type <- "continuous"
@@ -3114,6 +3052,11 @@ OL <- function(k) {
 
   ## Derivatives of the observed category probability on the predictor scale.
   compute_derivatives <- function(par, y, which, which2 = which) {
+    if (grepl(":", which, fixed = TRUE)) {
+      which  <- strsplit(which, ":", fixed = TRUE)[[1L]]
+      which2 <- which[2L]
+      which  <- which[1L]
+    }
     comps <- compute_components(par, n = length(y))
     n <- nrow(comps$probs)
     if(length(y) == 1L && n > 1L)
@@ -3227,35 +3170,8 @@ OL <- function(k) {
   )
 
   ## Analytic scores and negative Hessians, including cross derivatives.
-  fam$score <- fam$hessian <- list()
-  for(i in seq_along(par_names)) {
-    parameter <- par_names[i]
-    fam$score[[parameter]] <- local({
-      parameter <- par_names[i]
-      function(par, y, ...) {
-        compute_derivatives(par, y, parameter)$score
-      }
-    })
-    fam$hessian[[parameter]] <- local({
-      parameter <- par_names[i]
-      function(par, y, ...) {
-        compute_derivatives(par, y, parameter)$hessian
-      }
-    })
-    if(i < length(par_names)) {
-      for(j in seq.int(i + 1L, length(par_names))) {
-        cross <- paste0(parameter, ":", par_names[j])
-        fam$hessian[[cross]] <- local({
-          parameter1 <- par_names[i]
-          parameter2 <- par_names[j]
-          function(par, y, ...) {
-            compute_derivatives(par, y, parameter1, parameter2)$hessian
-          }
-        })
-        fam$hessian[[paste0(par_names[j], ":", parameter)]] <- fam$hessian[[cross]]
-      }
-    }
-  }
+  fam$score <- function(par, y, which, ...) compute_derivatives(par, y, which = which)$score
+  fam$hessian <- function(par, y, which, ...) compute_derivatives(par, y, which = which)$hessian
 
   ## Compute working response and weights with one probability calculation.
   fam$update <- function(par, y, eta, which, ...) {
@@ -3889,51 +3805,26 @@ MN <- function(k)
     type = "discrete"
   )
 
-  rval$score <- setNames(vector("list", k - 1), pn)
-  for(j in seq_len(k - 1)) {
-    id <- pn[j]
-    rval$score[[id]] <- local({
-      jj <- j
-      idd <- id
-      function(par, y, ...) {
-        y_int <- as.integer(y)
-        w <- do.call("cbind", par)
-        denom <- 1 + rowSums(w)
-        p_j <- par[[idd]] / denom
-        as.numeric(y_int == (jj + 1L)) - p_j
-      }
-    })
+  rval$score <- function(par, y, which, ...) {
+    y_int <- as.integer(y)
+    w <- do.call("cbind", par)
+    denom <- 1 + rowSums(w)
+    p_j <- par[[which]] / denom
+    as.numeric(y_int == (base::which(pn == which) + 1L)) - p_j
   }
-
-  rval$hessian <- list()
-  for(j in seq_len(k - 1)) {
-    idj <- pn[j]
-
-    rval$hessian[[idj]] <- local({
-      idd <- idj
-      function(par, y, ...) {
-        w <- do.call("cbind", par)
-        denom <- 1 + rowSums(w)
-        p_j <- par[[idd]] / denom
-        p_j * (1 - p_j)
-      }
-    })
-
-    for(m in seq_len(k - 1)) if(m != j) {
-      idm <- pn[m]
-      nm  <- paste0(idj, ".", idm)
-
-      rval$hessian[[nm]] <- local({
-        idd_j <- idj
-        idd_m <- idm
-        function(par, y, ...) {
-          w <- do.call("cbind", par)
-          denom <- 1 + rowSums(w)
-          p_j <- par[[idd_j]] / denom
-          p_m <- par[[idd_m]] / denom
-          -1 * p_j * p_m
-        }
-      })
+  rval$hessian <- function(par, y, which, ...) {
+    w <- do.call("cbind", par)
+    denom <- 1 + rowSums(w)
+    if (grepl(":", which, fixed = TRUE)) {
+      which  <- strsplit(which, ":", fixed = TRUE)[[1L]]
+      which2 <- which[2L]
+      which  <- which[1L]
+      p_j <- par[[which]] / denom
+      p_m <- par[[which2]] / denom
+      -1 * p_j * p_m
+    } else {
+      p_j <- par[[which]] / denom
+      return(p_j * (1 - p_j))
     }
   }
 

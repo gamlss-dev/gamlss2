@@ -990,12 +990,6 @@ vcov.gamlss2 <- function(object,
     .differentiate <- function(score.name, predictor.name, factor = 1,
       refine = FALSE)
     {
-      score <- family$score[[score.name]]
-      if(!is.function(score))
-        .stop(paste0(
-          "family score component '", score.name, "' is not available."
-        ))
-
       step <- factor * .Machine$double.eps^(1 / 3) *
         pmax(1, abs(eta[[predictor.name]]))
       ## Power-exponential densities have a location cusp. Keep the
@@ -1016,8 +1010,8 @@ vcov.gamlss2 <- function(object,
         upper <- lower <- eta
         upper[[predictor.name]] <- eta[[predictor.name]] + step
         lower[[predictor.name]] <- eta[[predictor.name]] - step
-        su <- score(par = family$map2par(upper), y = y)
-        sl <- score(par = family$map2par(lower), y = y)
+        su <- family$score(par = family$map2par(upper), y = y, which = score.name)
+        sl <- family$score(par = family$map2par(lower), y = y, which = score.name)
         -(as.numeric(su) - as.numeric(sl)) / (2 * step)
       }
       z <- .central(step)
@@ -1437,11 +1431,8 @@ vcov.gamlss2 <- function(object,
     dimnames = list(coefficient.names, coefficient.names))
 
   if(method == "joint" && is.null(direct)) {
-    if(is.null(family$score) || !is.list(family$score))
-      .stop(paste0(
-        "the fitted family has no completed score list. Linked-scale ",
-        "scores created by complete_family() are required."
-      ))
+    if(is.null(family$score) || !is.function(family$score))
+      .stop("family does not provide score function")
 
     for(a in seq_along(blocks)) {
       if(block.fixed[a])

@@ -422,8 +422,8 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
         p1 <- priors$p(b0)
 
         ## Derivatives.
-        score <- deriv_checks(family$score[[j]](par = peta, y = y, id = j), is.weight = FALSE)
-        hessian <- deriv_checks(family$hessian[[j]](par = peta, y = y, id = j), is.weight = TRUE)
+        score <- deriv_checks(family$score(par = peta, y = y, which = j), is.weight = FALSE) ## FIXME: id = j?
+        hessian <- deriv_checks(family$hessian(par = peta, y = y, which = j), is.weight = TRUE) ## FIXME: id = j?
 
         ## Working response.
         z <- eta[[j]] + 1 / hessian * score
@@ -466,8 +466,8 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
         pibetaprop <- mcmc_log_likelihood(family, peta, y, weights)
 
         ## Compute new score and hessian.
-        score <- deriv_checks(family$score[[j]](par = peta, y = y, id = j), is.weight = FALSE)
-        hessian <- deriv_checks(family$hessian[[j]](par = peta, y = y, id = j), is.weight = TRUE)
+        score <- deriv_checks(family$score(par = peta, y = y, which = j), is.weight = FALSE) ## FIXME: id = j?
+        hessian <- deriv_checks(family$hessian(par = peta, y = y, which = j), is.weight = TRUE) ## FIXME: id = j?
 
         ## Weights.
         wj <- if(is.null(weights)) hessian else hessian * weights

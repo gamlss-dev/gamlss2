@@ -111,7 +111,7 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
         "parameter"))) {
       ew <- .update(par = par, y = y, eta = eta[[name]],
         family = family, which = name)
-      s <- as.numeric(family$score[[name]](par = par, y = y))
+      s <- as.numeric(family$score(par = par, y = y, which = name))
       working <- as.numeric(ew$weights) *
         (as.numeric(ew$eta) - eta[[name]])
       if(length(s) != n || length(working) != n ||
@@ -292,7 +292,7 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
   B <- matrix(0, q, q, dimnames = dimnames(A))
   par <- family$map2par(eta)
   score <- lapply(names(blocks), function(name) {
-    s <- as.numeric(family$score[[name]](par = par, y = y))
+    s <- as.numeric(family$score(par = par, y = y, which = name))
     if(length(s) != n || any(!is.finite(s)))
       stop("invalid linked score for RS sandwich covariance.",
         call. = FALSE)

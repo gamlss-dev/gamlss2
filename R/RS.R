@@ -1134,8 +1134,8 @@ deriv_checks <- function(x, is.weight = FALSE)
 .update <- function(par, y, eta, family, which)
 {
   if(is.null(family$update)) {
-    score <- deriv_checks(family$score[[which]](par = par, y = y, id = which), is.weight = FALSE)
-    hessian <- deriv_checks(family$hessian[[which]](par = par, y = y, id = which), is.weight = TRUE)
+    score <- deriv_checks(family$score(par = par, y = y, which = which), is.weight = FALSE) ## FIXME: id = which?
+    hessian <- deriv_checks(family$hessian(par = par, y = y, which = which), is.weight = TRUE) ## FIXME: id = which?
     z <- eta + 1 / hessian * score
     return(list("eta" = z, "weights" = hessian))
   } else {

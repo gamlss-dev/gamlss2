@@ -10,7 +10,7 @@ importFrom("stats", "terms", "delete.response", ".getXlevels", "coef", "dnorm", 
   "as.formula", "optimHess", "printCoefmat", "pt", "vcov", "AIC", "BIC",
   "formula", "logLik", "na.omit", "var", "optim", "optimize", "median", "pchisq",
   "na.pass", "reformulate", "cov", "rexp", "rgamma", "loess", "update",
-  "deviance", "drop1", "plogis", "qlogis", "setNames", "dt", "pf")
+  "deviance", "drop1", "plogis", "qlogis", "setNames", "dt", "pf", "dnbinom")
 
 importFrom("utils", "flush.console", "tail", "getFromNamespace",
   "capture.output", "combn", "head", "argsAnywhere", "getS3method")
@@ -22,11 +22,10 @@ importFrom("graphics", "abline", "axis", "barplot", "box", "grid", "hist",
   "lines", "par", "polygon", "rect", "image", "text", "rug", "matplot",
   "points", "legend", "mtext", "strheight")
 
-importFrom("mvtnorm", "dmvnorm", "rmvnorm")
-
 importFrom("distributions3", "variance", "pdf", "cdf", "skewness",
   "kurtosis", "random", "is_continuous", "is_discrete", "prodist",
-  "log_pdf", "log_likelihood", "support", "score", "hessian")
+  "log_pdf", "log_likelihood", "support", "score", "hessian",
+  "Normal")
 
 export(
   "ALD",

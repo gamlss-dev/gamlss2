@@ -15,6 +15,7 @@ vignette: >
   %\VignetteDepends{gamlss2}
   %\VignetteKeywords{distributional regression, inference, forecasting}
   %\VignettePackage{gamlss2}
+  %\VignetteEncoding{UTF-8}
 ---
 
 <img src="https://topmodels.R-Forge.R-project.org/topmodels/topmodels.png" align="right" alt="" width="120"/>

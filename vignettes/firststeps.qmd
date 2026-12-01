@@ -51,9 +51,10 @@ plot(bikes ~ I(yday + 1), data = HarzTraffic,
 ```
 
 The response is a count and its variance is much larger than its mean. We
-therefore use the negative binomial `NBI` family. It has two parameters:
-`mu`, the conditional mean, and `sigma`, a dispersion parameter. Both use a
-log link.
+therefore use the `NegativeBinomial` family. It has two parameters:
+`mu`, the conditional mean, and `size`, the overdispersion parameter
+(often denoted `theta` in other implementations such as `glm.nb()` from _MASS_, @Venables+Ripley:2002).
+Both use a log link.
 
 ## A first model
 
@@ -65,21 +66,21 @@ of the annual cycle.
 m1 <- gamlss2(
   bikes ~ s(yday, bs = "cc", k = 20),
   data = HarzTraffic,
-  family = NBI,
+  family = NegativeBinomial,
   trace = FALSE
 )
 ```
 
 Only one right-hand side is supplied, so it is used for the first family
-parameter, `mu`. The remaining parameter, `sigma`, receives an intercept-only
+parameter, `mu`. The remaining parameter, `size`, receives an intercept-only
 predictor. More generally, the right-hand sides separated by `|` correspond to
 the family parameters in their displayed order:
 
-| Formula | Interpretation for `NBI` |
-|---|---|
-| `bikes ~ x` | model `mu` with `x` and keep `sigma` constant |
-| `bikes ~ x | z` | model `mu` with `x` and `sigma` with `z` |
-| `bikes ~ x | .` | use the predictor `x` for both parameters |
+| Formula         | Interpretation for `NegativeBinomial`        |
+|-----------------|----------------------------------------------|
+| `bikes ~ x`     | Model `mu` with `x` and keep `size` constant |
+| `bikes ~ x | z` | Model `mu` with `x` and `size` with `z`      |
+| `bikes ~ x | .` | Use the predictor `x` for both parameters    |
 
 Thus, a model in which both the mean and dispersion vary seasonally can be
 specified compactly as follows.
@@ -88,7 +89,7 @@ specified compactly as follows.
 m2 <- gamlss2(
   bikes ~ s(yday, bs = "cc", k = 20) | .,
   data = HarzTraffic,
-  family = NBI,
+  family = NegativeBinomial,
   trace = FALSE
 )
 ```
@@ -202,9 +203,9 @@ fitted model. The middle curve gives the fitted median on each day.
 
 `gamlss2` is a fresh implementation of the GAMLSS framework, but it can also
 use the family objects from
-[`gamlss.dist`](https://cran.r-project.org/package=gamlss.dist).
-Unlike the classic [`gamlss`](https://cran.r-project.org/package=gamlss) workflow,
-`gamlss2()` supports [`mgcv`](https://cran.r-project.org/package=mgcv)
+[`gamlss.dist`](https://CRAN.R-project.org/package=gamlss.dist).
+Unlike the classic [`gamlss`](https://CRAN.R-project.org/package=gamlss) workflow,
+`gamlss2()` supports [`mgcv`](https://CRAN.R-project.org/package=mgcv)
 smooth terms directly and uses the `|` notation to
 place the predictors for all distribution parameters in a single formula.
 

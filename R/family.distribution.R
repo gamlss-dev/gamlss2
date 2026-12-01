@@ -6,28 +6,57 @@ hasS3method <- function (method, classes) {
 }
 
 ## S3 method for generating a gamlss2.family from a distribution object (from distributions3)
-family.distribution <- function(object, links, score = TRUE, hessian = FALSE, update = FALSE, expected = FALSE, ...) {
+family.distribution <- function(object, links, score = TRUE, hessian = FALSE, update = FALSE, expected = FALSE, initialize = NULL, ...) {
   ## distributions3 class
-  d <- setdiff(class(object), "distribution")
-  create_distribution <- function(par) structure(par, class = class(object))
+  cl <- class(object)
+  d <- setdiff(cl, "distribution")
+
+  ## parameter names
+  n0 <- length(object) == 0L
+  if (length(object) > 1L) object <- object[1L]
+  object <- unclass(object)
+  nams <- names(object)
+
+  ## create distribution object, possibly with fixed parameters
+  if (!n0 && any(na <- sapply(object, is.na)) && any(!na)) {
+    fix <- object[!na]
+    nams <- nams[na]
+    create_distribution <- function(par) {
+      n <- length(par[[1L]])
+      structure(c(par, lapply(fix, rep.int, times = n)), class = cl)
+    }
+  } else {
+    create_distribution <- function(par) structure(par, class = cl)
+  }
+
+  ## process links and initialization
+  if (is.null(names(links)) || !all(nams %in% names(links))) {
+    stop("'links' must be a named vector or list providing links for ", paste(nams, collapse = ", "))
+  }
+  links <- links[nams]
+  
+  if (!is.null(initialize)) {
+    if (!is.list(initialize) || is.null(names(initialize))) {
+      warning("'initialize' must be a named list providing initializations for ", paste(nams, collapse = ", "))
+      initialize <- NULL
+    } else {
+      initialize <- initialize[names(initialize) %in% nams]
+      if (length(initialize) == 0L) initialize <- NULL
+    }
+  }
 
   ## score and hessian methods available?
   has_score <- hasS3method("score", d)
   has_hessian <- hasS3method("hessian", d)
+  if (is.logical(update)) update <- update && has_score && has_hessian
 
-  ## process links
-  if(!is.list(links))
-    links <- as.list(links)
-  if(is.null(names(links))) {
-    names(links) <- names(as.list(object))
-  }
-  
   distributions3_family(d[1L],
     links = links,
     score = score && has_score,
     hessian = hessian && has_hessian,
-    update = update && has_score && has_hessian,
+    update = update,
     expected = expected,
+    initialize = initialize,
     create_distribution = create_distribution,
     ...)
 }
@@ -40,7 +69,7 @@ family.GAMLSS <- function(object, ...) {
   NextMethod()
 }
 
-family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, update = FALSE, ...) {
+family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, ...) {
   ## links specifications
   links <- unlist(object[endsWith(names(object), "link")])
   names(links) <- gsub(".link", "", names(links), fixed = TRUE)
@@ -54,22 +83,25 @@ family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, update =
   ## distributions3 class
   create_distribution <- function(par) structure(par, class = c("GAMLSS", "distribution"), family = object$family)
 
-  distributions3_family("GAMLSS", links = links, score = score, hessian = hessian, update = update,
+  distributions3_family("GAMLSS", links = links, score = score, hessian = hessian,
     create_distribution = create_distribution, type = tolower(object$type), initialize = initialize, ...)
 }
 
 ## workhorse function
 distributions3_family <- function(distribution, links, score = TRUE, hessian = FALSE, update = FALSE, expected = FALSE, create_distribution = "structure",
   type = NULL, valid.response = NULL, initialize = NULL, ...) {
-  ## distribution must be a character,
-  ## corresponding to a distribution generator
-  stopifnot(is.character(distribution))
-  ## Prefer the distributions3 generator, also when only its namespace is loaded.
-  args <- get0(distribution, envir = asNamespace("distributions3"),
-    mode = "function", inherits = FALSE)
-  args <- if(is.null(args)) argsAnywhere(distribution) else base::args(args)
-  stopifnot(is.function(args))
-  nams <- names(formals(args))
+
+  ## distribution class/generator
+  if (!is.character(distribution)) stop("'distribution' must be a character corresponding to a distribution class and generator function")
+
+  ## links must be provided as named vector or list (with matching names)
+  links <- as.list(links)
+  if (!is.list(links) || is.null(names(links))) stop("'links' must be a named vector or list providing the link for each distribution parameter")
+  nams <- names(links)
+  for (n in nams) {
+    if (is.character(links[[n]])) links[[n]] <- make.link2(links[[n]])
+    stopifnot(inherits(links[[n]], "link-glm"))
+  }
 
   ## default strategies for creating distributions3 objects
   if (is.character(create_distribution)) create_distribution <- match.arg(create_distribution, c("structure", "do.call"))
@@ -82,17 +114,6 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
       warning("'create_distribution' must be a function or set to 'do.call' for distributions with extra arguments")
       create_distribution <- "do.call"
     }
-  }
-
-  ## links must be provided as named vector or list (with matching names)
-  links <- as.list(links)
-  stopifnot(is.list(links), !is.null(names(links)))
-  nams <- intersect(nams, names(links))
-  if (length(nams) < 1L) warning("'distribution' and 'links' do not seem to have any parameter names in common")
-  links <- links[nams]
-  for (n in nams) {
-    if (is.character(links[[n]])) links[[n]] <- make.link2(links[[n]])
-    stopifnot(inherits(links[[n]], "link-glm"))
   }
 
   ## create distributions3 object from parameter list
@@ -111,15 +132,15 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
     "family"   = distribution,
     "names"    = nams,
     "links"    = links,
-    "log_likelihood"   = function(par, y, ...) sum(log_pdf(d3(par), y, ...)),
+    "log_likelihood"   = function(par, y, ...) sum(log_pdf(d3(par), y, elementwise = TRUE, ...)),
     "mu"       = function(par, ...) mean(d3(par), ...),
     "pdf"      = function(par, y, log = FALSE) {
-      if(log) log_pdf(d3(par), y) else pdf(d3(par), y)
+      if(log) log_pdf(d3(par), y) else pdf(d3(par), y, elementwise = TRUE)
     },
-    "cdf"      = function(par, y, ...) cdf(d3(par), y, ...),
+    "cdf"      = function(par, y, ...) cdf(d3(par), y, elementwise = TRUE, ...),
     "random"   = function(par, n) random(d3(par), n),
-    "quantile" = function(par, p) quantile(d3(par), p),
-    "crps"     = function(par, y, ...) sum(scoringRules::crps(d3(par), y, ...)),
+    "quantile" = function(par, p) quantile(d3(par), p, elementwise = TRUE),
+    "crps"     = function(par, y, ...) sum(scoringRules::crps(d3(par), y, elementwise = TRUE, ...)),
     "mean"     = function(par) mean(d3(par)),
     "variance" = function(par) variance(d3(par)),
     "skewness" = function(par) skewness(d3(par)),
@@ -127,7 +148,7 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
     "create_distribution" = d3
   )
 
-  ## Prefer the native distribution support when its class provides one.
+  ## prefer the native distribution support when its class provides one.
   if(hasS3method("support", distribution))
     rval$support <- function(par, ...) support(d3(par), drop = FALSE, ...)
 
@@ -143,56 +164,56 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
 
   ## add hessian function if desired and available
   has_hessian <- hasS3method("hessian", distribution)
-  if (hessian && has_hessian) rval$hessian <- structure(lapply(nams, function(n) {
-    if (expected) function(par, y, ...) {
-      lnk <- links[[n]]
-      eta <- lnk$linkfun(par[[n]])
-      h <- hessian(d3(par), y, which = n, expected = TRUE, ...)
-      h * lnk$mu.eta(eta)^2
-    } else function(par, y, ...) {
+  if (hessian && has_hessian) rval$hessian <- structure(lapply(nams, function(n) { ## FIXME: hessian(par, y, which, ...)
+    function(par, y, ...) {
       lnk <- links[[n]]
       eta <- lnk$linkfun(par[[n]])
       par <- d3(par)
-      s <- score(par, y, which = n, ...)
-      h <- hessian(par, y, which = n, ...)
-      h * lnk$mu.eta(eta)^2 + s * lnk$mu.eta2(eta)
+      h <- hessian(par, y, which = n, expected = expected, ...)
+      if (expected) {      
+        h * lnk$mu.eta(eta)^2
+      } else {
+        h * lnk$mu.eta(eta)^2 + score(par, y, which = n, ...) * lnk$mu.eta2(eta)
+      }
     }
   }), names = nams)
 
   ## add Newton/Fisher update function if desired and available
-  if (update && has_score && has_hessian && expected) rval$update <- function(par, y, eta, which) { ## FIXME: update(par, y, eta, which) -> list(eta, weights)
-    lnk <- links[[which]]
-    mu.eta <- lnk$mu.eta(eta)
-    par <- d3(par)
+  if (is.function(update)) {
+    rval$update <- update
+  } else if (is.logical(update) && update && has_score && has_hessian) {
+    rval$update <- if (expected) {
+      function(par, y, eta, which) { ## FIXME: update(par, y, eta, which) -> list(eta, weights)
+        lnk <- links[[which]]
+        mu.eta <- lnk$mu.eta(eta)
+        par <- d3(par)
 
-    s <- score(par, y, which = which)
-    score <- s * mu.eta
-    score <- deriv_checks(score, is.weight = FALSE)
+        s <- score(par, y, which = which)
+        score <- deriv_checks(s * mu.eta, is.weight = FALSE)
 
-    h <- hessian(par, y, which = which, expected = TRUE)
-    hessian <- h * mu.eta^2
-    hessian <- deriv_checks(hessian, is.weight = TRUE)
+        h <- hessian(par, y, which = which, expected = expected)
+        hessian <- if (expected) {
+          h * mu.eta^2
+        } else {
+          h * mu.eta^2 + s * lnk$mu.eta2(eta)
+        }
+        hessian <- deriv_checks(hessian, is.weight = TRUE)
 
-    list(
-      eta = eta + 1/hessian * score,
-      weights = hessian
-    )
+        list(
+          eta = eta + 1/hessian * score,
+          weights = hessian
+        )
+      }
+    }
   }
 
-  if (update && has_score && has_hessian && !expected) rval$update <- function(par, y, eta, which) {
-    lnk <- links[[which]]
-    mu.eta <- lnk$mu.eta(eta)
-    par <- d3(par)
-    s <- score(par, y, which = which)
-    score <- deriv_checks(s * mu.eta, is.weight = FALSE)
-    h <- hessian(par, y, which = which)
-    hessian <- deriv_checks(h * mu.eta^2 + s * lnk$mu.eta2(eta), is.weight = TRUE)
-    list(eta = eta + 1 / hessian * score, weights = hessian)
-  }
   ## family elements that are difficult to infer automatically
   rval$valid.response <- if (is.null(valid.response)) function(x) TRUE else valid.response
   if (!is.null(type)) rval$type <- match.arg(type, c("continuous", "discrete")) ## FIXME: further types allowed?
-  if (!is.null(initialize) && is.list(initialize) && all(names(initialize) %in% nams)) rval$initialize <- initialize
+  if (!is.null(initialize) && is.list(initialize)) {
+    initialize <- initialize[names(initialize) %in% nams]
+    if (length(initialize) > 0L) rval$initialize <- initialize
+  }
 
   ## return classed list
   class(rval) <- "gamlss2.family"
@@ -215,25 +236,13 @@ initial_scale <- function(y, robust = FALSE) {
 
 family.Normal <- function(object, links = NULL, initialize = NULL, ...) {
   if (is.null(links)) links <- c(mu = "identity", sigma = "log")
+
   if (is.null(initialize)) initialize <- list(
     mu = function(y, ...) y/2 + mean(y)/2,
     sigma = function(y, ...) 0 * y + initial_scale(y))
   if (isFALSE(initialize)) initialize <- NULL
-  rval <- NextMethod(object, links = links, initialize = initialize, ...)
 
-  ## The C update assumes identity/log links and parameters ordered mu, sigma.
-  ## Leave explicit derivative settings (including positional ones) untouched.
-  default_derivatives <- function(score, hessian, update, expected, ...) {
-    missing(score) && missing(hessian) && missing(update) && missing(expected)
-  }
-  link_spec <- as.list(links)
-  if (!is.null(names(link_spec))) link_spec <- link_spec[c("mu", "sigma")]
-  if (do.call(default_derivatives, list(...)) &&
-      identical(rval$names, c("mu", "sigma")) &&
-      identical(unname(link_spec), list("identity", "log"))) {
-    rval$update <- update_Gaussian
-  }
-  return(rval)
+  NextMethod(object, links = links, initialize = initialize, ...)
 }
 
 family.Poisson <- function(object, links = NULL, initialize = NULL, ...) {
@@ -254,20 +263,27 @@ family.Bernoulli <- function(object, links = NULL, initialize = NULL, ...) {
     valid.response = function(x) all(is.finite(x) & x %in% c(0, 1)), ...)
 }
 
-family.NegativeBinomial <- function(object, links = NULL, initialize = NULL, ...) {
-  nams <- names(as.list(object))
-  if (!is.null(names(links))) nams <- names(links)
-  nams <- if ("mu" %in% nams) c("mu", "size") else c("p", "size")
-  if (is.null(links)) links <- if (nams[1L] == "mu") c(mu = "log", size = "log") else c(p = "logit", size = "log")
+## internal convenience function for checking "links" and "initialize" arguments
+.null_or_has_mu <- function(x) is.null(x) || ("mu" %in% names(x))
+
+family.NegativeBinomial <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
+
+  ## switch to regression specification (mu rather than p) by default
+  if (regression && length(object) == 0L && .null_or_has_mu(links) && .null_or_has_mu(initialize)) {
+    object <- structure(list(mu = numeric(), size = numeric()), class = c("NegativeBinomial", "distribution"))
+  }
+
+  ## default links and initialization for all parameters (subset is done in NextMethod)
+  if (is.null(links)) links <- c(p = "logit", mu = "log", size = "log")
   if (is.null(initialize)) {
-    ## Use a mean-dependent upper size bound targeting 1% excess variance.
-    initial <- function(y) {
+    ## use a mean-dependent upper size bound targeting 1% excess variance.
+    initial_size <- function(y) {
       if (!any(y > 0)) return(100)
       mu <- max(mean(y), 1e-8)
       upper <- max(100, 100 * min(mu, .Machine$double.xmax/100))
       if (mean((y - mu)^2) <= mu) return(upper)
       objective <- function(eta) {
-        -sum(stats::dnbinom(y, size = exp(eta), mu = mu, log = TRUE))
+        -sum(dnbinom(y, size = exp(eta), mu = mu, log = TRUE))
       }
       interval <- log(c(1e-8, upper))
       eta <- optimize(objective, interval = interval, tol = 1e-6)$minimum
@@ -277,24 +293,23 @@ family.NegativeBinomial <- function(object, links = NULL, initialize = NULL, ...
     initialize <- list(
       mu = function(y, ...) 0 * y + max(mean(y), 1e-8),
       p = function(y, ...) {
-        size <- initial(y)
+        size <- initial_size(y)
         p <- plogis(log(size) - log(max(mean(y), 1e-8)))
         0 * y + min(1 - .Machine$double.eps, max(.Machine$double.eps, p))
       },
-      size = function(y, ...) 0 * y + initial(y))
-    initialize <- initialize[nams]
+      size = function(y, ...) 0 * y + initial_size(y))
   }
   if (isFALSE(initialize)) initialize <- NULL
-  rval <- NextMethod(object, links = links, initialize = initialize, type = "discrete",
-    valid.response = function(x) all(is.finite(x) & x >= 0 & x == floor(x)), ...)
-  ## Model the mean or probability before the size parameter.
-  rval$names <- intersect(nams, rval$names)
-  rval$links <- rval$links[rval$names]
-  return(rval)
+  
+  ## finite non-negative count?
+  valid_count <- function(x) all(is.finite(x) & x >= 0 & x == floor(x))
+
+  ## pass on to family.distribution
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid_count, ...)
 }
 
 family.Gamma <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
-  if (regression && length(object) == 0L && is.null(links) && is.null(initialize)) {
+  if (regression && length(object) == 0L && .null_or_has_mu(links) && .null_or_has_mu(initialize)) {
     object <- structure(list(mu = numeric(), sigma = numeric()), class = c("GammaR", "distribution"))
     return(family(object, links = NULL, initialize = NULL, ...))
   }
@@ -424,28 +439,48 @@ family.Weibull <- function(object, links = NULL, initialize = NULL, ...) {
 }
 
 family.Binomial <- function(object, links = NULL, initialize = NULL, ...) {
+  ## default: if no size specified, use size = 1
+  if (length(object) == 0L) object <- structure(list(p = NA_real_, size = 1L), class = c("Binomial", "distribution"))
+
+  ## treat size as fixed extra parameter, retain only p as distribution parameter
   size <- object$size
-  stopifnot(length(size) > 0L, all(is.finite(size) & size >= 0 & size == floor(size)))
+  if (!all(!is.na(size) & size >= 0 & is.finite(size) & size == floor(size))) {
+    stop("'size' must be a vector of finite, non-negative counts")
+  }
   if (all(size == size[1L])) size <- size[1L]
+  object$size <- NULL
+  object <- object[1L]
+
+  ## add size again when setting up distributions3 object
+  create_distribution <- function(par) {
+    n <- length(par[[1L]])
+    if (length(size) == 1L) size <- rep.int(size, n)
+    if (n != length(size)) {
+      warning(sprintf("no 'size' vector of length %s available, use size = 1 instead", n))
+      size <- rep.int(1L, n)
+    }
+    structure(c(par, list(size = size)), class = c("Binomial", "distribution"))
+  }
+
+  ## default links and initialization
   if (is.null(links)) links <- c(p = "logit")
-  stopifnot(length(links) == 1L, is.null(names(links)) || identical(names(links), "p"))
-  names(links) <- "p"
   if (is.null(initialize)) initialize <- list(p = function(y, ...) (y + 0.5)/(size + 1))
   if (isFALSE(initialize)) initialize <- NULL
-  ## The number of trials is known and is not modeled.
-  create_distribution <- function(par) distributions3::Binomial(size = size, p = par$p)
-  rval <- distributions3_family("Binomial", links = links, initialize = initialize, type = "discrete",
-    valid.response = function(x) {
-      (length(size) == 1L || length(size) == length(x)) &&
-        all(is.finite(x) & x >= 0 & x <= size & x == floor(x))
-    }, create_distribution = create_distribution, ...)
-  ## Avoid the legacy binomial response conversion in gamlss2().
-  rval$family <- "distributions3::Binomial"
-  return(rval)
+  valid_binomial <- function(x) (length(size) == 1L || length(size) == length(x)) && all(is.finite(x) & x >= 0 & x <= size & x == floor(x))
+
+  ## set up family
+  rval <- distributions3_family("Binomial",
+    links = links,
+    initialize = initialize,
+    type = "discrete",
+    valid.response = valid_binomial,
+    create_distribution = create_distribution,
+    ...)
+  rval$family <- "Binomial " ## FIXME: to keep gamlss2 from making get_y_bd() computations
 }
 
 family.Exponential <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
-  if (regression && length(object) == 1L && object$rate == 1L && is.null(links) && is.null(initialize)) {
+  if (regression && length(object) == 1L && object$rate == 1L && .null_or_has_mu(links) && .null_or_has_mu(initialize)) {
     object <- structure(list(mu = numeric()), class = c("ExponentialR", "distribution"))
     return(family(object, links = NULL, initialize = NULL, ...))
   }

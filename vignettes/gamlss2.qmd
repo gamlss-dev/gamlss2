@@ -17,6 +17,7 @@ vignette: >
   %\VignetteDepends{gamlss2}
   %\VignetteKeywords{distributional regression}
   %\VignettePackage{gamlss2}
+  %\VignetteEncoding{UTF-8}
 ---
 
 <img src="https://gamlss-dev.github.io/gamlss2/gamlss2.png" align="right" alt="gamlss2 logo" width="120" />

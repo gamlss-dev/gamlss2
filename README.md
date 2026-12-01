@@ -1,4 +1,5 @@
 
+
 <!-- README.md is generated from README.qmd via: quarto render README.qmd --to gfm -->
 
 <img src="https://gamlss-dev.github.io/gamlss2/gamlss2.png" align="right" alt="gamlss2 logo" width="120" />
@@ -7,23 +8,22 @@
 
 ## Overview
 
-The primary purpose of this package is to facilitate the creation of
-advanced infrastructures designed to enhance the GAMLSS modeling
-framework. Notably, the `gamlss2` package represents a significant
-overhaul of its predecessor,
-[`gamlss`](https://cran.r-project.org/package=gamlss), with a key
-emphasis on improving estimation speed and incorporating more flexible
-infrastructures. These enhancements enable the seamless integration of
+The `gamlss2` is a fresh implementation of generalized additive models
+for location, scale, and shape (GAMLSS) as well as other flexible
+distributional regression models. Compared to its predecessor,
+[`gamlss`](https://CRAN.R-project.org/package=gamlss), the key emphasis
+is on improving estimation speed and incorporating more flexible
+infrastructure. These enhancements enable the seamless integration of
 various algorithms into GAMLSS, including gradient boosting, Bayesian
 estimation, regression trees, and forests, fostering a more versatile
 and powerful modeling environment.
 
 Moreover, the package expands its compatibility by supporting all model
-terms from the base R [`mgcv`](https://cran.r-project.org/package=mgcv)
+terms from the base R [`mgcv`](https://CRAN.R-project.org/package=mgcv)
 package. Additionally, the `gamlss2` package introduces the capability
 to accommodate more than four parameter families. Essentially, this
-means that users can now specify any type of model using these new
-infrastructures, making the package highly flexible and accommodating to
+means that users can now specify any type of model using this new
+infrastructure, making the package highly flexible and accommodating to
 a wide range of modeling requirements.
 
 - The main model function is
@@ -55,25 +55,23 @@ install.packages("gamlss2",
             "https://cloud.R-project.org"))
 ```
 
-## Licence
+## License
 
 The package is available under the [General Public License version
-3](https://www.r-project.org/Licenses/GPL-3) or [version
-2](https://www.r-project.org/Licenses/GPL-2)
+3](https://www.R-project.org/Licenses/GPL-3) or [version
+2](https://www.R-project.org/Licenses/GPL-2)
 
 ## Vignettes
 
-- The basic workflow is illustrated in the vignette [First
-  Steps](https://gamlss-dev.github.io/gamlss2/vignettes/firststeps.html).
-- To learn about distribution families in `gamlss2`, see the vignette
-  [Families](https://gamlss-dev.github.io/gamlss2/vignettes/families.html),
-  which provides an overview and examples on how to implement custom
-  families.
-- For information on using and setting up new special model terms (e.g.,
-  neural networks), the vignette
-  [Specials](https://gamlss-dev.github.io/gamlss2/vignettes/specials.html)
-  provides a concise introduction.
-- Model assessment and calibration using the `topmodels` package are
-  discussed in the
-  [Topmodels](https://gamlss-dev.github.io/gamlss2/vignettes/topmodels.html)
-  vignette.
+- [First
+  Steps](https://gamlss-dev.github.io/gamlss2/vignettes/firststeps.html):
+  Basic workflow.
+- [Family
+  Objects](https://gamlss-dev.github.io/gamlss2/vignettes/families.html):
+  Overview and examples on how to implement custom families.
+- [Special Model
+  Terms](https://gamlss-dev.github.io/gamlss2/vignettes/specials.html):
+  Using and setting up new special model terms (e.g., neural networks).
+- [Forecasting and Assessment with
+  topmodels](https://gamlss-dev.github.io/gamlss2/vignettes/topmodels.html):
+  Model assessment and calibration using the `topmodels` package.

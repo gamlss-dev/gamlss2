@@ -2,7 +2,8 @@ import("Formula")
 import("gamlss.dist")
 import("mgcv")
 
-importFrom("stats", "terms", "delete.response", ".getXlevels", "coef", "dnorm", "lm.wfit",
+importFrom("stats",
+  "terms", "delete.response", ".getXlevels", "coef", "dnorm", "lm.wfit",
   "make.link", "model.frame", "model.matrix", "model.offset",
   "model.response", "model.weights", "nlminb", "pnorm",
   "qnorm", "rnorm", "runif", "sd", "predict", "family",
@@ -12,19 +13,24 @@ importFrom("stats", "terms", "delete.response", ".getXlevels", "coef", "dnorm", 
   "na.pass", "reformulate", "cov", "rexp", "rgamma", "loess", "update",
   "deviance", "drop1", "plogis", "qlogis", "setNames", "dt", "pf", "dnbinom")
 
-importFrom("utils", "flush.console", "tail", "getFromNamespace",
-  "capture.output", "combn", "head", "argsAnywhere", "getS3method")
+importFrom("utils",
+  "flush.console", "tail", "getFromNamespace", "capture.output",
+  "combn", "head", "argsAnywhere", "getS3method")
 
-importFrom("grDevices", "gray.colors", "n2mfrow", "rgb", "contourLines", "trans3d",
-  "dev.off", "png")
+importFrom("grDevices",
+  "gray.colors", "n2mfrow", "rgb", "contourLines", "trans3d", "dev.off", "png")
 
-importFrom("graphics", "abline", "axis", "barplot", "box", "grid", "hist",
+importFrom("graphics",
+  "abline", "axis", "barplot", "box", "grid", "hist",
   "lines", "par", "polygon", "rect", "image", "text", "rug", "matplot",
   "points", "legend", "mtext", "strheight")
 
-importFrom("distributions3", "variance", "pdf", "cdf", "skewness",
-  "kurtosis", "random", "is_continuous", "is_discrete", "prodist",
-  "log_pdf", "log_likelihood", "support", "score", "hessian",
+importFrom("distributions3",
+  "pdf", "log_pdf", "cdf", "random",
+  "variance", "skewness", "kurtosis",
+  "is_continuous", "is_discrete", "prodist",
+  "log_likelihood", "support", "score", "hessian",
+  "get_deriv_names", "apply_deriv",
   "Normal", "Poisson")
 
 export(
@@ -33,12 +39,12 @@ export(
   "gamlss2",
   "gamlss2.formula",
   "gamlss2.list",
-  "results",
   "gamlss2_control",
   "RS",
   "CG",
   "JR",
   "jr",
+  "results",
   "calibration",
   "transform_family",
   "logit_family",

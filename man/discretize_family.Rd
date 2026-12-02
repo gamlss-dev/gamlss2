@@ -10,7 +10,7 @@
 }
 
 \usage{
-discretize_family(family = NO, breaks,
+discretize_family(family = Normal, breaks,
   values = seq_len(length(breaks) - 1L), right = TRUE)
 }
 

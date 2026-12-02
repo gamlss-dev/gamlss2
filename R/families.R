@@ -2507,16 +2507,57 @@ complete_family <- function(family, .links = NULL)
   err01 <- .Machine$double.eps^(1/3)
   err11 <- .Machine$double.eps^(1/4)
 
+  numscore <- FALSE
   if(is.null(family$score) && !is.null(family$pdf)) {
     family$score <- make_numeric_score(pdf = family$pdf, linkfun = linkfun, linkinv = linkinv, step = err01)
     numscore <- TRUE
   } else {
-    numscore <- FALSE
+    if(!is.function(family$score) && is.list(family$score)) {
+      score0 <- family$score
+      score_numeric <- make_numeric_score(pdf = family$pdf, linkfun = linkfun, linkinv = linkinv, step = err01)
+      numscore <- any(vapply(family$names, function(j) is.null(score0[[j]]), logical(1L)))
+      family$score <- function(par, y, which, ...) {
+        if(length(which) == 1L) {
+          score <- score0[[which]]
+          if(!is.null(score))
+            return(score(par = par, y = y, ...))
+          return(score_numeric(par = par, y = y, which = which, ...))
+        }
+        drop(sapply(which, function(j) {
+          if(!is.null(score0[[j]])) {
+            score0[[j]](par = par, y = y, ...)
+          } else {
+            score_numeric(par = par, y = y, which = j, ...)
+          }
+        }))
+      }
+    }
   }
 
   if(is.null(family[["hessian"]]) && !is.null(family$pdf)) { ## FIXME: handle family[["hess"]] for bamlss
     family$hessian <- make_numeric_hessian(score = family$score, linkfun = linkfun, linkinv = linkinv,
       step = if (numscore) err11 else err01)
+  } else {
+    if(!is.function(family[["hessian"]]) && is.list(family[["hessian"]])) {
+      hessian0 <- family[["hessian"]]
+      hessian_numeric <- make_numeric_hessian(score = family$score, linkfun = linkfun, linkinv = linkinv,
+        step = if (numscore) err11 else err01)
+      family$hessian <- function(par, y, which, ...) {
+        if(length(which) == 1L) {
+          hessian <- hessian0[[which]]
+          if(!is.null(hessian))
+            return(hessian(par = par, y = y, ...))
+          return(hessian_numeric(par = par, y = y, which = which, ...))
+        }
+        drop(sapply(which, function(j) {
+          if(!is.null(hessian0[[j]])) {
+            hessian0[[j]](par = par, y = y, ...)
+          } else {
+            hessian_numeric(par = par, y = y, which = j, ...)
+          }
+        }))
+      }
+    }
   }
 
   if(is.null(family$type)) {

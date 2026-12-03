@@ -420,7 +420,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
     if(length(new.sfit)) {
       for(k in names(new.sfit)) {
         sk <- specials[[k]]
-        fixed.design <- inherits(sk, c("mgcv.smooth", "X %*% b")) ||
+        fixed.design <- inherits(sk, c("mgcv.smooth", "X %*% b", "ms")) ||
           (!inherits(sk, c("smooth", "special")) &&
             is.null(sk$special.wfit))
         rval$sfit[[k]] <- blend_fit(old.sfit[[k]], new.sfit[[k]], alpha,
@@ -609,7 +609,9 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
             for(l in seq_along(h)) {
               parts <- strsplit(h[l], ":", fixed = TRUE)[[1]]
               k <- parts[2L]
-              hessian_l <- family$hessian[[h[l]]](par = par, y = y)
+              hessian_l <- if(is.function(family$hessian))
+                family$hessian(par = par, y = y, which = h[l]) else
+                family$hessian[[h[l]]](par = par, y = y)
               if(!is.null(weights))
                 hessian_l <- hessian_l * weights
               adj <- adj + hessian_l * (eta[[k]] - eta_old[[k]])
@@ -661,6 +663,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
               penalty[j] <- m$penalty
             } else {
               m <- rs_lm_wfit(Xj, e, wj, linear.cache[[j]])
+              m$ridge <- 0
               if(!stepwise_candidate)
                 m$vcov <- vcov_lm_wfit_safe(m)
             }
@@ -693,6 +696,8 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
               }
               if(!inherits(opt, "try-error")) {
                 m$coefficients <- opt$par
+                m$ridge <- 2 * lambda
+                if(ridge) m$penalty <- 0
                 m$fitted.values <- drop(Xj %*% opt$par)
                 etai <- eta
                 etai[[j]] <- etai[[j]] + m$fitted.values
@@ -703,6 +708,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
             ## Update predictor.
             fit[[j]]$fitted.values <- m$fitted.values
             fit[[j]]$coefficients <- m$coefficients
+            fit[[j]]$ridge <- m$ridge
 
             if(ridge)
               fit[[j]]$penalty <- m$penalty
@@ -1199,6 +1205,7 @@ ridge.lm.wfit <- function(x, y, w, penalty, control)
     if(!is.finite(eps) || eps <= 0)
       eps <- 1e-8
     diag(Q) <- diag(Q) + eps
+    diagonal <- eps
 
     cholQ <- tryCatch(chol(Q), error = function(e) NULL)
 
@@ -1209,6 +1216,7 @@ ridge.lm.wfit <- function(x, y, w, penalty, control)
         cholQ <- tryCatch(chol(Qt), error = function(e) NULL)
         if(!is.null(cholQ)) {
           Q <- Qt
+          diagonal <- diagonal + lam
           break
         }
         lam <- lam * 10
@@ -1219,6 +1227,7 @@ ridge.lm.wfit <- function(x, y, w, penalty, control)
       ev <- eigen(Q, symmetric = TRUE, only.values = TRUE)$values
       shift <- max(1e-8, -min(ev) + 1e-6)
       Q <- Q + diag(shift, nc)
+      diagonal <- diagonal + shift
       cholQ <- chol(Q)
     }
 
@@ -1242,6 +1251,7 @@ ridge.lm.wfit <- function(x, y, w, penalty, control)
         fitted.values = fit,
         edf = edf,
         penalty = pen,
+        ridge = diagonal,
         vcov = if(isTRUE(control$.stepwise_candidate)) NULL else chol2inv(cholQ),
         df = n - edf
       ))

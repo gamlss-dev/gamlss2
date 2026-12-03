@@ -46,6 +46,7 @@ ALD <- function(tau = 0.5)
 
   fam <- list(
     family = "ALD",
+    nonregular = "mu",
     names = c("mu", "sigma"),
     links = c(
       mu = "identity",

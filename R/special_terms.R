@@ -2361,6 +2361,7 @@ special_fit.ms <- function(x, z, w, y, eta, j, family, control,
   {
     A <- XWX + lambda * S
 
+    ridge <- 0
     R <- try(chol(A), silent = TRUE)
 
     if(inherits(R, "try-error")) {
@@ -2477,7 +2478,8 @@ special_fit.ms <- function(x, z, w, y, eta, j, family, control,
         coefficients = ans$b,
         edf = edf,
         vcov = ans$P,
-        active = sort(active)
+        active = sort(active),
+        ridge = ridge
       ))
     }
 
@@ -2616,6 +2618,7 @@ special_fit.ms <- function(x, z, w, y, eta, j, family, control,
 
     ## ms-specific bookkeeping.
     "shift" = shift,
+    "ridge" = qf$ridge,
     "term" = x$term,
     "formula" = x$formula,
     "smooth" = x$smooth,

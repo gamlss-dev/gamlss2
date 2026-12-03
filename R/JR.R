@@ -2,6 +2,9 @@
 .JR <- function(x, y, specials, family, offsets, weights, start, xterms, sterms,
   control)
 {
+  vcov_regular_family(family, setdiff(family$names,
+    names(Filter(isTRUE, control$fixed))))
+
   ## Only ordinary quadratic smooth penalties have a joint REML criterion.
   if(isTRUE(control$ridge) || isTRUE(control$termselect))
     stop("JR does not support selected ridge or adaptive term penalties.")
@@ -30,6 +33,7 @@
   }
 
   inner.control <- control
+  inner.control$.jr.mode <- TRUE
   inner.control$trace <- FALSE
   inner.control$flush <- FALSE
   inner.control$light <- FALSE
@@ -609,6 +613,8 @@
 JR <- function(x, y, specials, family, offsets, weights, start, xterms,
   sterms, control)
 {
+  vcov_regular_family(family, family$names)
+
   kind <- family$family
   links <- unname(unlist(family$links))
   analytic <- (identical(kind, "NO") && identical(links,
@@ -639,6 +645,7 @@ JR <- function(x, y, specials, family, offsets, weights, start, xterms,
   }
 
   inner.control <- control
+  inner.control$.jr.mode <- TRUE
   inner.control$trace <- FALSE
   inner.control$flush <- FALSE
   inner.control$light <- FALSE

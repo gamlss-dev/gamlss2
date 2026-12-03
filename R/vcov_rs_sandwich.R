@@ -50,6 +50,26 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
     stop("RS sandwich covariance requires finite nonnegative weights.",
       call. = FALSE)
 
+  par <- family$map2par(eta)
+  score <- lapply(names(blocks), function(name) {
+    s <- as.numeric(family$score(par = par, y = y, which = name))
+    if(length(s) != n || any(!is.finite(s)))
+      stop("invalid linked score for RS sandwich covariance.",
+        call. = FALSE)
+    prior * s
+  })
+  coefficient.residual <- numeric(length(beta))
+  for(a in seq_along(blocks))
+    coefficient.residual[index[[a]]] <-
+      drop(crossprod(X[[a]], score[[a]]))
+  coefficient.residual <- coefficient.residual - drop(P %*% beta)
+  names(coefficient.residual) <- names(beta)
+  score.scale <- if(length(active)) sqrt(diag(crossprod(R))) else numeric()
+  score.error <- if(length(active)) max(abs(coefficient.residual[active]) / score.scale) else 0
+  if(!is.finite(score.error) || score.error > 0.01)
+    stop("RS coefficient-score equations are not sufficiently close to their fixed point; refit with a tighter tolerance.",
+      call. = FALSE)
+
   smooths <- list()
   for(a in seq_along(blocks)) {
     name <- names(blocks)[a]
@@ -290,23 +310,6 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
       call. = FALSE)
 
   B <- matrix(0, q, q, dimnames = dimnames(A))
-  par <- family$map2par(eta)
-  score <- lapply(names(blocks), function(name) {
-    s <- as.numeric(family$score(par = par, y = y, which = name))
-    if(length(s) != n || any(!is.finite(s)))
-      stop("invalid linked score for RS sandwich covariance.",
-        call. = FALSE)
-    prior * s
-  })
-  coefficient.residual <- NULL
-  if(details) {
-    coefficient.residual <- numeric(length(beta))
-    for(a in seq_along(blocks))
-      coefficient.residual[index[[a]]] <-
-        drop(crossprod(X[[a]], score[[a]]))
-    coefficient.residual <- coefficient.residual - drop(P %*% beta)
-    names(coefficient.residual) <- names(beta)
-  }
   for(a in seq_along(blocks)) {
     ia <- index[[a]]
     ka <- which(ia %in% active)
@@ -353,6 +356,7 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
     smoothing.names = cn, rank = q, condition = condition,
     residual = base$equations,
     coefficient.residual = coefficient.residual[active],
+    coefficient.error = score.error,
     case.derivative = base$cases,
     equations = equations)
 }

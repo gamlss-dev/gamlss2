@@ -49,7 +49,7 @@ mcmc(object, n.iter = 1200, burnin = 200, thin = 1,
   \itemize{
     \item \code{samples}: posterior draws for coefficients and smoothing variances;
     \item \code{logLik.samples}: log-likelihood values for the retained draws;
-    \item \code{results}: model results derived from posterior means;
+    \item \code{term_effects}: model results derived from posterior means;
     \item \code{elapsed}: elapsed sampling time.
   }
 }

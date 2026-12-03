@@ -1,32 +1,11 @@
-## Joint covariance matrix for gamlss2 models -----------------------------
-##
-## This implementation is self-contained and does not call the superseded
-## covariance helpers in inference.R.
-##
-## method = "joint" builds the complete observed likelihood information by
-## differentiating the linked-scale family scores. Legacy family Hessian
-## callbacks can be Fisher/working approximations and therefore are not, in
-## general, the observed Hessian (in particular for nonlinear links).
-##
-## method = "working" uses final parameter-wise working curvature and zero
-## cross-parameter blocks.
-##
-## method = "numeric" computes an independent coefficient-dimensional Hessian
-## of the unpenalized negative log-likelihood and then adds the same penalties.
-##
-## full = FALSE is applied only after the complete joint inverse is formed.
-##
-## For special terms, a stored coefficient-linear design is used when
-## available. Compact specials can be reconstructed through special_predict()
-## only after deterministic checks verify affine dependence on coefficients.
-
+## Joint covariance matrix for gamlss2 models.
 vcov.gamlss2 <- function(object,
   type = c("vcov", "cor", "se", "coef"), full = FALSE,
   method = c("joint", "working", "numeric"), unconditional = FALSE, ...)
 {
   type <- match.arg(type)
   method <- match.arg(method)
-  ## Consume internal controls before forwarding dots to optimHess.
+  ## Internal controls before forwarding dots to optimHess.
   dots <- list(...)
   sandwich <- if("sandwich" %in% names(dots)) dots[["sandwich"]] else FALSE
   .details <- if(".details" %in% names(dots)) dots[[".details"]] else FALSE
@@ -46,8 +25,7 @@ vcov.gamlss2 <- function(object,
     stop("'sandwich = TRUE' requires method = 'joint' and unconditional = FALSE.",
       call. = FALSE)
 
-  ## utilities -----------------------------------------------------------
-
+  ## Utilities.
   .stop <- function(...)
     stop(..., call. = FALSE)
 
@@ -259,7 +237,7 @@ vcov.gamlss2 <- function(object,
           (if(.linear.only) !vcov_local_finite(X) else any(!is.finite(X))))
         return(NULL)
 
-      ## protect against changed contrasts or an incorrectly selected matrix
+      ## Protect against changed contrasts or an incorrectly selected matrix.
       if(!is.null(fv) && length(fv) == n) {
         z <- as.numeric(X %*% b0)
         sc <- max(1, abs(z), abs(fv))
@@ -270,7 +248,7 @@ vcov.gamlss2 <- function(object,
       return(X)
     }
 
-    ## the linear terms object is the most reliable representation
+    ## The linear terms object is the most reliable representation.
     xt <- .get_named(object$xterms, name)
     if(!is.null(xt) && !is.null(object$model)) {
       X <- tryCatch(
@@ -282,7 +260,7 @@ vcov.gamlss2 <- function(object,
         return(X)
     }
 
-    ## use stored parameter-specific linear fit information if available
+    ## Use stored parameter-specific linear fit information if available.
     if(is.list(fl)) {
       for(nm in c("X", "x", "model.matrix")) {
         X <- .align(fl[[nm]])
@@ -291,16 +269,14 @@ vcov.gamlss2 <- function(object,
       }
     }
 
-    ## some optimizers store one matrix for each distribution parameter
+    ## Some optimizers store one matrix for each distribution parameter.
     if(is.list(object$x)) {
       X <- .align(.get_named(object$x, name))
       if(!is.null(X))
         return(X)
     }
 
-    ## finally try the public model.matrix() method. This is only
-    ## accepted if its dimensions, names and fitted linear contribution can
-    ## be verified against the stored fit.
+    ## Finally try the model.matrix() method.
     mm <- tryCatch(
       getS3method("model.matrix", "gamlss2", optional = TRUE),
       error = function(e) NULL
@@ -328,7 +304,7 @@ vcov.gamlss2 <- function(object,
       }
     }
 
-    ## stored full model matrix
+    ## Stored full model matrix.
     X <- .align(object$x)
     if(!is.null(X))
       return(X)
@@ -442,7 +418,7 @@ vcov.gamlss2 <- function(object,
       if(max(abs(z - fv)) <= 1e-6 * sc)
         return(X)
 
-      ## smooth terms are centered before entering the additive predictor.
+      ## Smooth terms are centered before entering the additive predictor.
       Xc <- sweep(X, 2L, colMeans(X), "-")
       z <- drop(Xc %*% b0)
       sc <- max(1, abs(z), abs(fv))
@@ -459,9 +435,9 @@ vcov.gamlss2 <- function(object,
     }
 
     ## Some coefficient-linear specials store a compact representation
-    ## instead of the complete training design matrix. Reconstruct the
-    ## coefficient Jacobian through special_predict() and accept it only if
-    ## deterministic perturbation checks confirm coefficient-linearity.
+    ## instead of the complete training design matrix. Reconstruct
+    ## using special_predict() and accept it only if
+    ## perturbation checks confirm coefficient-linearity.
     data <- object$model
     spredict <- tryCatch(
       getFromNamespace("special_predict", "gamlss2"),
@@ -521,7 +497,7 @@ vcov.gamlss2 <- function(object,
 
         if(!is.null(X) && all(is.finite(X))) {
           ## A local Jacobian is not sufficient for nonlinear specials.
-          ## Verify affine coefficient dependence in several deterministic
+          ## Verify coefficient dependence in several
           ## directions before using X as a coefficient design matrix.
           ok <- TRUE
           direction <- list(
@@ -581,7 +557,7 @@ vcov.gamlss2 <- function(object,
         "valid for this term."
       ))
 
-    ## Prefer an explicitly stored final penalty if the fitted term provides
+    ## Prefer explicitly stored final penalty if the fitted term provides
     ## one. It must already be on the fitted coefficient scale.
     for(nm in c("penalty", "P.final", "penalty.matrix")) {
       z <- if(is.list(fit)) fit[[nm]] else NULL
@@ -637,7 +613,7 @@ vcov.gamlss2 <- function(object,
       ))
     }
 
-    ## Fixed-basis smooths legitimately have no penalty matrices.
+    ## Fixed-basis smooths, no penalty matrices.
     if(!length(S))
       return(if(.linear.only) vcov_local_zero(q) else matrix(0, q, q))
 
@@ -677,9 +653,7 @@ vcov.gamlss2 <- function(object,
     if(is.null(lambda))
       lambda <- fit$lambda
 
-    ## For a genuinely fixed smooth, the constructor value can be used.
-    ## Negative mgcv-style values denote an unknown smoothing parameter and
-    ## must not be interpreted as fitted lambda.
+    ## For a fixed smooth, the constructor value can be used.
     if(is.null(lambda) && is.list(source) && !is.null(source$sp)) {
       z <- as.numeric(source$sp)
       if(length(z) == length(S) && all(is.finite(z)) && all(z >= 0))
@@ -1096,8 +1070,8 @@ vcov.gamlss2 <- function(object,
       }
     }
 
-    ## completed families define the same working curvature through the
-    ## diagonal Hessian when no optimized update method is available
+    ## Completed families define the same working curvature through the
+    ## diagonal Hessian when no optimized update method is available.
     w <- .eval_hessian(family, par, y, name, name, n)
 
     if(any(w < 0))
@@ -1262,8 +1236,7 @@ vcov.gamlss2 <- function(object,
     return(C)
   }
 
-  ## fitted state --------------------------------------------------------
-
+  ## Fitted state.
   if(!inherits(object, "gamlss2"))
     .stop("'object' must inherit from class \"gamlss2\".")
 
@@ -1374,7 +1347,7 @@ vcov.gamlss2 <- function(object,
   beta0 <- beta
   beta0[forced.na] <- 0
 
-  ## verify that the assembled coefficient order agrees with coef.gamlss2().
+  ## Verify that the assembled coefficient order agrees with coef.gamlss2().
   ## This catches accidental parameter or smooth-block reordering early.
   has.fixed <- any(fixed)
   cf0 <- tryCatch(
@@ -1397,7 +1370,7 @@ vcov.gamlss2 <- function(object,
       ))
   }
 
-  ## use coef.gamlss2() only to adopt the public coefficient naming
+  ## Use coef.gamlss2() only to adopt the public coefficient naming.
   cf <- .canonical_coef(beta, TRUE, linear)
   if(length(cf) == length(beta) && .same(cf, beta)) {
     if(!is.null(names(cf)) && all(nzchar(names(cf))))
@@ -1407,7 +1380,7 @@ vcov.gamlss2 <- function(object,
   names(beta) <- coefficient.names
   names(beta0) <- coefficient.names
 
-  ## complete design and penalty matrices
+  ## Complete design and penalty matrices.
   X <- lapply(blocks, `[[`, "X")
   P <- .block_diag(blocks, "P")
   dimnames(P) <- list(coefficient.names, coefficient.names)
@@ -1425,8 +1398,7 @@ vcov.gamlss2 <- function(object,
       isTRUE(object$jr$converged))
     object$jr$coefficient.covariance else NULL
 
-  ## likelihood information ---------------------------------------------
-
+  ## Likelihood information.
   H <- matrix(0, length(beta), length(beta),
     dimnames = list(coefficient.names, coefficient.names))
 
@@ -1481,7 +1453,7 @@ vcov.gamlss2 <- function(object,
     active.numeric <- which(!forced.na & !fixed)
 
     ## eta(beta) is represented relative to the fitted predictor, which
-    ## automatically retains all fitted offsets and fixed contributions
+    ## automatically retains all fitted offsets and fixed contributions.
     nll <- function(b, ...)
     {
       theta <- base
@@ -1545,7 +1517,7 @@ vcov.gamlss2 <- function(object,
       H[active.numeric, active.numeric] <- 0.5 * (Hn + t(Hn))
   }
 
-  ## add complete fitted quadratic penalty
+  ## Add complete fitted quadratic penalty.
   K <- H + P
   K <- 0.5 * (K + t(K))
 
@@ -1595,14 +1567,12 @@ vcov.gamlss2 <- function(object,
     }
   }
 
-  ## full = FALSE is applied only after inversion, hence the ordinary
-  ## linear coefficient covariance is marginalized over smooth coefficients
   keep <- if(full) seq_along(beta) else linear
 
   V <- V[keep, keep, drop = FALSE]
   b <- beta[keep]
 
-  ## use public coefficient names where available
+  ## Use public coefficient names where available.
   bc <- .canonical_coef(beta, full, linear)
   if(length(bc) == length(b) && .same(bc, b) &&
     !is.null(names(bc)) && all(nzchar(names(bc)))) {
@@ -1612,7 +1582,7 @@ vcov.gamlss2 <- function(object,
     names(b) <- rownames(V)
   }
 
-  ## return requested representation
+  ## Return requested representation.
   if(type == "se") {
     se <- sqrt(diag(V))
     names(se) <- rownames(V)
@@ -1627,11 +1597,6 @@ vcov.gamlss2 <- function(object,
 
 
 ## Smoothness correction for the complete joint covariance.
-## JR supplies profiled joint REML curvature and covariance-factor derivatives.
-## Other fits hold the likelihood quadratic at the final coefficients and
-## reconstruct the marginal smoothness curvature without re-fitting. This
-## joint Laplace curvature is an approximation for local RS REML fits: their
-## term-wise working likelihoods do not define a joint REML criterion.
 vcov_unconditional <- function(object, beta, V, P, blocks, index, R,
   details = FALSE, state = FALSE)
 {
@@ -1853,11 +1818,7 @@ vcov_unconditional <- function(object, beta, V, P, blocks, index, R,
 }
 
 
-## Shared covariance consumers ------------------------------------------
-
-## Map fitted coefficient blocks to the public full coefficient ordering.
-## The map is intentionally constructed from public coefficient names rather
-## than from the old inference.R coefficient_structure() implementation.
+## Shared covariance.
 vcov_coefficient_blocks <- function(object, coefficient.names = NULL)
 {
   if(is.null(coefficient.names))
@@ -2145,3 +2106,4 @@ vcov_local <- function(object,
   }
   V
 }
+

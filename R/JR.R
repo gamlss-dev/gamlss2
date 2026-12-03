@@ -600,7 +600,7 @@
   if(!is.null(object$call))
     object$call$optimizer <- quote(.JR)
   if(!is.null(object$model))
-    object$results <- results(object, data = object$model, interval = "local")
+    object$term_effects <- term_effects(object, data = object$model, interval = "local")
   object
 }
 
@@ -1764,6 +1764,6 @@ jr <- function(object, trace = TRUE, ...)
   if(!is.null(object$call))
     object$call$optimizer <- quote(JR)
   if(!is.null(object$model))
-    object$results <- results(object, data = object$model, interval = "local")
+    object$term_effects <- term_effects(object, data = object$model, interval = "local")
   object
 }

@@ -44,7 +44,7 @@ export(
   "CG",
   "JR",
   "jr",
-  "results",
+  "term_effects",
   "calibration",
   "transform_family",
   "logit_family",
@@ -108,8 +108,8 @@ S3method(gamlss2, list)
 S3method(plot, gamlss2)
 S3method(plot, gamlss2.list)
 S3method(plot, gamlss2.residuals)
-S3method(plot, results)
-S3method(results, gamlss2)
+S3method(plot, term_effects)
+S3method(term_effects, gamlss2)
 S3method(predict, gamlss2)
 S3method("[[", GAMLSS2.list)
 S3method("[", GAMLSS2.list)

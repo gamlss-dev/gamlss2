@@ -1364,7 +1364,7 @@ bamlss2 <- function(formula, n.iter = 1200, burnin = 200, thin = 1, maxit = 2, .
   m[["optimizer"]] <- getFromNamespace(".mcmc", "gamlss2")
   model <- eval(m, parent.frame())
   model$df <- model$dic$pD
-  model$results <- results(model, data = model.frame(model))
+  model$term_effects <- term_effects(model, data = model.frame(model))
   model$call <- call
   return(model)
 }
@@ -1495,7 +1495,7 @@ mcmc <- function(object, n.iter = 1200, burnin = 200, thin = 1,
   ## Update derived summaries (these rely on terms being present).
   class(object) <- unique(c("bamlss2", class(object)))
   object <- mcmc_refresh(object)
-  object$results <- results(object)
+  object$term_effects <- term_effects(object)
   object$df <- object$dic$pD
   object$iterations <- iterations0 + bs$iterations
   object$elapsed <- elapsed0 + elapsed

@@ -1,13 +1,13 @@
 ## Compute results for linear effects
 ## and smooth terms for plotting and
 ## summary statistics.
-results <- function(x, data = NULL, ...)
+term_effects <- function(x, data = NULL, ...)
 {
-  UseMethod("results")
+  UseMethod("term_effects")
 }
 
 ## Extract linear and special term information.
-results.gamlss2 <- function(x, data = NULL, ...)
+term_effects.gamlss2 <- function(x, data = NULL, ...)
 {
   if(is.null(data))
     data <- model.frame(x, keepresponse = TRUE)
@@ -200,7 +200,7 @@ results.gamlss2 <- function(x, data = NULL, ...)
           if(("special" %in% class(x$specials[[i]])) & (i %in% names(x$fitted.specials[[j]]))) {
             ## An image term has no meaningful one- or two-dimensional effect
             ## grid. Its fitted effect is available through predict(...,
-            ## type = "terms") without copying every pixel into results().
+            ## type = "terms") without copying every pixel into term_effects().
             if(inherits(x$specials[[i]], "im"))
               next
             ## Free-knot terms use the evaluated expression as their column
@@ -320,7 +320,7 @@ results.gamlss2 <- function(x, data = NULL, ...)
     }
   }
   if(length(x$xterms)) {
-    xe <- results_linear(x, data = data, information = information,
+    xe <- term_effects_linear(x, data = data, information = information,
       interval = calculation, level = level)
     res$effects[names(xe)] <- xe
   }
@@ -329,20 +329,20 @@ results.gamlss2 <- function(x, data = NULL, ...)
   attr(res, "information.method") <- if(is.null(information)) calculation else
     information$method
 
-  class(res) <- "results"
+  class(res) <- "term_effects"
 
   return(res)
 }
 
 ## Plot estimated effects.
-plot.results <- function(x, ...)
+plot.term_effects <- function(x, ...)
 {
   if(length(x$effects) < 1L)
     return(invisible(NULL))
 
   np <- unique(sub("\\..*$", "", names(x$effects)))
-  x <- list("results" = x, "family" = list("names" = np))
-  class(x) <- "results"
+  x <- list("term_effects" = x, "family" = list("names" = np))
+  class(x) <- "term_effects"
 
   plot.gamlss2(x, which = "effects", ...)
 }
@@ -382,7 +382,7 @@ remove_offset <- function(f) {
   )
 }
 
-results_linear <- function(x, parameter = NULL, data,
+term_effects_linear <- function(x, parameter = NULL, data,
   information = NULL, interval = "wald", level = 0.95, ...)
 {
   if(is.null(parameter)) {

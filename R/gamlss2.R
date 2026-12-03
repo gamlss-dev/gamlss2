@@ -416,7 +416,7 @@ gamlss2.formula <- function(formula, data, family = Normal,
     }
     ## Basic effect grids use the fitted term-local covariance. Complete joint
     ## covariance is constructed only when explicitly requested later.
-    rval$results <- results(rval, data = mf, interval = "local")
+    rval$term_effects <- term_effects(rval, data = mf, interval = "local")
   } else {
     rval$fitted.values <- NULL
     rval$weights <- NULL

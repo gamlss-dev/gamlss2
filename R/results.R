@@ -1,4 +1,4 @@
-## Compute results for linear effects
+## Compute effects for linear effects
 ## and smooth terms for plotting and
 ## summary statistics.
 term_effects <- function(x, data = NULL, ...)

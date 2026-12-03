@@ -2307,7 +2307,9 @@ complete_family <- function(family, .links = NULL) {
   ## - evaluate function
   ## - turn distributions3/gamlss.family into gamlss2_family  
   if (!is.null(attr(family, "family"))) {
-    family <- attr(family, "family")
+    if (inherits(family, "GAMLSS2")) {
+      family <- attr(family, "family")
+    }
   }
 
   ## character to function  

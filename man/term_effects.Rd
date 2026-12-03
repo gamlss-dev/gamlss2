@@ -1,18 +1,18 @@
-\name{results}
-\alias{results}
-\alias{results.gamlss2}
+\name{term_effects}
+\alias{term_effects}
+\alias{term_effects.gamlss2}
 
-\title{Extract Results from GAMLSS Models}
+\title{Extract Model Term Effects from GAMLSS Models}
 
 \description{
   Extracts partial effects and corresponding uncertainty intervals from a
-  fitted \code{gamlss2} model. The results are mainly used for plotting.
+  fitted \code{gamlss2} model. The term effects are mainly used for plotting.
 }
 
 \usage{
-results(x, data = NULL, ...)
+term_effects(x, data = NULL, ...)
 
-\method{results}{gamlss2}(x, data = NULL, ...)
+\method{term_effects}{gamlss2}(x, data = NULL, ...)
 }
 
 \arguments{
@@ -24,7 +24,7 @@ results(x, data = NULL, ...)
 }
 
 \value{
-  A list of class \code{"results"} whose \code{effects} component is a named
+  A list of class \code{"term_effects"} whose \code{effects} component is a named
   list of partial-effect data frames. Each data frame contains covariate values
   and fitted effects (\code{fit}), with interval bounds (\code{lower} and
   \code{upper}) when available.
@@ -35,10 +35,10 @@ results(x, data = NULL, ...)
 }
 
 \examples{\dontrun{## estimate model
-m <- gamlss2(dist ~ s(speed), data = cars, family = GA)
+m <- gamlss2(dist ~ s(speed), data = cars, family = Gamma)
 
-## extract results
-r <- results(m)
+## extract term_effects
+r <- term_effects(m)
 names(r$effects)
 
 ## plot estimated effects

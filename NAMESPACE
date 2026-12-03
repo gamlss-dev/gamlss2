@@ -44,7 +44,6 @@ export(
   "CG",
   "JR",
   "jr",
-  "term_effects",
   "calibration",
   "transform_family",
   "logit_family",

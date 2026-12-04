@@ -95,12 +95,13 @@
 data("cars", package = "datasets")
 
 ## fit heteroscedastic normal GAMLSS model
-m <- gamlss2(dist ~ s(speed) | s(speed), data = cars, family = NO)
+m <- gamlss2(dist ~ s(speed) | s(speed), data = cars, family = Normal)
 
 ## plot estimated quantiles
-p <- quantile(m, probs = c(0.05, 0.5, 0.95))
-plot(dist ~ speed, data = cars, ylim = range(cars$dist, p))
-matlines(cars$speed, p, lty = 1, col = 4, lwd = 2)
+dist <- predict(m)
+q <- quantile(dist, probs = c(0.05, 0.5, 0.95))
+plot(dist ~ speed, data = cars, ylim = range(cars$dist, q))
+matlines(cars$speed, q, lty = 1, col = 4, lwd = 2)
 
 ## normalized quantile residuals
 rq <- residuals(m)

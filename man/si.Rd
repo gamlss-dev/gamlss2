@@ -136,7 +136,7 @@ m <- gamlss2(
   ozone ~ s(hum) + s(wind) +
     si(temp, dim = c(nr, nc), k = 10),
   data = d,
-  family = NO
+  family = Normal
 )
 
 ## plot the fitted temperature-to-ozone image effect
@@ -155,8 +155,9 @@ image(lon, lat, t(matrix(eff, nr, nc)),
 
 ## predicted distributions and quantiles
 nd <- d[1:5, , drop = FALSE]
-predict(m, newdata = nd)
-quantile(m, newdata = nd)
+nd$dist <- predict(m, newdata = nd)
+nd$q <- quantile(nd$dist, c(0.05, 0.5, 0.95))
+print(nd)
 }}
 
 \keyword{models}

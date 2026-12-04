@@ -141,11 +141,9 @@ predict(m, newdata = nd, parameter = "sigma", drop = FALSE)
 predict(m, newdata = nd, type = "terms", parameter = "sigma")
 predict(m, newdata = nd, type = "terms", parameter = "sigma", terms = "s(speed)")
 
-## predict quantiles
-quantile(m, newdata = nd, probs = c(0.1, 0.5, 0.9))
-
-## same as
-quantile(d, probs = c(0.1, 0.5, 0.9), elementwise = FALSE)
+## predict distribution and quantiles
+nd$dist <- predict(m, newdata = nd)
+nd$q <- quantile(nd$dist, probs = c(0.1, 0.5, 0.9))
 
 ## standard errors
 predict(m, type = "parameter", newdata = nd, se.fit = TRUE, R = 200)

@@ -526,3 +526,15 @@ family.Cauchy <- function(object, links = NULL, initialize = NULL, ...) {
     valid.response = function(x) all(is.finite(x)), ...)
 }
 
+family.SinhArcsinh <- function(object, links = NULL, initialize = NULL, ...) {
+  if (is.null(links)) links <- c(mu = "identity", sigma = "log", nu = "log", tau = "log")
+  if (is.null(initialize)) initialize <- list(
+    mu = function(y, ...) y/2 + mean(y)/2,
+    sigma = function(y, ...) 0 * y + max(initial_scale(y)/5, .Machine$double.xmin),
+    nu = function(y, ...) rep(0.5, length(y)),
+    tau = function(y, ...) rep(0.5, length(y)))
+  if (isFALSE(initialize)) initialize <- NULL
+  NextMethod(object, links = links, initialize = initialize, type = "continuous",
+    valid.response = function(x) all(is.finite(x)), ...)
+}
+

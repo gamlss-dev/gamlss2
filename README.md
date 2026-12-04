@@ -1,5 +1,4 @@
 
-
 <!-- README.md is generated from README.qmd via: quarto render README.qmd --to gfm -->
 
 <img src="https://gamlss-dev.github.io/gamlss2/gamlss2.png" align="right" alt="gamlss2 logo" width="120" />
@@ -63,15 +62,26 @@ The package is available under the [General Public License version
 
 ## Vignettes
 
+- [Overview](https://gamlss-dev.github.io/gamlss2/vignettes/gamlss2.html):
+  Introduction to the package and guide to the available vignettes.
 - [First
   Steps](https://gamlss-dev.github.io/gamlss2/vignettes/firststeps.html):
   Basic workflow.
+- [Prediction and
+  Uncertainty](https://gamlss-dev.github.io/gamlss2/vignettes/prediction.html):
+  Predictions, confidence intervals, and prediction intervals.
+- [Forecasting and Assessment with
+  topmodels](https://gamlss-dev.github.io/gamlss2/vignettes/topmodels.html):
+  Model assessment and calibration using the `topmodels` package.
+- [Bayesian
+  GAMLSS](https://gamlss-dev.github.io/gamlss2/vignettes/bayesian.html):
+  Bayesian sampling, posterior summaries, and diagnostics.
+- [Family
+  Extensions](https://gamlss-dev.github.io/gamlss2/vignettes/family_extensions.html):
+  Truncation, censoring, rounding, and extra point masses.
 - [Family
   Objects](https://gamlss-dev.github.io/gamlss2/vignettes/families.html):
   Overview and examples on how to implement custom families.
 - [Special Model
   Terms](https://gamlss-dev.github.io/gamlss2/vignettes/specials.html):
   Using and setting up new special model terms (e.g., neural networks).
-- [Forecasting and Assessment with
-  topmodels](https://gamlss-dev.github.io/gamlss2/vignettes/topmodels.html):
-  Model assessment and calibration using the `topmodels` package.

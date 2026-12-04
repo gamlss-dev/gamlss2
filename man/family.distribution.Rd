@@ -5,6 +5,7 @@
 \alias{distributions3_family}
 \alias{family.Normal}
 \alias{family.Poisson}
+\alias{family.SinhArcsinh}
 
 \title{Generate a 'gamlss2' Family from a 'distributions3' Object}
 
@@ -33,6 +34,8 @@ package).
 \method{family}{Normal}(object, links = NULL, initialize = NULL, ...)
 
 \method{family}{Poisson}(object, links = NULL, initialize = NULL, ...)
+
+\method{family}{SinhArcsinh}(object, links = NULL, initialize = NULL, ...)
 
 distributions3_family(
   distribution,

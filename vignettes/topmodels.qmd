@@ -33,10 +33,6 @@ Install the additional package from
 #| eval: false
 install.packages("topmodels",
   repos = c("https://zeileis.R-universe.dev", "https://cloud.R-project.org"))
-if(packageVersion("gamlss.dist") < "6.1-3") {
-  install.packages("gamlss.dist",
-    repos = c("https://gamlss-dev.R-universe.dev", "https://cloud.R-project.org"))
-}
 ```
 
 ## Data and models
@@ -44,9 +40,10 @@ if(packageVersion("gamlss.dist") < "6.1-3") {
 The `HarzTraffic` data contain daily traffic counts and weather measurements.
 We use `cars`, the number of cars, and `yday`, the zero-based day of the year.
 The first model uses a cubic polynomial for the mean log count and constant
-residual variance. The second uses cyclic smooths for the location and scale
-of a skew-normal distribution (`SN2`), with constant shape. This comparison
-changes both predictors and family, so it does not isolate either change.
+residual variance. The second uses cyclic smooths for the location, scale,
+and both shape parameters of a sinh-arcsinh distribution (`SinhArcsinh`).
+This comparison changes both predictors and family, so it does not isolate
+either change.
 
 ```{r cars}
 #| message: false
@@ -55,8 +52,8 @@ library("gamlss2")
 library("topmodels")
 data("HarzTraffic", package = "gamlss2")
 m1 <- lm(log(cars) ~ poly(yday, 3), data = HarzTraffic)
-m2 <- gamlss2(log(cars) ~ s(yday, bs = "cc") | s(yday, bs = "cc"),
-  data = HarzTraffic, family = SN2, trace = FALSE)
+m2 <- gamlss2(log(cars) ~ s(yday, bs = "cc") | . | . | .,
+  data = HarzTraffic, family = SinhArcsinh, trace = FALSE)
 ```
 
 ## Probabilistic forecasting
@@ -84,7 +81,7 @@ points(log(cars) ~ I(yday + 1), data = HarzTraffic,
   col = adjustcolor(1, 0.3))
 lines(day, q1[, 2], col = 2, lwd = 2)
 lines(day, q2[, 2], col = 4, lwd = 2)
-legend("topleft", c("Gaussian regression", "Skew-normal GAMLSS"),
+legend("topleft", c("Gaussian regression", "Sinh-arcsinh GAMLSS"),
   col = c(2, 4), lwd = 2, bty = "n")
 ```
 
@@ -122,8 +119,8 @@ par(op)
 ```
 
 ```{r gamlss2}
-#| fig-cap: "In-sample calibration diagnostics for the skew-normal GAMLSS model."
-#| fig-alt: "Rootogram, PIT histogram, quantile-residual Q-Q plot, and worm plot for the skew-normal fit."
+#| fig-cap: "In-sample calibration diagnostics for the sinh-arcsinh GAMLSS model."
+#| fig-alt: "Rootogram, PIT histogram, quantile-residual Q-Q plot, and worm plot for the sinh-arcsinh fit."
 #| fig-width: 9
 #| fig-height: 7
 op <- par(mfrow = c(2, 2), mar = c(4, 4, 3, 1), cex = 1)
@@ -138,11 +135,11 @@ par(op)
 
 Overlaying the same diagnostic for both models makes their differences easier
 to identify. As in the prediction plot, red denotes the Gaussian regression and
-blue denotes the skew-normal model.
+blue denotes the sinh-arcsinh model.
 
 ```{r comparison}
-#| fig-cap: "Overlaid PIT histograms and worm plots for the Gaussian and skew-normal models."
-#| fig-alt: "Gaussian and skew-normal fits overlaid in a PIT histogram on the left and a worm plot on the right."
+#| fig-cap: "Overlaid PIT histograms and worm plots for the Gaussian and sinh-arcsinh models."
+#| fig-alt: "Gaussian and sinh-arcsinh fits overlaid in a PIT histogram on the left and a worm plot on the right."
 #| fig-width: 9
 #| fig-height: 4.5
 op <- par(mfrow = c(1, 2), mar = c(4, 4, 3, 1), cex = 1)

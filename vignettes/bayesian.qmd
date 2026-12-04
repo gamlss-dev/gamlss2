@@ -76,13 +76,8 @@ first to obtain starting values before MCMC sampling begins.
 
 ```{r}
 set.seed(1328)
-m <- bamlss2(
-  f,
-  data = air,
-  family = GA,
-  n.iter = 1200,
-  burnin = 200,
-  thin = 1,
+m <- bamlss2(f, data = air, family = Gamma,
+  n.iter = 1200, burnin = 200, thin = 1,
   trace = FALSE
 )
 ```
@@ -158,12 +153,8 @@ applies to each additional run.
 
 ```{r}
 #| eval: false
-m <- mcmc(m,
-  n.iter = 1200,
-  burnin = 200,
-  thin = 1,
-  trace = FALSE
-)
+m <- mcmc(m, n.iter = 1200, burnin = 200,
+  thin = 1, trace = FALSE)
 ```
 
 ## Posterior predictions
@@ -246,7 +237,7 @@ fitted coefficients and smoothing parameters as starting values and merges the
 posterior output back into the model object.
 
 ```{r}
-m <- gamlss2(f, data = air, family = GA, trace = FALSE)
+m <- gamlss2(f, data = air, family = Gamma, trace = FALSE)
 ```
 
 The corresponding MCMC fit is obtained with
@@ -254,11 +245,8 @@ The corresponding MCMC fit is obtained with
 ```{r}
 #| eval: false
 set.seed(1328)
-m2 <- mcmc(m,
-  n.iter = 1200,
-  burnin = 200,
-  thin = 1,
-  trace = FALSE
+m2 <- mcmc(m, n.iter = 1200, burnin = 200,
+  thin = 1, trace = FALSE
 )
 ```
 

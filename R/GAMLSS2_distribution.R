@@ -111,7 +111,7 @@ quantile.GAMLSS2 <- function(x, probs, drop = TRUE, elementwise = NULL, ...) {
   if(missing(probs))
     probs <- c(0.025, 0.5, 0.975)
   f <- complete_family(x)
-  FUN <- function(at, d) { f$quantile(d, at) }
+  FUN <- function(at, d) { f$quantile(as.list(d), at) }
   distributions3::apply_dpqr(d = x, FUN = FUN, at = probs, type = "quantile", drop = drop, elementwise = elementwise)
 }
 

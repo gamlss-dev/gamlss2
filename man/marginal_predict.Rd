@@ -78,7 +78,7 @@ air <- subset(airquality, !is.na(Ozone))
 m <- gamlss2(
   Ozone ~ s(Temp) + s(Wind) | s(Temp),
   data = air,
-  family = GA
+  family = Gamma
 )
 
 ## Conditional distributions for temperature and wind.
@@ -92,7 +92,7 @@ head(mp$Temp)
 attr(mp, "fixed")
 
 ## plot quantiles
-mp$Temp$qfit <- quantile(mp$Temp$fit, probs =  seq(0.01, 0.99, by = 0.01))
+mp$Temp$qfit <- quantile(mp$Temp$fit, probs = seq(0.01, 0.99, by = 0.01))
 
 matplot(mp$Temp$Temp, mp$Temp$qfit, type = "l", lty = 1, col = 1,
   xlab = "Temperature (degrees F)", ylab = "Fitted ozone quantiles")

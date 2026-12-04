@@ -97,20 +97,21 @@ data("SpirometryUS")
 d <- subset(SpirometryUS, gender == "male")
 
 ## Automatically select one free interior knot
-m <- gamlss2(fev1 ~ fk(age, nk = 1) | ., data = d, family = NO)
+m <- gamlss2(fev1 ~ fk(age, nk = 1) | ., data = d, family = Normal)
 
 ## estimated effects
 plot(m)
 
-## predict quantiles
+## predict distribution and quantiles
+d$dist <- predict(m)
 qu <- c(0.025, seq(0.1, 0.9, by = 0.1), 0.975)
-fit <- quantile(m, probs = qu)
+d$q <- quantile(d$dist, probs = qu)
 
 ## plot
 plot(fev1 ~ age, data = d)
 i <- order(d$age)
-matlines(d$age[i], fit[i, ],
-  lty = 1, lwd = 2, col = c(2, rep(4, ncol(fit) - 1)))
+matlines(d$age[i], d$q[i, ],
+  lty = 1, lwd = 2, col = c(2, rep(4, ncol(d$q) - 1)))
 }}
 
 \keyword{models}

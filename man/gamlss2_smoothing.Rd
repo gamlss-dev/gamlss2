@@ -104,13 +104,13 @@
 f <- dist ~ s(speed) | s(speed)
 
 ## estimate models with different smoothing criteria
-m0 <- gamlss2(f, data = cars, family = GA, criterion = "reml")
-m1 <- gamlss2(f, data = cars, family = GA, criterion = "aic")
-m2 <- gamlss2(f, data = cars, family = GA, criterion = "bic")
-m3 <- gamlss2(f, data = cars, family = GA, criterion = "gaic")
-m4 <- gamlss2(f, data = cars, family = GA, criterion = "gaic", K = 4)
-m5 <- gamlss2(f, data = cars, family = GA, criterion = "ncv")
-m6 <- gamlss2(f, data = cars, family = GA, criterion = "ncv", ncv = 2)
+m0 <- gamlss2(f, data = cars, family = Gamma, criterion = "reml")
+m1 <- gamlss2(f, data = cars, family = Gamma, criterion = "aic")
+m2 <- gamlss2(f, data = cars, family = Gamma, criterion = "bic")
+m3 <- gamlss2(f, data = cars, family = Gamma, criterion = "gaic")
+m4 <- gamlss2(f, data = cars, family = Gamma, criterion = "gaic", K = 4)
+m5 <- gamlss2(f, data = cars, family = Gamma, criterion = "ncv")
+m6 <- gamlss2(f, data = cars, family = Gamma, criterion = "ncv", ncv = 2)
 
 plot(c(m0, m1, m2, m3, m4, m5, m6))
 }}

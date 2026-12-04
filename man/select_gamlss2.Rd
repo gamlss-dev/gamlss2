@@ -112,7 +112,7 @@ f <- paste("y ~", paste0("s(x", 1:k, ")", collapse = "+"), "| .")
 f <- as.formula(f)
 
 ## estimate model (takes some time)
-m <- select_gamlss2(f, data = d, family = NO)
+m <- select_gamlss2(f, data = d, family = Normal)
 
 ## plot selected estimated effects
 plot(m)
@@ -142,7 +142,7 @@ summary(m1)
 plot(m1, pages = 1)
 
 ## same with gamlss2
-m2 <- select_gamlss2(f, data = dat, family = PO)
+m2 <- select_gamlss2(f, data = dat, family = Poisson)
 summary(m2)
 plot(m2)
 

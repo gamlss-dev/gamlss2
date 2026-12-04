@@ -66,10 +66,10 @@ mcmc(object, n.iter = 1200, burnin = 200, thin = 1,
 }
 
 \examples{\dontrun{## specify the model formula
-f <- Ozone ~ s(Temp) | . | 1
+f <- Ozone ~ s(Temp) | .
 
 ## estimate model using backfitting
-m1 <- gamlss2(f, data = airquality, family = GIG)
+m1 <- gamlss2(f, data = airquality, family = Normal)
 
 ## run MCMC sampling
 set.seed(1328)

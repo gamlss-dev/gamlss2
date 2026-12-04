@@ -2482,7 +2482,7 @@ complete_family <- function(family, .links = NULL) {
       } else {
         eps <- .Machine$double.eps^(1/3)
         eta <- linkfun[[par]](d[[par]])
-        upper <- lower <- d
+        upper <- lower <- unclass(d)
         upper[[par]] <- linkinv[[par]](eta + eps)
         lower[[par]] <- linkinv[[par]](eta - eps)
         (family$pdf(par = upper, y = x, log = TRUE) - family$pdf(par = lower, y = x, log = TRUE)) / (2 * eps)
@@ -2513,7 +2513,7 @@ complete_family <- function(family, .links = NULL) {
         p2 <- par[2L]
 
         eta <- linkfun[[p2]](d[[p2]])
-        upper <- lower <- d
+        upper <- lower <- unclass(d)
         upper[[p2]] <- linkinv[[p2]](eta + eps)
         lower[[p2]] <- linkinv[[p2]](eta - eps)
         (family$score(par = upper, y = x, which = p1) - family$score(par = lower, y = x, which = p1)) / (2 * eps)

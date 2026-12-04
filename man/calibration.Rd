@@ -90,9 +90,9 @@ p <- plogis(eta)
 y <- rbinom(n, size = 1, prob = p)
 d <- data.frame(y = y, x1 = x1, x2 = x2)
 
-m1 <- gamlss2(y ~ x1, family = BI, data = d)
-m2 <- gamlss2(y ~ s(x1), family = BI, data = d)
-m3 <- gamlss2(y ~ s(x1) + x2, family = BI, data = d)
+m1 <- gamlss2(y ~ x1, family = Binomial, data = d)
+m2 <- gamlss2(y ~ s(x1), family = Binomial, data = d)
+m3 <- gamlss2(y ~ s(x1) + x2, family = Binomial, data = d)
 
 calibration(m1, m2, m3)
 head(calibration(m1, m2, m3, plot = FALSE))

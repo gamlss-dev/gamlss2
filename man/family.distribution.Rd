@@ -6,6 +6,7 @@
 \alias{family.Normal}
 \alias{family.Poisson}
 \alias{family.SinhArcsinh}
+\alias{family.StudentsT}
 
 \title{Generate a 'gamlss2' Family from a 'distributions3' Object}
 
@@ -36,6 +37,8 @@ package).
 \method{family}{Poisson}(object, links = NULL, initialize = NULL, ...)
 
 \method{family}{SinhArcsinh}(object, links = NULL, initialize = NULL, ...)
+
+\method{family}{StudentsT}(object, links = NULL, initialize = NULL, ...)
 
 distributions3_family(
   distribution,
@@ -116,6 +119,9 @@ dedicated methods for specific classes such as \code{GAMLSS} define further fami
 elements for which no standard generic functions are available (e.g., the \code{links} or
 \code{initialize} functions) and then call the \code{distributions3_family}
 workhorse function.
+
+The \code{StudentsT} method models the degrees of freedom \code{df}, using a
+log link and an initial value of 10 by default.
 
 All links, including user-supplied link objects, retain the generic derivative
 path. Explicitly supplying any of \code{score}, \code{hessian}, \code{update}, or

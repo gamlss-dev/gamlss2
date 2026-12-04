@@ -22,9 +22,9 @@ vignette: >
 
 The [topmodels](https://topmodels.R-Forge.R-project.org/topmodels/) package
 provides a common interface for probabilistic predictions, calibration plots,
-and scoring rules across model classes. Here we compare an ordinary Gaussian
-regression with a distributional regression for traffic counts on the log
-scale. This continues the prediction workflow in [First Steps](firststeps.html).
+and scoring rules across model classes. Here we compare a Gaussian linear
+regression with a sinh-arcsinh GAMLSS model for traffic counts on the
+log scale. This continues the prediction workflow in [First Steps](firststeps.html).
 
 Install the additional package from
 [R-universe](https://zeileis.R-universe.dev/) before running this vignette.
@@ -40,10 +40,12 @@ install.packages("topmodels",
 The `HarzTraffic` data contain daily traffic counts and weather measurements.
 We use `cars`, the number of cars, and `yday`, the zero-based day of the year.
 The first model uses a cubic polynomial for the mean log count and constant
-residual variance. The second uses cyclic smooths for the location, scale,
-and both shape parameters of a sinh-arcsinh distribution (`SinhArcsinh`).
-This comparison changes both predictors and family, so it does not isolate
-either change.
+residual variance. The second uses the four-parameter sinh-arcsinh distribution
+(`SinhArcsinh`). Cyclic smooths model its location `mu` and log scale
+`log(sigma)`, while the two shape parameters `nu` and `tau` are estimated as
+constants. These shape parameters allow asymmetry and flexible tail weight.
+The comparison therefore changes both the seasonal predictors and the
+distribution of log counts.
 
 ```{r cars}
 #| message: false
@@ -52,8 +54,8 @@ library("gamlss2")
 library("topmodels")
 data("HarzTraffic", package = "gamlss2")
 m1 <- lm(log(cars) ~ poly(yday, 3), data = HarzTraffic)
-m2 <- gamlss2(log(cars) ~ s(yday, bs = "cc") | . | . | .,
-  data = HarzTraffic, family = SinhArcsinh, trace = FALSE)
+m2 <- gamlss2(log(cars) ~ s(yday, bs = "cc") | ., data = HarzTraffic,
+  family = SinhArcsinh, maxit = 200, eps = 1e-4, trace = FALSE)
 ```
 
 ## Probabilistic forecasting
@@ -64,7 +66,7 @@ covers the central 95% of daily log car counts under each model.
 
 ```{r procast}
 #| fig-cap: "Fitted medians and central 95% response intervals for log car counts."
-#| fig-alt: "Observed log car counts by day of year, with median curves and shaded intervals for both models."
+#| fig-alt: "Observed log car counts with a red polynomial median and a blue cyclic median. The blue curve rises again at year end, and its interval is widest early in the year and narrower in summer. The red interval has constant width."
 nd <- data.frame(yday = 0:364)
 q1 <- procast(m1, newdata = nd, type = "quantile", at = c(0.025, 0.5, 0.975))
 q2 <- procast(m2, newdata = nd, type = "quantile", at = c(0.025, 0.5, 0.975))
@@ -81,9 +83,16 @@ points(log(cars) ~ I(yday + 1), data = HarzTraffic,
   col = adjustcolor(1, 0.3))
 lines(day, q1[, 2], col = 2, lwd = 2)
 lines(day, q2[, 2], col = 4, lwd = 2)
-legend("topleft", c("Gaussian regression", "Sinh-arcsinh GAMLSS"),
+legend("topleft", c("Gaussian linear regression", "Sinh-arcsinh GAMLSS"),
   col = c(2, 4), lwd = 2, bty = "n")
 ```
+
+The cyclic median follows the late-autumn dip and the subsequent rise, while
+the polynomial continues to fall towards year end. The GAMLSS intervals vary
+substantially in width: they are widest early in the year and narrower through
+much of spring and summer. They also extend farther above the median than
+below it, reflecting the fitted asymmetry. The linear model's intervals have
+constant width on the log scale.
 
 Exponentiating these quantiles gives quantiles on the car-count scale because
 the transformation is increasing. Exponentiating a fitted mean log count
@@ -101,13 +110,12 @@ The four plots examine different aspects of fit:
 - The quantile-residual Q-Q plot compares transformed residuals with normal quantiles.
 - The worm plot detrends this comparison, making systematic departures easier to see.
 
-We first inspect the Gaussian regression, then the distributional model.
-These are in-sample diagnostics; satisfactory plots do not establish predictive
-performance on new data or calibration within every covariate subgroup.
+We first inspect the Gaussian linear regression, then the sinh-arcsinh GAMLSS model.
+All diagnostics use the fitting data.
 
 ```{r lm}
-#| fig-cap: "In-sample calibration diagnostics for the Gaussian regression."
-#| fig-alt: "Rootogram, PIT histogram, quantile-residual Q-Q plot, and worm plot for the Gaussian fit."
+#| fig-cap: "In-sample calibration diagnostics for the Gaussian linear regression."
+#| fig-alt: "The linear model rootogram matches the bulk of log counts, but its PIT histogram is uneven and its Q-Q and worm plots show marked tail departures."
 #| fig-width: 9
 #| fig-height: 7
 op <- par(mfrow = c(2, 2), mar = c(4, 4, 3, 1), cex = 1)
@@ -118,9 +126,13 @@ wormplot(m1)
 par(op)
 ```
 
+The rootogram follows the bulk of the log-count distribution closely. The PIT
+histogram is uneven, and the Q-Q and worm plots show tail departures, including
+two extreme negative residuals.
+
 ```{r gamlss2}
 #| fig-cap: "In-sample calibration diagnostics for the sinh-arcsinh GAMLSS model."
-#| fig-alt: "Rootogram, PIT histogram, quantile-residual Q-Q plot, and worm plot for the sinh-arcsinh fit."
+#| fig-alt: "The rootogram follows observed frequencies. The PIT histogram is flatter and the Q-Q and worm plots improve, but two extreme negative residuals and some lower-tail curvature remain."
 #| fig-width: 9
 #| fig-height: 7
 op <- par(mfrow = c(2, 2), mar = c(4, 4, 3, 1), cex = 1)
@@ -131,15 +143,22 @@ wormplot(m2)
 par(op)
 ```
 
+The rootogram again follows the bulk of the log-count distribution closely.
+The PIT histogram is flatter, with most bins inside the reference band. The
+Q-Q plot lies much closer to the reference line, and the worm plot shows
+considerably smaller deviations. The upper-tail departures of the linear
+model are greatly reduced, although two extreme negative residuals and some
+lower-tail curvature remain.
+
 ### Comparing diagnostics
 
 Overlaying the same diagnostic for both models makes their differences easier
-to identify. As in the prediction plot, red denotes the Gaussian regression and
-blue denotes the sinh-arcsinh model.
+to identify. As in the prediction plot, red denotes the Gaussian linear
+regression and blue denotes the sinh-arcsinh GAMLSS model.
 
 ```{r comparison}
-#| fig-cap: "Overlaid PIT histograms and worm plots for the Gaussian and sinh-arcsinh models."
-#| fig-alt: "Gaussian and sinh-arcsinh fits overlaid in a PIT histogram on the left and a worm plot on the right."
+#| fig-cap: "Overlaid PIT histograms and worm plots for the Gaussian linear regression and sinh-arcsinh GAMLSS models."
+#| fig-alt: "The blue GAMLSS PIT histogram is closer to uniformity than the red linear model histogram. In the worm plot, the blue points have much smaller tail deviations, although some lower-tail points remain outside the reference bands."
 #| fig-width: 9
 #| fig-height: 4.5
 op <- par(mfrow = c(1, 2), mar = c(4, 4, 3, 1), cex = 1)
@@ -152,13 +171,21 @@ plot(c(w1, w2), col = c(2, 4), single_graph = TRUE)
 par(op)
 ```
 
+The GAMLSS PIT histogram reduces several departures from uniformity, although
+some unevenness remains. The worm plots separate clearly: the blue points lie
+much closer to zero, especially in the upper tail. The largest lower-tail
+deviations also shrink, but some remain outside the reference bands. The
+combined changes to the seasonal predictors and response distribution have
+therefore improved calibration without removing all departures.
+
 ## Scoring rules
 
 Scoring rules reduce predictive performance to numerical summaries. The log
 score and continuous ranked probability score (CRPS) assess the predictive
 distribution, whereas mean absolute error (MAE) and mean squared error (MSE)
-assess point predictions. The Dawid–Sebastiani score (DSS) uses the predicted
-mean and variance. In `topmodels` these are losses: smaller values are better.
+assess point predictions. Here, both MAE and MSE use the predicted means;
+the forecast plot above shows medians. The Dawid–Sebastiani score (DSS) uses
+the predicted mean and variance. In `topmodels` these are losses: smaller values are better.
 Compare models within a score, since the scores have different scales; see the
 [`proscore()` reference](https://topmodels.r-forge.r-project.org/reference/proscore.html).
 
@@ -168,10 +195,10 @@ m <- list(lm = m1, gamlss2 = m2)
 sapply(m, proscore, type = c("logs", "crps", "mae", "mse", "dss"))
 ```
 
-Both models are scored on the same observations and the same log-response
-scale. These training scores describe fit and can favor flexible models.
-For a predictive comparison, refit on training data and score held-out
-responses, using a time-ordered split when the aim is forecasting later days.
+All five scores favor the sinh-arcsinh GAMLSS model, consistent with the
+improved graphical diagnostics, although some calibration departures remain.
+These training scores on the log-response scale can favor flexible models.
+For forecasting, compare scores on held-out later days after fitting on earlier
+data.
 [Prediction and Uncertainty](prediction.html#observations-held-out-from-fitting)
-shows a simple held-out interval check and explains how response variation
-differs from uncertainty in estimated distribution parameters.
+shows a simple held-out interval check.

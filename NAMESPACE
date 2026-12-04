@@ -194,6 +194,7 @@ S3method(family, Exponential)
 S3method(family, Logistic)
 S3method(family, Cauchy)
 S3method(family, SinhArcsinh)
+S3method(family, StudentsT)
 S3method(family, gamlss.family)
 S3method(family, gamlss2.family)
 

@@ -526,7 +526,10 @@ family.Cauchy <- function(object, links = NULL, initialize = NULL, ...) {
     valid.response = function(x) all(is.finite(x)), ...)
 }
 
-family.SinhArcsinh <- function(object, links = NULL, initialize = NULL, hessian = TRUE, ...) {
+family.SinhArcsinh <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
+  if (regression && length(object) == 1L) {
+    return(family(object, hessian = TRUE, regression = FALSE))
+  }
   if (is.null(links)) links <- c(mu = "identity", sigma = "log", nu = "log", tau = "log")
   if (is.null(initialize)) initialize <- list(
     mu = function(y, ...) y/2 + mean(y)/2,
@@ -535,7 +538,7 @@ family.SinhArcsinh <- function(object, links = NULL, initialize = NULL, hessian 
     tau = function(y, ...) rep(0.5, length(y)))
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x)), hessian = hessian, ...)
+    valid.response = function(x) all(is.finite(x)), ...)
 }
 
 family.StudentsT <- function(object, links = NULL, initialize = NULL, ...) {

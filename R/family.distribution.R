@@ -103,6 +103,7 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
   nams <- names(links)
   for (n in nams) {
     if (is.character(links[[n]])) links[[n]] <- make.link2(links[[n]])
+    if (is.function(links[[n]])) links[[n]] <- links[[n]]()
     stopifnot(inherits(links[[n]], "link-glm"))
   }
 

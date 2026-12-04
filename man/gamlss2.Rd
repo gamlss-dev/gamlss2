@@ -132,18 +132,16 @@ nd <- with(air, data.frame(
 ))
 
 ## fitted conditional quantiles
-pq <- quantile(
-  m1,
-  newdata = nd,
-  probs = c(0.05, 0.5, 0.95)
-)
+nd$dist <- predict(m1, newdata = nd)
+nd$q <- quantile(nd$dist, c(0.05, 0.5, 0.95))
+head(nd, 3)
 
 ## visualize
 plot(Ozone ~ Temp, data = air, pch = 19,
   col = rgb(0.1, 0.1, 0.1, alpha = 0.3),
   xlab = "Temperature (degrees F)",
   ylab = "Ozone (ppb)")
-matlines(nd$Temp, pq,
+matlines(nd$Temp, nd$q,
   lwd = 2,
   lty = c(2, 1, 2),
   col = 4)

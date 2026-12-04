@@ -477,6 +477,7 @@ family.Binomial <- function(object, links = NULL, initialize = NULL, ...) {
     create_distribution = create_distribution,
     ...)
   rval$family <- "Binomial " ## FIXME: to keep gamlss2 from making get_y_bd() computations
+  return(rval)
 }
 
 family.Exponential <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {

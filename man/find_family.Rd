@@ -19,12 +19,12 @@ available_families(type = c("continuous", "discrete"), families = NULL, ...)
 find_family(y, families = NULL, k = 2, verbose = TRUE, ...)
 
 ## fit distribution parameters
-fit_family(y, family = NO, plot = TRUE, ...)
+fit_family(y, family = Normal, plot = TRUE, ...)
 
 ## find gamlss2 model
 find_gamlss2(formula, families = NULL, k = 2,
   select = FALSE, verbose = TRUE, ...)
-}
+}  
 
 \arguments{
   \item{type}{Character, is the response continuous or discrete?}

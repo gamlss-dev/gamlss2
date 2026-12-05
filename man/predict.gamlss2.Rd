@@ -97,7 +97,7 @@ each bound retain the structure selected by \code{parameter}, \code{terms}, and
 
 \seealso{
 \code{\link[stats]{predict}}, \code{\link{marginal_predict}},
-\code{\link{prodist.gamlss2}}, \code{\link{quantile.gamlss2}}
+\code{\link{prodist.gamlss2}}
 }
 
 \examples{

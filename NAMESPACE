@@ -1,5 +1,4 @@
 import("Formula")
-import("gamlss.dist")
 import("mgcv")
 
 importFrom("stats",

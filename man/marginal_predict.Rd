@@ -68,8 +68,7 @@ covariate is not the focal variable.
 }
 
 \seealso{
-\code{\link{predict.gamlss2}}, \code{\link{prodist.gamlss2}},
-\code{\link{quantile.gamlss2}}
+\code{\link{predict.gamlss2}}, \code{\link{prodist.gamlss2}}
 }
 
 \examples{

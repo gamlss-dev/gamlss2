@@ -64,7 +64,7 @@ A \code{GAMLSS2} object, inheriting from \code{distribution}.
     stop("not all packages required for the example are installed")
   } else q() }
 }
-if(requireNamespace("gamlss.dist", quietly = TRUE)) {
+if(require("gamlss.dist")) {
   ## one normal distribution
   X <- GAMLSS2("NO", c(mu = 1, sigma = 2))
   X

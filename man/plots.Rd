@@ -78,7 +78,7 @@
 f <- Ozone ~ s(Temp) + s(Wind) + s(Solar.R) | .
 
 ## estimate model
-m1 <- gamlss2(f, data = airquality, family = GA)
+m1 <- gamlss2(f, data = airquality, family = Gamma)
 
 ## plot effects (default)
 plot(m1)

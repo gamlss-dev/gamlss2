@@ -54,7 +54,7 @@
 library("distributions3")
 data("cars", package = "datasets")
 m <- gamlss2(dist ~ s(speed) | s(speed),
-  data = cars, family = GA)
+  data = cars, family = Gamma)
 
 ## prodist() and default predict() return the same distributions
 nd <- data.frame(speed = c(10, 20, 30))

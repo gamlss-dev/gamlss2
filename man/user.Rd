@@ -68,7 +68,7 @@ air <- subset(airquality, !is.na(Ozone))
 m <- gamlss2(
   Ozone ~ user(~ Temp, span = 0.7) | s(Temp),
   data = air,
-  family = GA,
+  family = Gamma,
   trace = FALSE
 )
 

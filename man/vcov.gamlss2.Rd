@@ -111,7 +111,7 @@ for \code{type = "se"} or \code{"coef"}.
 
 \examples{\dontrun{
 data("cars", package = "datasets")
-m <- gamlss2(dist ~ s(speed) | s(speed), data = cars, family = NO)
+m <- gamlss2(dist ~ s(speed) | s(speed), data = cars, family = Normal)
 
 ## linear-coefficient covariance,
 ## marginalized over smooth coefficients.

@@ -51,7 +51,7 @@ air$Wc <- cut(air$Wind, breaks = seq(2, 22, by = 4),
 f <- Ozone ~ gnet(~Tc + Wc) | .
 
 ## estimate model
-m <- gamlss2(f, data = air, family = NO)
+m <- gamlss2(f, data = air, family = Normal)
 
 ## summary with edf
 summary(m)

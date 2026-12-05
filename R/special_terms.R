@@ -723,30 +723,144 @@ re <- function(random, correlation = NULL, ...)
   return(st)
 }
 
-## Set up the special "re" model term fitting function
-edf_random_intercept <- function(fit, w) {
-  g <- nlme::getGroups(fit)
-
-  vc <- nlme::VarCorr(fit)
-  tau2 <- as.numeric(vc[1, "Variance"])
-  sigma2 <- fit$sigma^2
-
-  wg <- tapply(w, g, sum)
-
-  h <- tau2 * wg / sigma2
-  sum(h / (1 + h))
+re_fixed_matrix <- function(fit, data)
+{
+  terms <- delete.response(fit$terms)
+  contrasts <- fit$contrasts[intersect(names(fit$contrasts), all.vars(terms))]
+  data <- model.frame(terms, data = data, na.action = na.pass,
+    xlev = lapply(contrasts, rownames))
+  model.matrix(terms, data, contrasts.arg = contrasts)
 }
 
-special_fit.re   <- function(x, z, w, control, ...)
+re_design <- function(fit, data)
 {
-  ## Assign current working response.
-  x$data$response_z <- z
-  w <- pmax(w, .Machine$double.eps)
-  x$data$weights_w <- w
+  re <- fit$modelStruct$reStruct
+  groups <- nlme::getGroups(data, form = nlme::getGroupsFormula(fit),
+    level = seq_along(re))
+  if(is.factor(groups))
+    groups <- data.frame(groups)
+  names(groups) <- names(fit$groups)
+  if(ncol(groups) > 1L) {
+    for(j in 2:ncol(groups))
+      groups[[j]] <- factor(paste(groups[[j - 1L]], groups[[j]], sep = "/"))
+  }
+
+  data <- model.frame(nlme::asOneFormula(formula(re), formula(fit)[-2L]),
+    data = data, na.action = na.pass, xlev = lapply(fit$contrasts, rownames))
+  for(nm in intersect(names(data), names(fit$contrasts)))
+    attr(data[[nm]], "contrasts") <- fit$contrasts[[nm]]
+  Z <- model.matrix(re, data, contrast = fit$contrasts)
+  ncols <- attr(Z, "ncols")
+  columns <- split(seq_len(ncol(Z)), rep(names(ncols), ncols))
+  matrices <- lapply(names(groups), function(nm) {
+    root <- t(nlme::pdMatrix(re[[nm]], factor = TRUE)) * fit$sigma
+    root <- root[attr(Z, "nams")[[nm]], , drop = FALSE]
+    Z[, columns[[nm]], drop = FALSE] %*% root
+  })
+  names(matrices) <- names(groups)
+  list(groups = groups, matrices = matrices)
+}
+
+re_block_matrix <- function(design, rows, groups)
+{
+  sizes <- vapply(design$matrices, ncol, integer(1L))
+  Z <- matrix(0, length(rows), sum(sizes * lengths(groups)))
+  offset <- 0L
+  for(nm in names(groups)) {
+    index <- match(as.character(design$groups[[nm]][rows]), groups[[nm]])
+    known <- which(!is.na(index))
+    for(j in seq_len(sizes[[nm]])) {
+      Z[cbind(known, offset + (index[known] - 1L) * sizes[[nm]] + j)] <-
+        design$matrices[[nm]][rows[known], j]
+    }
+    offset <- offset + sizes[[nm]] * length(groups[[nm]])
+  }
+  Z
+}
+
+re_covariance <- function(fit, data, groups = NULL)
+{
+  design <- re_design(fit, data)
+  X <- re_fixed_matrix(fit, data)
+  order <- do.call(order, fit$groups)
+  scale <- rep(1 / fit$sigma, nrow(data))
+  if(!is.null(fit$modelStruct$varStruct))
+    scale[order] <- nlme::varWeights(fit$modelStruct$varStruct) / fit$sigma
+
+  correlation <- fit$modelStruct$corStruct
+  matrices <- indices <- list()
+  if(!is.null(correlation)) {
+    matrices <- nlme::corMatrix(correlation)
+    if(is.matrix(matrices)) {
+      matrices <- list(matrices)
+      indices <- list(order)
+    } else {
+      cg <- as.character(nlme::getGroups(correlation))
+      indices <- lapply(names(matrices), function(g) order[cg == g])
+    }
+  }
+
+  rows <- split(seq_len(nrow(data)), design$groups[[1L]], drop = TRUE)
+  if(is.null(groups))
+    groups <- design$groups
+  all.rows <- split(seq_len(nrow(groups)), groups[[1L]], drop = TRUE)
+  blocks <- list()
+  information <- correction <- matrix(0, ncol(X), ncol(X))
+  edf <- 0
+  for(g in names(all.rows)) {
+    i <- rows[[g]]
+    if(is.null(i))
+      i <- integer()
+    levels <- lapply(groups, function(x) unique(as.character(x[all.rows[[g]]])))
+    Z <- re_block_matrix(design, i, levels)
+    A <- cbind(X[i, , drop = FALSE], Z) * scale[i]
+    if(length(matrices)) {
+      for(j in seq_along(matrices)) {
+        if(!indices[[j]][1L] %in% i)
+          next
+        k <- match(indices[[j]], i)
+        A[k, ] <- forwardsolve(t(chol(matrices[[j]])), A[k, , drop = FALSE])
+      }
+    }
+    Xi <- A[, seq_len(ncol(X)), drop = FALSE]
+    Zi <- A[, ncol(X) + seq_len(ncol(Z)), drop = FALSE]
+    Q <- crossprod(Zi)
+    C <- chol2inv(chol(diag(ncol(Z)) + Q))
+    T <- C %*% crossprod(Zi, Xi)
+    information <- information + crossprod(Xi - Zi %*% T) + crossprod(T)
+    correction <- correction + crossprod(T)
+    edf <- edf + sum(C * Q)
+    blocks[[g]] <- list(groups = levels, covariance = C, fixed = T)
+  }
+  fixed <- if(ncol(X)) chol2inv(chol(information)) else information
+  edf <- max(0, edf - sum(fixed * correction))
+  for(g in names(blocks)) {
+    T <- blocks[[g]]$fixed
+    blocks[[g]]$covariance <- blocks[[g]]$covariance +
+      T %*% fixed %*% t(T)
+    blocks[[g]]$fixed <- NULL
+  }
+  list(edf = edf, blocks = blocks)
+}
+
+special_fit.re <- function(x, z, w, control, y = NULL, eta = NULL,
+  j = NULL, family = NULL, ...)
+{
+  if(!length(w) || !length(w) %in% c(1L, nrow(x$data)) ||
+      any(!is.finite(w)) || any(w < 0))
+    stop("random effects require finite, nonnegative working weights")
+  w <- rep_len(w, nrow(x$data))
+  active <- w > 0
+  if(!any(active))
+    stop("random effects require at least one positive working weight")
+  data <- x$data
+  data$response_z <- z
+  training <- data[active, , drop = FALSE]
+  training$weights_w <- 1 / w[active]
 
   args <- list(
     "fixed" = x$fixed,
-    "data" = x$data,
+    "data" = training,
     "random" = x$random,
     "weights" = nlme::varFixed(~ weights_w),
     "method" = x$method,
@@ -755,119 +869,92 @@ special_fit.re   <- function(x, z, w, control, ...)
   )
   if(!is.null(x$correlation))
     args$correlation <- x$correlation
-
-  ## Estimate model.
-  rval <- list("model" = do.call(nlme::lme, args))
-
-  ## Get the fitted.values.
-  lvl <- length(rval$model$modelStruct$reStruct)
-  p0 <- predict(rval$model, newdata = x$data, level = 0)
-  p1 <- predict(rval$model, newdata = x$data, level = lvl)
-  fit <- as.numeric(p1 - p0)
-  rval$fitted.values <- fit ## fitted(rval$model)
-  rval$coefficients <- nlme::ranef(rval$model)
-
-  ## Degrees of freedom.
-  ## For random-intercept-only models use shrinkage-aware edf.
-  re_df <- nlme::ranef(rval$model)
-
-  if(ncol(re_df) == 1L) {
-    rval$edf <- edf_random_intercept(rval$model, 1/w)
-  } else {
-    ## Fallback: approximate numerical trace, or conservative upper bound.
-    rval$edf <- nrow(re_df) * ncol(re_df)
+  if(!is.null(y) && !is.null(eta) && !is.null(j) && !is.null(family) &&
+      (is.null(args$control$sigma) || args$control$sigma <= 0)) {
+    response.dependent <- tryCatch({
+      par <- family$map2par(eta)
+      response <- y
+      if(is.matrix(y))
+        response[] <- y[rev(seq_len(nrow(y))), , drop = FALSE]
+      else
+        response[] <- rev(y)
+      information <- function(value) {
+        if(is.null(family$update))
+          deriv_checks(family$hessian(par = par, y = value, which = j),
+            is.weight = TRUE)
+        else
+          family$update(par = par, y = value, eta = eta[[j]], which = j)$weights
+      }
+      observed <- information(y)
+      probe <- information(response)
+      length(observed) == length(probe) && length(observed) > 0L &&
+        all(is.finite(observed)) && all(is.finite(probe)) &&
+        any(abs(observed - probe) > 1e-6 * pmax(1, abs(observed), abs(probe)))
+    }, error = function(e) FALSE, warning = function(w) FALSE)
+    if(isTRUE(response.dependent))
+      args$control$sigma <- 1
   }
-
-  ## Assign class for predict method.
+  rval <- list("model" = do.call(nlme::lme, args))
+  rval$coefficients <- nlme::ranef(rval$model)
+  groups <- if(any(!active)) re_design(rval$model, data)$groups else NULL
+  rval$random.covariance <- re_covariance(rval$model, training, groups)
+  rval$edf <- rval$random.covariance$edf
+  rval$fitted.values <- special_predict.re.fitted(rval, data)
   class(rval) <- "re.fitted"
-
   return(rval)
 }
 
-## The re() predict method.
-special_predict.re.fitted <- function(x, data, se.fit = FALSE, alpha = 0.05, ...) {
+special_predict.re.fitted <- function(x, data, se.fit = FALSE, alpha = 0.05, ...)
+{
   fit <- x$model
   stopifnot(inherits(fit, "lme"))
-
-  ## Empty newdata guard.
   if(nrow(data) == 0) {
     if(!se.fit) return(numeric(0))
     return(data.frame(fit = numeric(0), lower = numeric(0), upper = numeric(0)))
   }
-
-  ## Innermost random-effects level.
-  reStruct <- fit$modelStruct$reStruct
-  lvl <- length(reStruct)
-
-  ## Random-effects contribution per row.
-  p <- as.numeric(
-    predict(fit, newdata = data, level = lvl, ...) -
-    predict(fit, newdata = data, level = 0,   ...)
-  )
-  if(!se.fit) return(p)
-
-  ## Grouping variable (must be present in newdata).
-  grp_name <- names(reStruct)[lvl]
-  if(is.null(grp_name) || !(grp_name %in% names(data))) {
-    stop("newdata must contain the grouping variable for the innermost level: ", grp_name)
-  }
-  g_new   <- factor(data[[grp_name]])
-  lev_new <- levels(g_new)
-
-  ## Groups seen in the fitted model.
-  g_fit <- levels(nlme::getGroups(fit))
-
-  ## Build Z for the innermost level (keep intercept if present).
-  re_form <- formula(reStruct, asList = TRUE)[[lvl]]
-  Z <- model.matrix(re_form, data)  ## keeps (Intercept) if in re_form
-
-  ## Determine RE column order from the fitted model (probe any existing group).
-  probe <- intersect(lev_new, g_fit)
-  if(!length(probe)) {
-    ## all groups in newdata are unseen -> BLUPs undefined; keep NA bounds
-    return(data.frame(fit = p, lower = NA_real_, upper = NA_real_))
-  }
-  Vi_probe <- as.matrix(nlme::getVarCov(fit, individual = probe[1], type = "random.effects"))
-  re_cols  <- colnames(Vi_probe)
-
-  ## Ensure Z has all required columns; add sensible defaults if missing.
-  miss <- setdiff(re_cols, colnames(Z))
-  if(length(miss)) {
-    for(nm in miss) {
-      if(nm == "(Intercept)") {
-        Z <- cbind(Z, `(Intercept)` = 1)
-      } else {
-        Z <- cbind(Z, tmp = 0); colnames(Z)[ncol(Z)] <- nm
+  lvl <- length(fit$modelStruct$reStruct)
+  fixed <- drop(re_fixed_matrix(fit, data) %*% nlme::fixef(fit))
+  p <- as.numeric(predict(fit, newdata = data, level = lvl, ...) - fixed)
+  covariance <- x$random.covariance
+  design <- NULL
+  if(anyNA(p) && !is.null(covariance)) {
+    design <- re_design(fit, data)
+    for(g in names(covariance$blocks)) {
+      i <- which(is.na(p) & as.character(design$groups[[1L]]) == g)
+      block <- covariance$blocks[[g]]
+      for(nm in names(block$groups))
+        i <- i[as.character(design$groups[[nm]][i]) %in% block$groups[[nm]]]
+      if(!length(i))
+        next
+      p[i] <- 0
+      if(lvl > 1L) {
+        for(j in seq_len(lvl - 1L)) {
+          pj <- as.numeric(predict(fit, data[i, , drop = FALSE], level = j, ...)) - fixed[i]
+          p[i[!is.na(pj)]] <- pj[!is.na(pj)]
+        }
       }
     }
   }
-  Z <- Z[, re_cols, drop = FALSE]
-
-  ## Fast path: random intercept only.
-  intercept_only <- ncol(Z) == 1 && identical(colnames(Z), "(Intercept)")
-
-  ## Row-wise SEs from group-wise Var(b_g | y).
-  se <- rep(NA_real_, nrow(data))
-  if(intercept_only) {
-    for(g in lev_new) {
-      idx <- which(g_new == g)
-      if(!length(idx) || !(g %in% g_fit)) next
-      Vi <- as.matrix(nlme::getVarCov(fit, individual = g, type = "random.effects"))
-      se[idx] <- sqrt(Vi[1, 1])
-    }
-  } else {
-    for(g in lev_new) {
-      idx <- which(g_new == g)
-      if(!length(idx) || !(g %in% g_fit)) next
-      Zi <- Z[idx, , drop = FALSE]
-      Vi <- as.matrix(nlme::getVarCov(fit, individual = g, type = "random.effects"))
-      if(is.null(dim(Vi))) Vi <- matrix(Vi, nrow = ncol(Z), ncol = ncol(Z))
-      M <- Zi %*% Vi %*% t(Zi)
-      se[idx] <- sqrt(pmax(0, diag(M)))
-    }
+  if(!se.fit) return(p)
+  if(length(alpha) != 1L || !is.finite(alpha) || alpha <= 0 || alpha >= 1)
+    stop("alpha must be between zero and one")
+  if(is.null(covariance)) {
+    training <- nlme::getData(fit)
+    if(is.null(training))
+      training <- eval(fit$call$data, environment(formula(fit)))
+    covariance <- re_covariance(fit, training)
   }
-
-  z <- qnorm(1 - alpha/2)
+  if(is.null(design))
+    design <- re_design(fit, data)
+  rows <- split(seq_len(nrow(data)), design$groups[[1L]], drop = TRUE)
+  se <- rep(NA_real_, nrow(data))
+  for(g in intersect(names(rows), names(covariance$blocks))) {
+    i <- rows[[g]]
+    block <- covariance$blocks[[g]]
+    Z <- re_block_matrix(design, i, block$groups)
+    se[i] <- sqrt(pmax(0, rowSums((Z %*% block$covariance) * Z)))
+  }
+  z <- qnorm(1 - alpha / 2)
   data.frame(fit = p, lower = p - z * se, upper = p + z * se)
 }
 

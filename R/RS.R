@@ -457,6 +457,10 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
 
     value <- 0
     for(k in names(new)) {
+      P <- new[[k]]$penalty
+      S <- if(is.null(P)) specials[[k]][["S", exact = TRUE]] else NULL
+      if(is.null(P) && (is.null(S) || !length(S) || is.null(new[[k]]$lambdas)))
+        next
       b1 <- new[[k]]$coefficients
       if(is.null(b1))
         next
@@ -466,11 +470,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
       if(length(b0) != length(b1))
         return(Inf)
       b <- alpha * b1 + (1 - alpha) * b0
-      P <- new[[k]]$penalty
       if(is.null(P)) {
-        S <- specials[[k]][["S", exact = TRUE]]
-        if(is.null(S) || !length(S) || is.null(new[[k]]$lambdas))
-          next
         P <- matrix(0, length(b), length(b))
         lambda <- rep(new[[k]]$lambdas, length.out = length(S))
         for(i in seq_along(S))

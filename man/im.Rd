@@ -121,7 +121,7 @@ m <- gamlss2(
   y ~ im(image, dim = c(nr, nc), filters = 3, epochs = 15,
     warm_epochs = 2, seed = 1904) | 1,
   data = d,
-  family = NO
+  family = Normal
 )
 
 plot(m)

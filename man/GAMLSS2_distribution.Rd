@@ -16,18 +16,6 @@
 \alias{is_discrete.GAMLSS2}
 \alias{is_continuous.GAMLSS2}
 
-\alias{mean.gamlss2}
-\alias{variance.gamlss2}
-\alias{skewness.gamlss2}
-\alias{kurtosis.gamlss2}
-\alias{pdf.gamlss2}
-\alias{log_pdf.gamlss2}
-\alias{cdf.gamlss2}
-\alias{random.gamlss2}
-\alias{support.gamlss2}
-\alias{is_discrete.gamlss2}
-\alias{is_continuous.gamlss2}
-
 \title{Create a GAMLSS2 Distribution}
 
 \description{
@@ -76,7 +64,7 @@ A \code{GAMLSS2} object, inheriting from \code{distribution}.
     stop("not all packages required for the example are installed")
   } else q() }
 }
-if(requireNamespace("gamlss.dist", quietly = TRUE)) {
+if(require("gamlss.dist")) {
   ## one normal distribution
   X <- GAMLSS2("NO", c(mu = 1, sigma = 2))
   X

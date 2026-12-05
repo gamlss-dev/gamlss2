@@ -227,7 +227,7 @@ f <- bikes ~ n(yday,decay=0.01) | .
 ## set the seed for reproducibility
 ## note, data should be scaled!
 set.seed(123)
-m1 <- gamlss2(f, data = HarzTraffic, family = NBI)
+m1 <- gamlss2(f, data = HarzTraffic, family = NegativeBinomial)
 
 ## visualize estimated effects
 plot(m1, which = "effects")
@@ -237,7 +237,8 @@ plot(m1, which = "resid")
 
 ## predict quantiles
 nd <- data.frame("yday" = 0:364)
-pq <- quantile(m1, newdata = nd, probs = c(0.05, 0.5, 0.95))
+nd$dist <- predict(m1, newdata = nd)
+pq <- quantile(nd$dist, probs = c(0.05, 0.5, 0.95))
 
 ## plot
 plot(bikes ~ yday, data = HarzTraffic, pch = 19,
@@ -250,7 +251,7 @@ f <- bikes ~ n(~yday+rain,size=100,decay=0.1) | .
 
 ## estimate model
 set.seed(456)
-m2 <- gamlss2(f, data = HarzTraffic, family = NBI)
+m2 <- gamlss2(f, data = HarzTraffic, family = NegativeBinomial)
 
 ## plot estimated effects
 plot(m2, which = "effects")
@@ -266,7 +267,7 @@ nd <- with(HarzTraffic, expand.grid(
 ))
 
 ## median rent R estimate
-nd$fit <- quantile(m2, newdata = nd, probs = 0.5)
+nd$fit <- quantile(predict(m2, newdata = nd), probs = 0.5)
 
 ## visualize
 library("lattice")

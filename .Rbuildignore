@@ -1,4 +1,6 @@
 ^R/GA\.R$
+^R/methods\.R$
+^man/quantiles\.Rd$
 ^man/Gaussian\.Rd$
 ^inst/tests\.qmd$
 ^inst/SGT\.R$

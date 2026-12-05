@@ -104,10 +104,10 @@ air <- air[order(air$Temp), ]
 ## Neural network effect of Temp and Wind for mu.
 ## A smaller hidden layer is used here for illustration.
 set.seed(1328)
-f <- Ozone ~ n(~ Temp + Wind, size = 10, decay = 0.05) | 1
+f <- Ozone ~ n(~ Temp + Wind, size = 20, criterion = "bic") | .
 
 ## estimate model
-m <- gamlss2(f, data = air, family = GA)
+m <- gamlss2(f, data = air, family = Gamma)
 
 ## model summary
 summary(m)
@@ -122,10 +122,12 @@ nd <- with(air, data.frame(
   Wind = median(Wind)
 ))
 
+## fitted distribution
+nd$dist <- predict(m, newdata = nd)
+
 ## fitted conditional quantiles
-pq <- quantile(
-  m,
-  newdata = nd,
+nd$q <- quantile(
+  nd$dist,
   probs = c(0.05, 0.5, 0.95)
 )
 
@@ -133,8 +135,9 @@ pq <- quantile(
 plot(Ozone ~ Temp, data = air, pch = 19,
   col = rgb(0.1, 0.1, 0.1, alpha = 0.3),
   xlab = "Temperature (degrees F)",
-  ylab = "Ozone (ppb)")
-matlines(nd$Temp, pq,
+  ylab = "Ozone (ppb)",
+  ylim = range(air$Ozone, nd$q))
+matlines(nd$Temp, nd$q,
   lwd = 2,
   lty = c(2, 1, 2),
   col = 4)

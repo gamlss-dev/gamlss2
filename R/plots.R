@@ -31,11 +31,11 @@ plot.gamlss2 <- function(x, parameter = NULL,
 
   ## Check for any effect plots.
   if(length(which) < 2L) {
-    if(which == "effects" && (is.null(x$results) ||
-        (!inherits(x, c("bamlss2", "results")) &&
-          !identical(attr(x$results, "interval"), "wald"))))
-      x$results <- results(x, ...)
-    if(which == "effects" & length(x$results$effects) < 1L)
+    if(which == "effects" && (is.null(x$term_effects) ||
+        (!inherits(x, c("bamlss2", "term_effects")) &&
+          !identical(attr(x$term_effects, "interval"), "wald"))))
+      x$term_effects <- term_effects(x, ...)
+    if(which == "effects" & length(x$term_effects$effects) < 1L)
       which  <- c("hist-resid", "qq-resid", "wp-resid", "scatter-resid")
   }
 
@@ -55,11 +55,11 @@ plot.gamlss2 <- function(x, parameter = NULL,
 
   ## Effect plots.
   if("effects" %in% which) {
-    if(is.null(x$results) || (!inherits(x, c("bamlss2", "results")) &&
-        !identical(attr(x$results, "interval"), "wald")))
-      x$results <- results(x, ...)
+    if(is.null(x$term_effects) || (!inherits(x, c("bamlss2", "term_effects")) &&
+        !identical(attr(x$term_effects, "interval"), "wald")))
+      x$term_effects <- term_effects(x, ...)
 
-    en <- grep2(parameter, names(x$results$effects), fixed = TRUE, value = TRUE)
+    en <- grep2(parameter, names(x$term_effects$effects), fixed = TRUE, value = TRUE)
 
     if(length(en) < 2L)
       spare <- FALSE
@@ -79,7 +79,7 @@ plot.gamlss2 <- function(x, parameter = NULL,
       }
     }
 
-    if(length(x$results$effects)) {
+    if(length(x$term_effects$effects)) {
       if(spare) {
         if(isTRUE(ask)) {
           par(ask = TRUE)
@@ -96,14 +96,14 @@ plot.gamlss2 <- function(x, parameter = NULL,
         for(i in parameter) {
           gok <- grep(i, en, fixed = TRUE, value = TRUE)
           for(j in gok) {
-            if("lower" %in% colnames(x$results$effects[[j]])) {
-              yr <- unlist(x$results$effects[[j]][, c("lower", "upper")])
+            if("lower" %in% colnames(x$term_effects$effects[[j]])) {
+              yr <- unlist(x$term_effects$effects[[j]][, c("lower", "upper")])
               yr <- yr[is.finite(yr)]
               if(!length(yr))
-                yr <- x$results$effects[[j]][, "fit"]
+                yr <- x$term_effects$effects[[j]][, "fit"]
               ylim[[i]] <- c(ylim[[i]], range(yr, finite = TRUE))
             } else {
-              ylim[[i]] <- c(ylim[[i]], range(x$results$effects[[j]][, "fit"]))
+              ylim[[i]] <- c(ylim[[i]], range(x$term_effects$effects[[j]][, "fit"]))
             }
           }
           if(length(gok))
@@ -113,25 +113,25 @@ plot.gamlss2 <- function(x, parameter = NULL,
 
       for(j in en) {
         p <- strsplit(j, ".", fixed = TRUE)[[1L]][1L]
-        if(!is.factor(x$results$effects[[j]][[1L]])) {
-          xn <- attr(x$results$effects[[j]], "variables")
-          if(is.null(xn)) xn <- colnames(x$results$effects[[j]])
+        if(!is.factor(x$term_effects$effects[[j]][[1L]])) {
+          xn <- attr(x$term_effects$effects[[j]], "variables")
+          if(is.null(xn)) xn <- colnames(x$term_effects$effects[[j]])
           xn <- xn[!(xn %in% c("lower", "upper", "fit"))]
           args <- list(...)
           if(is.null(args$ylim))
             args$ylim <- ylim[[p]]
-          args$x <- x$results$effects[[j]]
+          args$x <- x$term_effects$effects[[j]]
           if(length(xn) < 2) {
             do.call("plot_smooth_effect", args)
           } else {
-            if(any(sapply(x$results$effects[[j]], is.factor))) {
+            if(any(sapply(x$term_effects$effects[[j]], is.factor))) {
               do.call("plot_smooth_effect", args)
             } else {
               do.call("plot_smooth_effect_2d", args)
             }
           }
         } else {
-          plot_factor_effect(x$results$effects[[j]], ylim = ylim[[p]], ...)
+          plot_factor_effect(x$term_effects$effects[[j]], ylim = ylim[[p]], ...)
         }
       }
     }
@@ -670,10 +670,10 @@ plot.gamlss2.list <- function(x, parameter = NULL, which = "effects", terms = NU
     stop("argument which is specified wrong!")
 
   if("effects" %in% which) {
-    ok <- sapply(x, function(z) { !is.null(z$results$effects) })
+    ok <- sapply(x, function(z) { !is.null(z$term_effects$effects) })
     x <- x[ok]
     if(length(x)) {
-      effects <- unique(unlist(sapply(x, function(z) { names(z$results$effects) })))
+      effects <- unique(unlist(sapply(x, function(z) { names(z$term_effects$effects) })))
       e2 <- strsplit(effects, ",", fixed = TRUE)
       e2 <- sapply(e2, function(x) { paste0(x[-grep(")", x, fixed = TRUE)], collapse = ",") })
       e2 <- unique(e2)
@@ -681,16 +681,16 @@ plot.gamlss2.list <- function(x, parameter = NULL, which = "effects", terms = NU
       for(j in e2) {
         jn <- paste0(j, ")")
         for(i in seq_along(x)) {
-          jj <- grep(j, names(x[[i]]$results$effects), fixed = TRUE)
+          jj <- grep(j, names(x[[i]]$term_effects$effects), fixed = TRUE)
           if(length(jj)) {
-            xn <- colnames(x[[i]]$results$effects[[jj]])
+            xn <- colnames(x[[i]]$term_effects$effects[[jj]])
             xn <- xn[!(xn %in% c("fit", "lower", "upper"))]
             if(length(xn) < 2L) {
               if(length(eff[[jn]]) < 1L) {
-                eff[[jn]] <- x[[i]]$results$effects[[jj]][, c(xn, "fit")]
+                eff[[jn]] <- x[[i]]$term_effects$effects[[jj]][, c(xn, "fit")]
                 colnames(eff[[jn]]) <- c(xn, names(x)[i])
               } else {
-                fj <- data.frame(x[[i]]$results$effects[[jj]][, "fit"])
+                fj <- data.frame(x[[i]]$term_effects$effects[[jj]][, "fit"])
                 colnames(fj) <- names(x)[i]
                 eff[[jn]] <- cbind(eff[[jn]], "fit" = fj)
               }

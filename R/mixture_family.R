@@ -1,5 +1,5 @@
 ## Construct a finite mixture family.
-mixture_family <- function(families = NO, k = NULL, reference = 1L,
+mixture_family <- function(families = Normal, k = NULL, reference = 1L,
   prefix = "c", initialize = TRUE)
 {
   is_family_object <- function(x) {
@@ -79,6 +79,17 @@ mixture_family <- function(families = NO, k = NULL, reference = 1L,
       what = "gamlss2.family"))) {
     stop("all components must define gamlss2 families", call. = FALSE)
   }
+
+  component_scores <- lapply(components, function(f) {
+    score <- f[["score"]]
+    scores <- if(is.list(score)) score else f[["score_functions"]]
+    lapply(setNames(f$names, f$names), function(parameter) {
+      if(is.function(scores[[parameter]]))
+        return(scores[[parameter]])
+      force(parameter)
+      function(par, y, ...) score(par = par, y = y, which = parameter, ...)
+    })
+  })
 
   component_types <- vapply(components, function(x) {
     if(is.null(x$type)) "continuous" else tolower(x$type[1L])
@@ -664,7 +675,7 @@ mixture_family <- function(families = NO, k = NULL, reference = 1L,
 
     for(inner in names(map)) {
       outer <- unname(map[[inner]])
-      component_score <- f$score[[inner]]
+      component_score <- component_scores[[component]][[inner]]
       fam$score[[outer]] <- local({
         component_id <- component
         inner_name <- inner
@@ -731,7 +742,7 @@ mixture_family <- function(families = NO, k = NULL, reference = 1L,
       posterior <- responsibilities[, component]
       for(inner in names(map)) {
         outer <- unname(map[[inner]])
-        score_function <- components[[component]]$score[[inner]]
+        score_function <- component_scores[[component]][[inner]]
         score <- if(length(dots)) {
           do.call(
             score_function,
@@ -849,7 +860,7 @@ mixture_family <- function(families = NO, k = NULL, reference = 1L,
     y, posterior)
   {
     score <- normalize_result(
-      components[[component]]$score[[inner]](
+      component_scores[[component]][[inner]](
         par = component_par, y = y
       ),
       length(y)

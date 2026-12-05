@@ -1,72 +1,40 @@
-## Mean function.
-mean.gamlss2 <- function(x, ...) {
-  d <- distributions3::prodist(x, ...)
-  mean(d)
-}
+mean.gamlss2 <- function(x, ...) mean(prodist(x, ...))
+median.gamlss2 <- function(x, ...) quantile(x, ..., probs = 0.5)
+variance.gamlss2 <- function(x, ...) variance(prodist(x, ...))
+skewness.gamlss2 <- function(x, ...) skewness(prodist(x, ...))
+kurtosis.gamlss2 <- function(x, ...) kurtosis(prodist(x, ...))
 
-## Median function.
-median.gamlss2 <- function(x, ...) {
-  quantile(x, ..., probs = 0.5)
-}
+random.gamlss2 <- function(x, n = 1L, drop = TRUE, ...) random(prodist(x, ...), n, drop = drop)
+support.gamlss2 <- function(d, drop = TRUE, ...) support(prodist(d, ...), drop = drop)
 
-## Variance function.
-variance.gamlss2 <- function(x, ...) {
-  d <- distributions3::prodist(x, ...)
-  distributions3::variance(d)
-}
-
-## Skewness function.
-skewness.gamlss2 <- function(x, ...) {
-  d <- distributions3::prodist(x, ...)
-  distributions3::skewness(d)
-}
-
-## Kurtosis function.
-kurtosis.gamlss2 <- function(x, ...) {
-  d <- distributions3::prodist(x, ...)
-  distributions3::kurtosis(d)
-}
-
-## Density function.
 pdf.gamlss2 <- function(d, x, drop = TRUE, ...) {
   if(!is.null(nd <- list(...)$newdata)) {
     x <- nd[[response_name(d)]]
-  } else {
-    if(missing(x))
-      x <- model.response(model.frame(d))
+  } else if(missing(x)) {
+    x <- model.response(model.frame(d))
   }
-  d <- distributions3::prodist(d, ...)
-  distributions3::pdf(d, x, drop = drop, ...)
+  d <- prodist(d, ...)
+  pdf(d, x, drop = drop, ...)
 }
 
-## Log-density function.
 log_pdf.gamlss2 <- function(d, x, drop = TRUE, ...) {
   if(!is.null(nd <- list(...)$newdata)) {
     x <- nd[[response_name(d)]]
-  } else {
-    if(missing(x))
-      x <- model.response(model.frame(d))
+  } else if(missing(x)) {
+    x <- model.response(model.frame(d))
   }
-  d <- distributions3::prodist(d, ...)
-  distributions3::log_pdf(d, x, drop = drop)
+  d <- prodist(d, ...)
+  log_pdf(d, x, drop = drop)
 }
 
-## Cumulative distribution function.
 cdf.gamlss2 <- function(d, x, drop = TRUE, ...) {
   if(!is.null(nd <- list(...)$newdata)) {
     x <- nd[[response_name(d)]]
-  } else {
-    if(missing(x))
-      x <- model.response(model.frame(d))
+  } else if(missing(x)) {
+    x <- model.response(model.frame(d))
   }
-  d <- distributions3::prodist(d, ...)
-  distributions3::cdf(d, x, drop = drop, ...)
-}
-
-## Random numbers.
-random.gamlss2 <- function(x, n = 1L, drop = TRUE, ...) {
-  d <- distributions3::prodist(x, ...)
-  distributions3::random(d, n, drop = drop, ...)
+  d <- prodist(d, ...)
+  cdf(d, x, drop = drop, ...)
 }
 
 is_discrete.gamlss2 <- function(d, ...) {
@@ -79,11 +47,6 @@ is_continuous.gamlss2 <- function(d, ...) {
   f <- family(d)
   if(is.null(f$type)) stop(sprintf("the type is not implemented for the %s family", f$family[1L]))
   return(tolower(f$type) == "continuous")
-}
-
-support.gamlss2 <- function(d, drop = TRUE, ...) {
-  d <- distributions3::prodist(d, ...)
-  distributions3::support(d, drop = drop)
 }
 
 ## Quantiles.

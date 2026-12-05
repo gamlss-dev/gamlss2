@@ -339,15 +339,18 @@ vcov_local_block <- function(design, b, P, C, covariance = NULL)
     range <- ee$vectors[, positive, drop = FALSE]
     null <- ee$vectors[, !positive, drop = FALSE]
     if(ncol(range)) {
-      Pr <- crossprod(range, crossprod(Q,
-        as.matrix(P)[active, active, drop = FALSE] %*% Q) %*% range)
+      ridge <- attr(P, "vcov.ridge", exact = TRUE)
+      if(is.null(ridge)) ridge <- 0
+      Pa <- as.matrix(P)[active, active, drop = FALSE]
+      diag(Pa) <- diag(Pa) - ridge
+      Pr <- crossprod(range, crossprod(Q, Pa %*% Q) %*% range)
       spectrum <- eigen(0.5 * (Pr + t(Pr)), symmetric = TRUE)
       roundoff <- max(1L, nrow(Pr)) * .Machine$double.eps *
         max(1, abs(spectrum$values))
       if(any(spectrum$values < -roundoff))
         stop("local penalty is indefinite on its declared range.", call. = FALSE)
       basis <- Q %*% cbind(null, range %*% spectrum$vectors)
-      reduced.penalty <- c(rep(0, ncol(null)), pmax(spectrum$values, 0))
+      reduced.penalty <- c(rep(0, ncol(null)), pmax(spectrum$values, 0)) + ridge
     } else {
       basis <- Q
       reduced.penalty <- numeric(size)
@@ -395,6 +398,11 @@ vcov_working_linear <- function(object, parameter, n, w, linear.matrix,
     P <- if(requireNamespace("Matrix", quietly = TRUE))
       Matrix::Diagonal(p0, values) else diag(values, p0)
   }
+  ridge <- object$fitted.linear[[parameter]]$ridge
+  if(is.null(ridge) && isTRUE(object$control$ridge))
+    stop("the final linear ridge shift is unavailable; refit the model.", call. = FALSE)
+  if(length(ridge)) P <- P + if(inherits(P, "Matrix"))
+    Matrix::Diagonal(p0, ridge) else diag(ridge, p0)
   blocks <- list(vcov_local_block(vcov_local_design_matrix(X, n), b, P,
     matrix(0, 0L, p0), object$fitted.linear[[parameter]]$vcov))
   for(term in names(object$fitted.specials[[parameter]])) {

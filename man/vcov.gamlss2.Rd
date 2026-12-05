@@ -92,7 +92,7 @@ unavailable and its standard errors are reported as \code{NA}.
 
 Effect-result paths use the covariance stored with each fitted model term by
 default. Use \code{summary(object, method = "joint")} or
-\code{results(object, method = "joint")} to request the complete joint
+\code{term_effects(object, method = "joint")} to request the complete joint
 information. Use \code{summary(object, unconditional = TRUE)} for the smoothness
 correction. This option selects the joint method unless another method is
 specified explicitly. Simulation-based \code{predict()} calls always use the
@@ -111,7 +111,7 @@ for \code{type = "se"} or \code{"coef"}.
 
 \examples{\dontrun{
 data("cars", package = "datasets")
-m <- gamlss2(dist ~ s(speed) | s(speed), data = cars, family = NO)
+m <- gamlss2(dist ~ s(speed) | s(speed), data = cars, family = Normal)
 
 ## linear-coefficient covariance,
 ## marginalized over smooth coefficients.

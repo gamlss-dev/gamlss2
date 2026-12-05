@@ -51,10 +51,10 @@ air <- subset(airquality, !is.na(Ozone))
 air <- air[order(air$Temp), ]
 
 ## specify the model formula
-f <- Ozone ~ pb(Temp) | . | 1 | 1
+f <- Ozone ~ pb(Temp) | .
 
 ## estimate model
-m <- gamlss2(f, data = air, family = BCPE)
+m <- gamlss2(f, data = air, family = Gamma)
 
 ## visualize estimated effects
 plot(m, which = "effects")
@@ -62,13 +62,14 @@ plot(m, which = "effects")
 ## plot diagnostics
 plot(m, which = "resid")
 
-## predict quantiles
-pq <- quantile(m, probs = c(0.05, 0.5, 0.95))
+## predict distribution and quantiles
+air$dist <- predict(m)
+air$q <- quantile(air$dist, probs = c(0.05, 0.5, 0.95))
 
 ## plot
 plot(Ozone ~ Temp, data = air, pch = 19,
   col = rgb(0.1, 0.1, 0.1, alpha = 0.3))
-matlines(air$Temp, pq,
+matlines(air$Temp, air$q,
   lty = 1, col = 4, lwd = 2)
 }}
 

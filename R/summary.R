@@ -239,7 +239,7 @@ vcov_numeric_legacy <- function(object, type = c("vcov", "cor", "se", "coef"), f
     g <- NULL
 
     for(i in nx) {
-      score <- family$score[[i]](y, par2)
+      score <- family$score(y, par2, which = i)
 
       if(!is.null(par[[i]]$p)) {
         g <- c(g, colSums(x[, names(par[[i]]$p), drop = FALSE] * score))

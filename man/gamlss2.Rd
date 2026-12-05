@@ -71,8 +71,26 @@ gamlss2(formula, \dots)
 
 \value{
   The object returned by the selected optimizer. By default, this is an object
-  of class \code{"gamlss2"} produced by \code{\link{RS}}. Standard methods and
-  extractor functions are available for this class.
+  of class \code{"gamlss2"} produced by \code{\link{RS}}, a named list with
+  the main components:
+  \item{coefficients}{Ordinary linear coefficients, grouped by distribution parameter.}
+  \item{fitted.linear, fitted.specials}{Fitted linear, smooth, and other special-term
+    objects, grouped by distribution parameter.}
+  \item{fitted.values}{A data frame of fitted predictors on the link scale,
+    with one column per distribution parameter.}
+  \item{family, call, formula, terms}{The family specification, model call,
+    formula, and term information.}
+  \item{logLik, deviance, df, nobs}{The log-likelihood, deviance, effective model
+    degrees of freedom, and number of observations.}
+  \item{iterations, converged, elapsed}{The iteration count, logical convergence
+    indicator, and elapsed fitting time in seconds.}
+  \item{term_effects}{Partial-effect data and uncertainty intervals used for plotting.}
+  \item{model, x, y}{The model frame, model matrix, and response, when retained.}
+
+  Component availability depends on the optimizer and storage controls,
+  including \code{light}; see \code{\link{gamlss2_control}}. Other optimizers may
+  add components or classes. Standard extractor methods are available;
+  \code{fitted(object)} returns distribution parameters by default.
 }
 
 \seealso{
@@ -114,18 +132,16 @@ nd <- with(air, data.frame(
 ))
 
 ## fitted conditional quantiles
-pq <- quantile(
-  m1,
-  newdata = nd,
-  probs = c(0.05, 0.5, 0.95)
-)
+nd$dist <- predict(m1, newdata = nd)
+nd$q <- quantile(nd$dist, c(0.05, 0.5, 0.95))
+head(nd, 3)
 
 ## visualize
 plot(Ozone ~ Temp, data = air, pch = 19,
   col = rgb(0.1, 0.1, 0.1, alpha = 0.3),
   xlab = "Temperature (degrees F)",
   ylab = "Ozone (ppb)")
-matlines(nd$Temp, pq,
+matlines(nd$Temp, nd$q,
   lwd = 2,
   lty = c(2, 1, 2),
   col = 4)

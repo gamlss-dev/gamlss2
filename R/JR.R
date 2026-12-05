@@ -2,6 +2,9 @@
 .JR <- function(x, y, specials, family, offsets, weights, start, xterms, sterms,
   control)
 {
+  vcov_regular_family(family, setdiff(family$names,
+    names(Filter(isTRUE, control$fixed))))
+
   ## Only ordinary quadratic smooth penalties have a joint REML criterion.
   if(isTRUE(control$ridge) || isTRUE(control$termselect))
     stop("JR does not support selected ridge or adaptive term penalties.")
@@ -30,6 +33,7 @@
   }
 
   inner.control <- control
+  inner.control$.jr.mode <- TRUE
   inner.control$trace <- FALSE
   inner.control$flush <- FALSE
   inner.control$light <- FALSE
@@ -600,7 +604,7 @@
   if(!is.null(object$call))
     object$call$optimizer <- quote(.JR)
   if(!is.null(object$model))
-    object$results <- results(object, data = object$model, interval = "local")
+    object$term_effects <- term_effects(object, data = object$model, interval = "local")
   object
 }
 
@@ -609,6 +613,8 @@
 JR <- function(x, y, specials, family, offsets, weights, start, xterms,
   sterms, control)
 {
+  vcov_regular_family(family, family$names)
+
   kind <- family$family
   links <- unname(unlist(family$links))
   analytic <- (identical(kind, "NO") && identical(links,
@@ -639,6 +645,7 @@ JR <- function(x, y, specials, family, offsets, weights, start, xterms,
   }
 
   inner.control <- control
+  inner.control$.jr.mode <- TRUE
   inner.control$trace <- FALSE
   inner.control$flush <- FALSE
   inner.control$light <- FALSE
@@ -944,8 +951,13 @@ JR <- function(x, y, specials, family, offsets, weights, start, xterms,
       coefficient.maxit != as.integer(coefficient.maxit))
     stop("jr.eps must be positive and jr.maxit must be a positive integer.")
 
-  numerical.score <- setNames(!vapply(np, function(j)
-    is.function(family$score[[j]]), logical(1L)), np)
+  family_score <- family$score
+  if(is.list(family_score)) {
+    score_functions <- family_score
+    family_score <- function(par, y, which)
+      score_functions[[which]](par = par, y = y)
+  }
+  numerical.score <- setNames(rep(!is.function(family_score), length(np)), np)
   density <- family$pdf
   density.source <- "family"
   standard.power <- kind %in% c("BCPE", "SEP3") && tryCatch(
@@ -971,7 +983,7 @@ JR <- function(x, y, specials, family, offsets, weights, start, xterms,
   linked_score <- function(eta, j, par = NULL) {
     if(!numerical.score[j]) {
       if(is.null(par)) par <- family$map2par(eta)
-      return(as.numeric(family$score[[j]](par = par, y = y)))
+      return(as.numeric(family_score(par = par, y = y, which = j)))
     }
     step <- 1e-04 * pmax(1, abs(eta[[j]]))
     step <- local_step(step, eta, j, par)
@@ -1200,9 +1212,9 @@ JR <- function(x, y, specials, family, offsets, weights, start, xterms,
   if(!analytic) {
     eta0 <- as.list(eta0)
     for(j in np) {
-      analytic.score <- if(is.function(family$score[[j]])) tryCatch(
-        as.numeric(family$score[[j]](
-          par = family$map2par(eta0), y = y)),
+      analytic.score <- if(is.function(family_score)) tryCatch(
+        as.numeric(family_score(
+          par = family$map2par(eta0), y = y, which = j)),
         error = function(e) rep(NA_real_, n)) else rep(NA_real_, n)
       numerical.score[j] <- TRUE
       density.score <- tryCatch(linked_score(eta0, j),
@@ -1764,6 +1776,6 @@ jr <- function(object, trace = TRUE, ...)
   if(!is.null(object$call))
     object$call$optimizer <- quote(JR)
   if(!is.null(object$model))
-    object$results <- results(object, data = object$model, interval = "local")
+    object$term_effects <- term_effects(object, data = object$model, interval = "local")
   object
 }

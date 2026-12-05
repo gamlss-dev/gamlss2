@@ -422,8 +422,8 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
         p1 <- priors$p(b0)
 
         ## Derivatives.
-        score <- deriv_checks(family$score[[j]](par = peta, y = y, id = j), is.weight = FALSE)
-        hessian <- deriv_checks(family$hessian[[j]](par = peta, y = y, id = j), is.weight = TRUE)
+        score <- deriv_checks(family$score(par = peta, y = y, which = j), is.weight = FALSE) ## FIXME: id = j?
+        hessian <- deriv_checks(family$hessian(par = peta, y = y, which = j), is.weight = TRUE) ## FIXME: id = j?
 
         ## Working response.
         z <- eta[[j]] + 1 / hessian * score
@@ -466,8 +466,8 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
         pibetaprop <- mcmc_log_likelihood(family, peta, y, weights)
 
         ## Compute new score and hessian.
-        score <- deriv_checks(family$score[[j]](par = peta, y = y, id = j), is.weight = FALSE)
-        hessian <- deriv_checks(family$hessian[[j]](par = peta, y = y, id = j), is.weight = TRUE)
+        score <- deriv_checks(family$score(par = peta, y = y, which = j), is.weight = FALSE) ## FIXME: id = j?
+        hessian <- deriv_checks(family$hessian(par = peta, y = y, which = j), is.weight = TRUE) ## FIXME: id = j?
 
         ## Weights.
         wj <- if(is.null(weights)) hessian else hessian * weights
@@ -1364,7 +1364,7 @@ bamlss2 <- function(formula, n.iter = 1200, burnin = 200, thin = 1, maxit = 2, .
   m[["optimizer"]] <- getFromNamespace(".mcmc", "gamlss2")
   model <- eval(m, parent.frame())
   model$df <- model$dic$pD
-  model$results <- results(model, data = model.frame(model))
+  model$term_effects <- term_effects(model, data = model.frame(model))
   model$call <- call
   return(model)
 }
@@ -1495,7 +1495,7 @@ mcmc <- function(object, n.iter = 1200, burnin = 200, thin = 1,
   ## Update derived summaries (these rely on terms being present).
   class(object) <- unique(c("bamlss2", class(object)))
   object <- mcmc_refresh(object)
-  object$results <- results(object)
+  object$term_effects <- term_effects(object)
   object$df <- object$dic$pD
   object$iterations <- iterations0 + bs$iterations
   object$elapsed <- elapsed0 + elapsed

@@ -346,6 +346,18 @@ gamlss2.formula <- function(formula, data, family = Normal,
     }
   }
 
+  ## Transform to numeric if response is factor.
+  if(inherits(Y, "factor")) {
+    if(nlevels(Y) == 2L) {
+      Y <- as.numeric(Y) - 1
+    } else {
+      if(nlevels(Y) > 2L) {
+        Y <- model.matrix(~ Y - 1)
+        colnames(Y) <- gsub("Y", "", colnames(Y))
+      }
+    }
+  }
+
   ## Check for binomial families.
   if(family$family %in% .bi.list) {
     fenv <- environment(family[["d"]])
@@ -416,7 +428,7 @@ gamlss2.formula <- function(formula, data, family = Normal,
     }
     ## Basic effect grids use the fitted term-local covariance. Complete joint
     ## covariance is constructed only when explicitly requested later.
-    rval$results <- results(rval, data = mf, interval = "local")
+    rval$term_effects <- term_effects(rval, data = mf, interval = "local")
   } else {
     rval$fitted.values <- NULL
     rval$weights <- NULL

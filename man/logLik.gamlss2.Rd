@@ -54,8 +54,8 @@
 ## stopping distance (ft) explained by speed (mph)
 data("cars", package = "datasets")
 
-m1 <- gamlss2(dist ~ speed | 1, data = cars, family = NO)
-m2 <- gamlss2(dist ~ speed | speed, data = cars, family = NO)
+m1 <- gamlss2(dist ~ speed | 1, data = cars, family = Normal)
+m2 <- gamlss2(dist ~ speed | speed, data = cars, family = Normal)
 
 ## fitted log-likelihood
 logLik(m1)

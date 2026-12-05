@@ -82,15 +82,17 @@ plot(m)
 ## residual diagnostics
 plot(m, which = "resid")
 
-## fitted parameters for each day of the year
+## fitted distribution and corresponding quantiles for each day of the year
 nd <- data.frame(yday = 1:365)
+nd$dist <- predict(m, newdata = nd)
+nd$q <- quantile(nd$dist, c(0.05, 0.5, 0.95))
 
-## corresponding quantiles
-p <- quantile(m, newdata = nd, probs = c(0.05, 0.5, 0.95))
+## first days of January
+head(nd, 3)
 
 ## visualization
 plot(bikes ~ yday, data = HarzTraffic, pch = 19, col = gray(0.1, alpha = 0.3))
-matlines(nd$yday, p, lty = c(2, 1, 2), lwd = 2, col = 4)
+matlines(nd$yday, nd$q, lty = c(2, 1, 2), lwd = 2, col = 4)
 }
 
 \keyword{datasets}

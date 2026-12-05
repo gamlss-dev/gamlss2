@@ -101,15 +101,16 @@ m <- gamlss2(f, data = d, family = Gamma)
 ## estimated effects
 plot(m)
 
-## predict quantiles
+## predict distribution and quantiles
+d$dist <- predict(m)
 qu <- c(0.025, seq(0.1, 0.9, by = 0.1), 0.975)
-fit <- quantile(m, probs = qu)
+d$q <- quantile(d$dist, probs = qu)
 
 ## plot
 plot(fev1 ~ age, data = d)
 i <- order(d$age)
-matlines(d$age[i], fit[i, ],
-  lty = 1, lwd = 2, col = c(2, rep(4, ncol(fit) - 1)))
+matlines(d$age[i], d$q[i, ],
+  lty = 1, lwd = 2, col = c(2, rep(4, ncol(d$q) - 1)))
 
 ## main effects and interactions
 f <- fev1 ~ s(age) + s(height) + s(weight) +
@@ -134,14 +135,15 @@ nd <- with(d, expand.grid(
 nd$height <- mean(d$height)
 
 ## compute lower 2.5% limit
-nd$fit <- quantile(m, newdata = nd, probs = 0.025)
+nd$dist <- predict(m, newdata = nd)
+nd$q <- quantile(nd$dist, probs = 0.025)
 
 ## visualize
 n <- length(unique(nd$age))
 age <- sort(unique(nd$age))
 weight <- sort(unique(nd$weight))
 
-z <- matrix(nd$fit, n, n)
+z <- matrix(nd$q, n, n)
 
 image(age, weight, z,
       col = hcl.colors(100, "YlOrRd"),

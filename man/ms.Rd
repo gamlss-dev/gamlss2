@@ -130,7 +130,7 @@ air <- air[order(air$Temp), ]
 f <- Ozone ~ s(Wind) + ms(Temp, "up") | ms(Temp, "down")
 
 ## estimate model
-m <- gamlss2(f, data = air, family = GA)
+m <- gamlss2(f, data = air, family = Gamma)
 
 ## model summary
 summary(m)

@@ -83,8 +83,11 @@ family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, ...) {
   ## distributions3 class
   create_distribution <- function(par) structure(par, class = c("GAMLSS", "distribution"), family = object$family)
 
-  distributions3_family("GAMLSS", links = links, score = score, hessian = hessian,
+  ## process "GAMLSS" distributions3 object but preserve original gamlss.dist family name
+  fam <- distributions3_family("GAMLSS", links = links, score = score, hessian = hessian,
     create_distribution = create_distribution, type = tolower(object$type), initialize = initialize, ...)
+  fam$gamlss.dist <- object$family
+  return(fam)
 }
 
 ## workhorse function
@@ -100,6 +103,7 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
   nams <- names(links)
   for (n in nams) {
     if (is.character(links[[n]])) links[[n]] <- make.link2(links[[n]])
+    if (is.function(links[[n]])) links[[n]] <- links[[n]]()
     stopifnot(inherits(links[[n]], "link-glm"))
   }
 
@@ -154,29 +158,25 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
 
   ## add score function if desired and available
   has_score <- hasS3method("score", distribution)
-  if (score && has_score) rval$score <- structure(lapply(nams, function(n) { ## FIXME: score(par, y, which, ...)
-    function(par, y, ...) {
-      lnk <- links[[n]]
-      eta <- lnk$linkfun(par[[n]])
-      score(d3(par), y, which = n, ...) * lnk$mu.eta(eta)
-    }
-  }), names = nams)
+  if (score && has_score) rval$score <- function(par, y, which, ...) {
+    lnk <- links[[which]]
+    eta <- lnk$linkfun(par[[which]])
+    score(d3(par), y, which = which, ...) * lnk$mu.eta(eta)
+  }
 
   ## add hessian function if desired and available
   has_hessian <- hasS3method("hessian", distribution)
-  if (hessian && has_hessian) rval$hessian <- structure(lapply(nams, function(n) { ## FIXME: hessian(par, y, which, ...)
-    function(par, y, ...) {
-      lnk <- links[[n]]
-      eta <- lnk$linkfun(par[[n]])
-      par <- d3(par)
-      h <- hessian(par, y, which = n, expected = expected, ...)
-      if (expected) {      
-        h * lnk$mu.eta(eta)^2
-      } else {
-        h * lnk$mu.eta(eta)^2 + score(par, y, which = n, ...) * lnk$mu.eta2(eta)
-      }
+  if (hessian && has_hessian) rval$hessian <- function(par, y, which, ...) {
+    lnk <- links[[which]]
+    eta <- lnk$linkfun(par[[which]])
+    par <- d3(par)
+    h <- hessian(par, y, which = which, expected = expected, ...)
+    if (expected) {      
+      h * lnk$mu.eta(eta)^2
+    } else {
+      h * lnk$mu.eta(eta)^2 + score(par, y, which = which, ...) * lnk$mu.eta2(eta)
     }
-  }), names = nams)
+  }
 
   ## add Newton/Fisher update function if desired and available
   if (is.function(update)) {
@@ -477,6 +477,7 @@ family.Binomial <- function(object, links = NULL, initialize = NULL, ...) {
     create_distribution = create_distribution,
     ...)
   rval$family <- "Binomial " ## FIXME: to keep gamlss2 from making get_y_bd() computations
+  return(rval)
 }
 
 family.Exponential <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
@@ -522,6 +523,30 @@ family.Cauchy <- function(object, links = NULL, initialize = NULL, ...) {
   if (is.null(initialize)) initialize <- list(
     location = function(y, ...) 0 * y + median(y),
     scale = function(y, ...) 0 * y + initial_scale(y, robust = TRUE))
+  if (isFALSE(initialize)) initialize <- NULL
+  NextMethod(object, links = links, initialize = initialize, type = "continuous",
+    valid.response = function(x) all(is.finite(x)), ...)
+}
+
+family.SinhArcsinh <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
+  if (regression && length(object) == 1L) {
+    return(family(object, hessian = TRUE, regression = FALSE))
+  }
+  if (is.null(links)) links <- c(mu = "identity", sigma = "log", nu = "log", tau = "log")
+  if (is.null(initialize)) initialize <- list(
+    mu = function(y, ...) y/2 + mean(y)/2,
+    sigma = function(y, ...) 0 * y + max(initial_scale(y)/5, .Machine$double.xmin),
+    nu = function(y, ...) rep(0.5, length(y)),
+    tau = function(y, ...) rep(0.5, length(y)))
+  if (isFALSE(initialize)) initialize <- NULL
+  NextMethod(object, links = links, initialize = initialize, type = "continuous",
+    valid.response = function(x) all(is.finite(x)), ...)
+}
+
+family.StudentsT <- function(object, links = NULL, initialize = NULL, ...) {
+  if (is.null(links)) links <- c(df = "log")
+  if (is.null(initialize)) initialize <- list(
+    df = function(y, ...) rep(10, length(y)))
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
     valid.response = function(x) all(is.finite(x)), ...)

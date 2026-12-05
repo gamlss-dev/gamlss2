@@ -41,13 +41,13 @@ m <- gamlss2(
 
 plot(m)
 
-## predicted distributions and quantiles
-predict(m, newdata = mcycle[1:5, , drop = FALSE])
-pq <- quantile(m, probs = c(0.025, 0.5, 0.975))
+## predicted distribution and quantiles
+dist <- predict(m)
+q <- quantile(dist, probs = c(0.025, 0.5, 0.975))
 
 plot(accel ~ times, data = mcycle,
-  ylim = range(mcycle$accel, pq))
-matlines(mcycle$times, pq, lty = 1, lwd = 2, col = 4)
+  ylim = range(mcycle$accel, q))
+matlines(mcycle$times, q, lty = 1, lwd = 2, col = 4)
 }}
 
 \keyword{models}

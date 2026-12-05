@@ -108,8 +108,6 @@ wald_information <- function(object, unconditional = FALSE, sandwich = FALSE)
     stop("Wald intervals require an ML fit; use FUN for posterior intervals.")
   info <- vcov_information(object, method = "joint",
     unconditional = unconditional, sandwich = sandwich)
-  if(any(!is.finite(diag(info$covariance))))
-    stop("Wald intervals require estimable coefficients; non-estimable coefficients were found.")
   structure(list(
     V = info$covariance,
     blocks = info$blocks,
@@ -202,7 +200,17 @@ predict_wald <- function(object, parameter, newdata, type, terms, drop, dots,
             X = X[, block$names[k], drop = FALSE])
         }
       } else if(block$label %in% smooths) {
-        B <- PredictMat(object$specials[[block$label]], mf, n = n)
+        fitted <- object$fitted.specials[[j]][[block$label]]
+        if(inherits(fitted, "fk.fitted")) {
+          x <- model.frame(fitted$formula, mf, na.action = na.pass)[[1L]]
+          B <- fk_basis(as.numeric(x), fitted$interior.knots, fitted$boundary,
+            fitted$degree, fitted$basis.center)$X.full
+        } else if(inherits(fitted, "ms.fitted")) {
+          x <- model.frame(fitted$formula, mf, na.action = na.pass)[[1L]]
+          B <- PredictMat(fitted$smooth, data.frame(x = x))
+        } else {
+          B <- PredictMat(object$specials[[block$label]], mf, n = n)
+        }
         if(length(block$index))
           A[, block$index] <- B
         term.matrices[[j]][[block$label]] <- list(index = block$index, X = B)
@@ -220,7 +228,7 @@ predict_wald <- function(object, parameter, newdata, type, terms, drop, dots,
         block <- term.matrices[[j]][[term]]
         A <- matrix(0, n, p)
         if(length(block$index)) A[, block$index] <- block$X
-        sj[, term] <- sqrt(wald_variance(A, cache$V))
+        sj[, term] <- sqrt(wald_variance(A, cache$information))
       }
       if(length(parameter) == 1L && drop) {
         se <- sj
@@ -253,7 +261,7 @@ predict_wald <- function(object, parameter, newdata, type, terms, drop, dots,
       if(type != "link") for(j in parameters)
         A <- A + matrices[[j]] * as.numeric(derivatives[[target]][[j]])
       sj <- values
-      sj[] <- sqrt(wald_variance(A, cache$V))
+      sj[] <- sqrt(wald_variance(A, cache$information))
       if(type == "parameter") {
         link <- family$links[[target]]
         others <- setdiff(parameters, target)
@@ -264,7 +272,7 @@ predict_wald <- function(object, parameter, newdata, type, terms, drop, dots,
           link <- make.link2(link)
           if(isTRUE(all.equal(as.numeric(link$linkinv(eta[[target]])),
               as.numeric(values), tolerance = 1e-12))) {
-            s <- sqrt(wald_variance(matrices[[target]], cache$V))
+            s <- sqrt(wald_variance(matrices[[target]], cache$information))
             transformed[[target]] <- list(link = link, eta = eta[[target]], se = s)
           }
         }

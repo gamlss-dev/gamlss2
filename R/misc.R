@@ -123,7 +123,7 @@ find_family <- function(y, families = NULL, k = 2, verbose = TRUE, ...) {
   return(sort(ic, decreasing = TRUE))
 }
 
-fit_family <- function(y, family = NO, plot = TRUE, ...)
+fit_family <- function(y, family = Normal, plot = TRUE, ...)
 {
   if(is.character(family))
     family <- available_families(families = family[1L])[[1L]]

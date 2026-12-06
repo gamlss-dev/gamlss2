@@ -41,23 +41,16 @@ library("gamlss2")
 
 air <- na.omit(airquality[, c("Ozone", "Temp", "Wind")])
 
-## training/testing split
-set.seed(123)
+set.seed(1328)
 i <- sample(nrow(air), floor(0.8 * nrow(air)))
 train <- air[i, ]
 test <- air[-i, ]
 
-## Gamma family object with hessian
-fam <- family(GammaR(),
-  links = c(mu = "log", sigma = "log"),
-  hessian = TRUE, expected = TRUE)
-
-## estimate model
 m <- gamlss2(Ozone ~ s(Temp) + s(Wind) | s(Temp),
-  data = train, family = fam, trace = FALSE)
+  data = train, family = Gamma, trace = FALSE)
 ```
 
-The GammaR distribution has two parameters: `mu`, the conditional mean, and
+Here, the Gamma distribution has two parameters: `mu`, the conditional mean, and
 `sigma`, the conditional coefficient of variation. Both use a log link.
 The first right-hand side models `mu`; the second models `sigma`. Thus,
 temperature can change both the mean and relative spread of ozone, while

@@ -107,9 +107,9 @@ endpoint is included so that the recorded value 4.0 is valid; for a continuous
 latent distribution this does not alter the normalizing probability.
 
 ```{r quakes-families}
-f_norm <- NO
+f_norm <- Normal
 f_trunc <- truncate_family(
-  NO, lower = 4, include = c(TRUE, TRUE)
+  Normal, lower = 4, include = c(TRUE, TRUE)
 )
 ```
 
@@ -129,7 +129,7 @@ and overlays its density on a histogram.
 #| fig-width: 9
 #| fig-height: 4.5
 op <- par(mfrow = c(1, 2), mar = c(4, 4, 3, 1), cex = 1)
-mf_norm <- fit_family(quakes$mag, family = NO,
+mf_norm <- fit_family(quakes$mag, family = Normal,
   control = ctrl, main = "Normal", xlab = "Magnitude")
 mf_trunc <- fit_family(quakes$mag,
   family = f_trunc,
@@ -186,9 +186,9 @@ With truncation at 4 followed by rounding, the reported value 4.0 represents
 only the retained part of its rounding interval, from 4 to 4.05.
 
 ```{r quakes-rounded-fit}
-f_round <- round_family(NO, digits = 1)
+f_round <- round_family(Normal, digits = 1)
 f_both <- round_family(
-  truncate_family(NO, lower = 4),
+  truncate_family(Normal, lower = 4),
   digits = 1
 )
 
@@ -227,10 +227,10 @@ nd <- data.frame(
   long = median(quakes$long),
   lat = median(quakes$lat)
 )
-q <- quantile(m_both, newdata = nd,
-  probs = c(0.1, 0.5, 0.9))
+nd$dist <- predict(m_both, newdata = nd)
+q <- quantile(nd$dist, probs = c(0.1, 0.5, 0.9))
 
-head(predict(m_both, newdata = nd, type = "parameter"))
+head(nd$dist)
 ```
 
 These curves hold longitude and latitude at their sample medians. The points
@@ -271,7 +271,7 @@ breaks <- c(-Inf, 100, 300, 500, Inf)
 values <- c(50, 200, 400, 600)
 
 f_group <- discretize_family(
-  NO,
+  Normal,
   breaks = breaks,
   values = values,
   right = TRUE
@@ -297,8 +297,8 @@ m_group <- gamlss2(
 )
 
 head(predict(m_group, type = "parameter"))
-quantile(m_group,
-  newdata = data.frame(mag = c(4, 5, 6)),
+quantile(
+  predict(m_group, newdata = data.frame(mag = c(4, 5, 6))),
   probs = c(0.1, 0.5, 0.9)
 )
 ```
@@ -342,13 +342,13 @@ A censored normal model assigns the full upper-tail probability to every
 recorded value at 80. It can be fitted directly with `gamlss2()`:
 
 ```{r censoring-fit}
-f_cens <- censor_family(NO, upper = 80)
+f_cens <- censor_family(Normal, upper = 80)
 
 # Use the ordinary normal fit only to obtain stable starting values.
 m_start <- gamlss2(
   dist80 ~ s(speed) | .,
   data = cars,
-  family = NO,
+  family = Normal,
   control = ctrl
 )
 
@@ -371,7 +371,7 @@ at the censoring limit when enough fitted probability lies above it.
 #| fig-cap: "Fitted 10th, 50th, and 90th percentiles of capped stopping distance."
 #| fig-alt: "Three percentile curves over observed stopping distances, with the upper curve leveling off at 80 feet."
 nd <- data.frame(speed = seq(min(cars$speed), max(cars$speed), length.out = 150))
-q <- quantile(m_cens, newdata = nd, probs = c(0.1, 0.5, 0.9))
+q <- quantile(predict(m_cens, newdata = nd), probs = c(0.1, 0.5, 0.9))
 par(mar = c(4, 4, 1, 1))
 plot(dist80 ~ speed, data = cars,
   pch = 16, col = adjustcolor(1, 0.45),
@@ -427,15 +427,15 @@ lung$sex <- factor(lung$sex, levels = 1:2,
 table(lung$event)
 ```
 
-Calling `censor_family(WEI)` without a fixed boundary constructs a family for
+Calling `censor_family(Weibull)` without a fixed boundary constructs a family for
 observation-specific right censoring. It accepts a `Surv()` response directly:
 an event contributes the Weibull density at its observed time, whereas a
 right-censored observation contributes the probability of surviving beyond
-that time. In the `WEI` parameterization, `mu` is the Weibull scale and
+that time. In the `Weibull` parameterization, `mu` is the Weibull scale and
 `sigma` its shape. We model scale by age and sex and keep shape constant.
 
 ```{r survival-fit}
-f_surv <- censor_family(WEI)
+f_surv <- censor_family(Weibull)
 
 m_surv <- gamlss2(
   survival::Surv(time, event) ~ s(age) + sex | 1,
@@ -517,13 +517,13 @@ the ordinary Poisson probability $e^{-1.5}$ of about 0.22.
 
 ```{r count-data}
 set.seed(731)
-f_infl <- inflate_family(PO, at = 0)
-f_hurd <- hurdle_family(PO, at = 0)
+f_infl <- inflate_family(Poisson, at = 0)
+f_hurd <- hurdle_family(Poisson, at = 0)
 ys <- list(
   "Excess zeros" = f_infl$random(
-    list(mu = 1.5, pi1 = 0.35 / 0.65), 800),
+    list(lambda = 1.5, pi1 = 0.35 / 0.65), 800),
   "Few zeros" = f_hurd$random(
-    list(mu = 1.5, pi1 = 0.05 / 0.95), 800)
+    list(lambda = 1.5, pi1 = 0.05 / 0.95), 800)
 )
 vapply(ys, function(y) mean(y == 0), numeric(1))
 ```
@@ -540,7 +540,7 @@ op <- par(mfrow = c(2, 3), mar = c(4, 4, 3, 1), cex = 1)
 fits <- lapply(names(ys), function(label) {
   y <- ys[[label]]
   fits <- list(
-    Poisson = fit_family(y, family = PO, control = ctrl,
+    Poisson = fit_family(y, family = Poisson, control = ctrl,
       main = paste(label, "Poisson", sep = ": "), xlab = "Count",
       xlim = c(0, 8), ylim = c(0, 0.65)),
     Inflated = fit_family(y, family = f_infl, control = ctrl,
@@ -574,7 +574,7 @@ fitted model recovers each part of the distribution.
 set.seed(732)
 dat <- data.frame(x = runif(1000, -2, 2))
 dat$y <- f_hurd$random(list(
-  mu = exp(0.3 + 0.5 * sin(dat$x)),
+  lambda = exp(0.3 + 0.5 * sin(dat$x)),
   pi1 = exp(-1.5 + 0.8 * dat$x)
 ), nrow(dat))
 
@@ -583,10 +583,10 @@ m_hurd <- gamlss2(y ~ s(x) | s(x), data = dat,
 nd <- data.frame(x = seq(-2, 2, length.out = 150))
 p <- predict(m_hurd, newdata = nd, type = "parameter")
 p0 <- p$pi1 / (1 + p$pi1)
-mpos <- p$mu / (-expm1(-p$mu))
+mpos <- p$lambda / (-expm1(-p$lambda))
 ```
 
-Here `mu` is the parent Poisson mean, not the mean of the positive counts.
+Here `lambda` is the parent Poisson mean $\mu$, not the mean of the positive counts.
 Conditioning on positivity gives $E(Y \mid Y>0,x)=\mu/(1-e^{-\mu})$.
 The plots compare these fitted quantities with the known simulation curves.
 
@@ -614,7 +614,7 @@ par(op)
 
 Point masses are also useful for continuous responses. Several inflation
 points are allowed, giving a model for proportions that can attain both
-endpoints while otherwise varying continuously. `logit_family(NO)` maps a normal variable through the logistic
+endpoints while otherwise varying continuously. `logit_family(Normal)` maps a normal variable through the logistic
 function, producing values strictly between 0 and 1. Inflation then adds the
 two endpoints. Here we simulate data with a known mechanism so that the role
 of each component is clear. `mu` and `sigma` govern the latent
@@ -627,7 +627,7 @@ component has probability `1 / (1 + pi1 + pi2)`.
 set.seed(2026)
 dat <- data.frame(x = runif(250, -2, 2))
 f_01 <- inflate_family(
-  logit_family(NO),
+  logit_family(Normal),
   at = c(0, 1)
 )
 dat$proportion <- f_01$random(
@@ -658,7 +658,7 @@ continuous interior.
 #| fig-cap: "Fitted 10th, 50th, and 90th percentiles of a proportion with point masses at zero and one."
 #| fig-alt: "Three percentile curves over observations in the unit interval, including observations at both endpoints."
 nd <- data.frame(x = seq(-2, 2, length.out = 150))
-q <- quantile(m_01, newdata = nd,
+q <- quantile(predict(m_01, newdata = nd),
   probs = c(0.1, 0.5, 0.9))
 par(mar = c(4, 4, 1, 1))
 plot(proportion ~ x, data = dat,
@@ -695,7 +695,7 @@ one and that the likelihood is expressed on the original volume scale.
 
 ```{r transformed-family}
 f_lnorm <- transform_family(
-  family = NO,
+  family = Normal,
   transform = exp,
   inverse = log,
   log_jacobian = function(y) -log(y),
@@ -719,7 +719,7 @@ volume scale, so their AIC values are comparable. A model fitted to
 #| fig-width: 9
 #| fig-height: 4.5
 op <- par(mfrow = c(1, 2), mar = c(4, 4, 3, 1), cex = 1)
-mf_norm <- fit_family(trees$Volume, family = NO,
+mf_norm <- fit_family(trees$Volume, family = Normal,
   control = ctrl, main = "Normal", xlab = "Volume (ft³)")
 mf_lnorm <- fit_family(trees$Volume, family = f_lnorm,
   control = ctrl, main = "Lognormal", xlab = "Volume (ft³)")
@@ -745,8 +745,7 @@ m_lnorm <- gamlss2(
 ```{r transformed-prediction}
 nd <- data.frame(Girth = seq(min(trees$Girth), max(trees$Girth),
   length.out = 100))
-q <- quantile(m_lnorm, newdata = nd,
-  probs = c(0.1, 0.5, 0.9))
+q <- quantile(predict(m_lnorm, newdata = nd), probs = c(0.1, 0.5, 0.9))
 ```
 
 ```{r transformed-plot}

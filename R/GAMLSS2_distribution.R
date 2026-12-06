@@ -96,7 +96,7 @@ log_pdf.GAMLSS2 <- function(d, x, drop = TRUE, elementwise = NULL, ...) {
 cdf.GAMLSS2 <- function(d, x, drop = TRUE, elementwise = NULL, ...) {
   f <- complete_family(d)
   dots <- list(...)
-  FUN <- function(at, d) {
+  FUN <- function(at, d) {  
     par <- as.list(d)
     if(!length(dots)) {
       f$cdf(par = par, y = at)

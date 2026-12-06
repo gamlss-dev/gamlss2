@@ -247,7 +247,6 @@ pi <- quantile(dn, probs = c(0.025, 0.975), elementwise = FALSE)
 head(pi)
 ```
 
-Equivalently, use `quantile(m, newdata = nd, probs = c(0.025, 0.975))`.
 These prediction intervals treat the estimated model as fixed. Their coverage
 on new data depends on how well the model describes the response distribution.
 

@@ -136,14 +136,25 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
     "family"   = distribution,
     "names"    = nams,
     "links"    = links,
-    "log_likelihood"   = function(par, y, ...) sum(log_pdf(d3(par), y, elementwise = TRUE, ...)),
+    "log_likelihood"   = function(par, y, ...) {
+      d <- d3(par)
+      sum(log_pdf(d, y, elementwise = length(d) > 1L, ...))
+    },
     "mu"       = function(par, ...) mean(d3(par), ...),
     "pdf"      = function(par, y, log = FALSE) {
-      if(log) log_pdf(d3(par), y) else pdf(d3(par), y, elementwise = TRUE)
+      d <- d3(par)
+      if(log) log_pdf(d, y, elementwise = length(d) > 1L) else
+        pdf(d, y, elementwise = length(d) > 1L)
     },
-    "cdf"      = function(par, y, ...) cdf(d3(par), y, elementwise = TRUE, ...),
+    "cdf"      = function(par, y, ...) {
+      d <- d3(par)
+      cdf(d, y, elementwise = length(d) > 1L, ...)
+    },
     "random"   = function(par, n) random(d3(par), n),
-    "quantile" = function(par, p) quantile(d3(par), p, elementwise = TRUE),
+    "quantile" = function(par, p) {
+      d <- d3(par)
+      quantile(d, p, elementwise = length(d) > 1L)
+    },
     "crps"     = function(par, y, ...) sum(scoringRules::crps(d3(par), y, elementwise = TRUE, ...)),
     "mean"     = function(par) mean(d3(par)),
     "variance" = function(par) variance(d3(par)),

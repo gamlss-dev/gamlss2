@@ -150,28 +150,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -726,7 +726,7 @@ Further arguments passed to <code>predict.gamlss2</code>, such as <code>type</co
 </section>
 <section id="see-also" class="level3">
 <h3 class="anchored" data-anchor-id="see-also">See Also</h3>
-<p><code>predict.gamlss2</code>, <code>prodist.gamlss2</code>, <code>quantile.gamlss2</code></p>
+<p><code>predict.gamlss2</code>, <code>prodist.gamlss2</code></p>
 </section>
 <section id="examples" class="level3">
 <h3 class="anchored" data-anchor-id="examples">Examples</h3>
@@ -738,22 +738,21 @@ Further arguments passed to <code>predict.gamlss2</code>, such as <code>type</co
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  Ozone <span class="sc">~</span> <span class="fu">s</span>(Temp) <span class="sc">+</span> <span class="fu">s</span>(Wind) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> air,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> GA</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> Gamma</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = 934.9808 eps = 0.150303     
-GAMLSS-RS iteration  2: Global Deviance = 927.3127 eps = 0.008201     
-GAMLSS-RS iteration  3: Global Deviance = 924.8517 eps = 0.002653     
-GAMLSS-RS iteration  4: Global Deviance = 925.5146 eps = 0.000716     
-GAMLSS-RS iteration  5: Global Deviance = 926.9917 eps = 0.001595     
-GAMLSS-RS iteration  6: Global Deviance = 928.0621 eps = 0.001154     
-GAMLSS-RS iteration  7: Global Deviance = 928.6793 eps = 0.000665     
-GAMLSS-RS iteration  8: Global Deviance = 928.9916 eps = 0.000336     
-GAMLSS-RS iteration  9: Global Deviance = 929.1382 eps = 0.000157     
-GAMLSS-RS iteration 10: Global Deviance = 929.2117 eps = 0.000079     
-GAMLSS-RS iteration 11: Global Deviance = 929.2443 eps = 0.000035     
-GAMLSS-RS iteration 12: Global Deviance = 929.2588 eps = 0.000015     
-GAMLSS-RS iteration 13: Global Deviance = 929.2643 eps = 0.000005     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 955.5719 eps = 0.131590     
+GAMLSS-RS iteration  2: Global Deviance = 947.5833 eps = 0.008360     
+GAMLSS-RS iteration  3: Global Deviance = 947.358 eps = 0.000237     
+GAMLSS-RS iteration  4: Global Deviance = 946.3136 eps = 0.001102     
+GAMLSS-RS iteration  5: Global Deviance = 945.2432 eps = 0.001131     
+GAMLSS-RS iteration  6: Global Deviance = 943.8286 eps = 0.001496     
+GAMLSS-RS iteration  7: Global Deviance = 942.2717 eps = 0.001649     
+GAMLSS-RS iteration  8: Global Deviance = 941.3593 eps = 0.000968     
+GAMLSS-RS iteration  9: Global Deviance = 942.2644 eps = 0.000961     
+GAMLSS-RS iteration 10: Global Deviance = 942.4317 eps = 0.000177     
+GAMLSS-RS iteration 11: Global Deviance = 942.3489 eps = 0.000087     
+GAMLSS-RS iteration 12: Global Deviance = 942.3481 eps = 0.000000     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="do">## Conditional distributions for temperature and wind.</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mp <span class="ot">&lt;-</span> <span class="fu">marginal_predict</span>(</span>
@@ -764,13 +763,13 @@ GAMLSS-RS iteration 13: Global Deviance = 929.2643 eps = 0.000005     </code></p
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mp<span class="sc">$</span>Temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>      Temp                                          fit
-1 57.00000 GAMLSS2 GA(mu = 14.77474, sigma = 0.8891614)
-2 57.81633 GAMLSS2 GA(mu = 15.28238, sigma = 0.8341983)
-3 58.63265 GAMLSS2 GA(mu = 15.80438, sigma = 0.7823575)
-4 59.44898 GAMLSS2 GA(mu = 16.33702, sigma = 0.7334152)
-5 60.26531 GAMLSS2 GA(mu = 16.87571, sigma = 0.6875675)
-6 61.08163 GAMLSS2 GA(mu = 17.41530, sigma = 0.6451946)</code></pre>
+<pre><code>      Temp                                      fit
+1 57.00000 GammaR(mu = 14.81909, sigma = 0.7508260)
+2 57.81633 GammaR(mu = 15.20563, sigma = 0.7371085)
+3 58.63265 GammaR(mu = 15.60095, sigma = 0.7236307)
+4 59.44898 GammaR(mu = 16.00362, sigma = 0.7103923)
+5 60.26531 GammaR(mu = 16.41205, sigma = 0.6974216)
+6 61.08163 GammaR(mu = 16.82463, sigma = 0.6847639)</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(mp, <span class="st">"fixed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -781,7 +780,7 @@ $Wind
 [1] 9.7</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="do">## plot quantiles</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mp<span class="sc">$</span>Temp<span class="sc">$</span>qfit <span class="ot">&lt;-</span> <span class="fu">quantile</span>(mp<span class="sc">$</span>Temp<span class="sc">$</span>fit, <span class="at">probs =</span>  <span class="fu">seq</span>(<span class="fl">0.01</span>, <span class="fl">0.99</span>, <span class="at">by =</span> <span class="fl">0.01</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mp<span class="sc">$</span>Temp<span class="sc">$</span>qfit <span class="ot">&lt;-</span> <span class="fu">quantile</span>(mp<span class="sc">$</span>Temp<span class="sc">$</span>fit, <span class="at">probs =</span> <span class="fu">seq</span>(<span class="fl">0.01</span>, <span class="fl">0.99</span>, <span class="at">by =</span> <span class="fl">0.01</span>))</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(mp<span class="sc">$</span>Temp<span class="sc">$</span>Temp, mp<span class="sc">$</span>Temp<span class="sc">$</span>qfit, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="dv">1</span>,</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlab =</span> <span class="st">"Temperature (degrees F)"</span>, <span class="at">ylab =</span> <span class="st">"Fitted ozone quantiles"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -803,14 +802,14 @@ $Wind
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>mp2<span class="sc">$</span>Temp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Temp     .fit
-1   60 20.54507
-2   65 24.36994
-3   70 26.24466
-4   75 30.54225
-5   80 45.91176
-6   85 70.11447
-7   90 92.58613
-8   95 92.93267</code></pre>
+1   60 22.07135
+2   65 25.51040
+3   70 28.91959
+4   75 35.43443
+5   80 50.48894
+6   85 72.81237
+7   90 93.03691
+8   95 99.43779</code></pre>
 </div>
 </div>
 

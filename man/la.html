@@ -150,28 +150,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -766,11 +766,11 @@ For function <code>la()</code> further control arguments can be passed: The <cod
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>air<span class="sc">$</span>Wc <span class="ot">&lt;-</span> <span class="fu">cut</span>(air<span class="sc">$</span>Wind, <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">2</span>, <span class="dv">22</span>, <span class="at">by =</span> <span class="dv">4</span>),</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">include.lowest =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="do">## set up the model formula for a BCT model</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> Ozone <span class="sc">~</span> <span class="fu">la</span>(Tc,<span class="at">type=</span><span class="dv">3</span>) <span class="sc">+</span> <span class="fu">la</span>(Wc,<span class="at">type=</span><span class="dv">3</span>) <span class="sc">|</span> . <span class="sc">|</span> . <span class="sc">|</span> .</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="do">## set up the model formula for a Gamma model</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> Ozone <span class="sc">~</span> <span class="fu">la</span>(Tc,<span class="at">type=</span><span class="dv">3</span>) <span class="sc">+</span> <span class="fu">la</span>(Wc,<span class="at">type=</span><span class="dv">3</span>) <span class="sc">|</span> .</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="do">## estimation</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(f, <span class="at">data =</span> air, <span class="at">family =</span> BCT)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(f, <span class="at">data =</span> air, <span class="at">family =</span> Gamma)</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="do">## summary, shows the estimated degrees of freedom</span></span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="do">## for each model term</span></span>
@@ -798,11 +798,11 @@ For function <code>la()</code> further control arguments can be passed: The <cod
 <span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="do">## set names</span></span>
 <span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_lasso</span>(m1, <span class="at">which =</span> <span class="st">"coefficients"</span>, <span class="at">term =</span> <span class="dv">2</span>,</span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  <span class="at">zoom =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">7</span>), <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>))</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  <span class="at">zoom =</span> <span class="dv">25</span>, <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>))</span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="do">## set title</span></span>
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_lasso</span>(m1, <span class="at">which =</span> <span class="st">"coefficients"</span>, <span class="at">term =</span> <span class="dv">2</span>,</span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  <span class="at">zoom =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">7</span>), <span class="at">main =</span> <span class="st">"Fused Lasso"</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  <span class="at">zoom =</span> <span class="dv">25</span>, <span class="at">main =</span> <span class="st">"Fused Lasso"</span>)</span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="do">## simulated example using the nominal fused lasso</span></span>
 <span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="do">## and a matrix as argument for la()</span></span>
@@ -856,11 +856,13 @@ For function <code>la()</code> further control arguments can be passed: The <cod
 <span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="do">## true positive rate</span></span>
 <span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>tp <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">c</span>(cb_mu[beta<span class="sc">$</span>mu <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="sc">&gt;</span> <span class="dv">0</span>,</span>
 <span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>  cb_sigma[beta<span class="sc">$</span>sigma <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
-<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a><span class="do">## false positive rate, needs threshold</span></span>
-<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>thres <span class="ot">&lt;-</span> <span class="fl">0.01</span></span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>fp <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">c</span>(<span class="fu">abs</span>(cb_mu[beta<span class="sc">$</span>mu <span class="sc">==</span> <span class="dv">0</span>]) <span class="sc">&gt;</span> thres,</span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(cb_sigma[beta<span class="sc">$</span>sigma <span class="sc">==</span> <span class="dv">0</span>]) <span class="sc">&gt;</span> thres))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(tp)</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="do">## false positive rate, needs threshold</span></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>thres <span class="ot">&lt;-</span> <span class="fl">0.01</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>fp <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">c</span>(<span class="fu">abs</span>(cb_mu[beta<span class="sc">$</span>mu <span class="sc">==</span> <span class="dv">0</span>]) <span class="sc">&gt;</span> thres,</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(cb_sigma[beta<span class="sc">$</span>sigma <span class="sc">==</span> <span class="dv">0</span>]) <span class="sc">&gt;</span> thres))</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 

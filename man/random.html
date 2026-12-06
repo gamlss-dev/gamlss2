@@ -150,28 +150,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -784,18 +784,19 @@ For the <code>re()</code> function, the dots argument is used to specify additio
 <span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>ref <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(k, <span class="at">sd =</span> <span class="fl">0.6</span>)</span>
 <span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="do">## random effects only for sigma</span></span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">rBCT</span>(n, <span class="at">mu =</span> <span class="dv">10</span>, <span class="at">sigma =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="dv">1</span> <span class="sc">+</span> ref[f]), <span class="at">tau =</span> <span class="dv">10</span>)</span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="do">## estimate model</span></span>
-<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(y <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> <span class="fu">re</span>(<span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> f), <span class="at">family =</span> BCT)</span>
-<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="do">## extract fitted random effects</span></span>
-<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>cb <span class="ot">&lt;-</span> <span class="fu">coef</span>(m3, <span class="at">full =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>cb <span class="ot">&lt;-</span> cb[<span class="fu">grepl</span>(<span class="st">"re"</span>, <span class="fu">names</span>(cb), <span class="at">fixed =</span> <span class="cn">TRUE</span>)]</span>
-<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="do">## compare</span></span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(cb, ref, <span class="at">main =</span> <span class="fu">round</span>(<span class="fu">mean</span>((cb <span class="sc">-</span> ref)<span class="sc">^</span><span class="dv">2</span>), <span class="dv">2</span>))</span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">Normal</span>(<span class="at">mu =</span> <span class="dv">10</span>, <span class="at">sigma =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="dv">1</span> <span class="sc">+</span> ref[f]))</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">random</span>(d, <span class="dv">1</span>)</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="do">## estimate model</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(y <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> <span class="fu">re</span>(<span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> f), <span class="at">family =</span> Normal)</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="do">## extract fitted random effects</span></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>cb <span class="ot">&lt;-</span> <span class="fu">coef</span>(m3, <span class="at">full =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>cb <span class="ot">&lt;-</span> cb[<span class="fu">grepl</span>(<span class="st">"re"</span>, <span class="fu">names</span>(cb), <span class="at">fixed =</span> <span class="cn">TRUE</span>)]</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="do">## compare</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(cb, ref, <span class="at">main =</span> <span class="fu">round</span>(<span class="fu">mean</span>((cb <span class="sc">-</span> ref)<span class="sc">^</span><span class="dv">2</span>), <span class="dv">2</span>))</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 

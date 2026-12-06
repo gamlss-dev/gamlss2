@@ -150,28 +150,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -739,7 +739,7 @@ Not used currently.
 <p><code>initialize</code>: a named list of initialization functions, one for each parameter (e.g., <code>initialize$mu(y, …)</code>), used to generate starting values.</p>
 </li>
 <li>
-<p><code>valid.response(x)</code>: a function that checks whether the response is valid (e.g., numeric, non-factor).</p>
+<p><code>valid_response(x)</code>: a function that checks whether the response is valid (e.g., numeric, non-factor).</p>
 </li>
 <li>
 <p><code>optimizer()</code>: an optional function defining a custom optimization method for use with <code>gamlss2</code>, see also <code>RS</code>.</p>
@@ -809,7 +809,7 @@ Not used currently.
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    ),</span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mean"</span>      <span class="ot">=</span> <span class="cf">function</span>(par) par<span class="sc">$</span>mu,</span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    <span class="st">"variance"</span>  <span class="ot">=</span> <span class="cf">function</span>(par) par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>,</span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="st">"valid.response"</span> <span class="ot">=</span> <span class="cf">function</span>(x) {</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="st">"valid_response"</span> <span class="ot">=</span> <span class="cf">function</span>(x) {</span>
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span>(<span class="fu">is.factor</span>(x) <span class="sc">|</span> <span class="fu">is.character</span>(x))</span>
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>        <span class="fu">stop</span>(<span class="st">"the response should be numeric!"</span>)</span>
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="cn">TRUE</span>)</span>

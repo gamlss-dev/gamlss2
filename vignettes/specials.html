@@ -151,28 +151,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -235,39 +235,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>air <span class="ot">&lt;-</span> <span class="fu">subset</span>(airquality, <span class="sc">!</span><span class="fu">is.na</span>(Ozone))</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  Ozone <span class="sc">~</span> <span class="fu">lo</span>(<span class="sc">~</span> Temp, <span class="at">span =</span> <span class="fl">0.7</span>) <span class="sc">+</span> <span class="fu">s</span>(Wind) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> air,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> GA,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(Ozone <span class="sc">~</span> <span class="fu">lo</span>(<span class="sc">~</span> Temp, <span class="at">span =</span> <span class="fl">0.7</span>) <span class="sc">+</span> <span class="fu">s</span>(Wind) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> air, <span class="at">family =</span> Gamma, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
 gamlss2(formula = Ozone ~ lo(~Temp, span = 0.7) + s(Wind) | s(Temp), 
-    data = air, family = GA, trace = FALSE)
+    data = air, family = Gamma, trace = FALSE)
 ---
-Family: GA(log(mu), log(sigma)) 
+Family: GammaR(log(mu), log(sigma)) 
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.54163         NA      NA       NA    
-sigma.(Intercept) -0.90192    0.06348  -14.21   &lt;2e-16 ***
+mu.(Intercept)     3.53354         NA      NA       NA    
+sigma.(Intercept) -0.81091    0.06341  -12.79   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                          edf Ref.df Chi.sq   p-value    
-mu.s(Wind)            3.3464 4.1623 33.061 7.545e-07 ***
-mu.lo(~Temp,span=0.7) 5.7708     NA     NA        NA    
-sigma.s(Temp)         4.3414 5.3584 52.556 &lt; 2.2e-16 ***
+mu.s(Wind)            2.2440 2.8543 38.749 &lt; 2.2e-16 ***
+mu.lo(~Temp,span=0.7) 5.5788     NA     NA        NA    
+sigma.s(Temp)         1.0000 1.0000 13.194 0.0002807 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 116 df =  15.46 res.df =  100.54
-Deviance = 921.4427 Null Dev. Red. = 14.92%
-AIC = 952.3597 elapsed =  1.03sec</code></pre>
+n = 116 df =  10.82 res.df =  105.18
+Deviance = 942.7686 Null Dev. Red. = 12.95%
+AIC = 964.4143 elapsed =  0.08sec</code></pre>
 </div>
 </div>
 <p>Specials can occur in any distributional parameter formula. They are refitted from the current working response and weights at each backfitting iteration, then centered before being added to the additive predictor. Centering keeps the intercept and the special term identifiable.</p>
@@ -340,52 +336,44 @@ AIC = 952.3597 elapsed =  1.03sec</code></pre>
 </div>
 <p>The <code>user</code> constructor is available while the formula is parsed because it is one of the reserved special names. The corresponding methods are found by S3 dispatch during fitting and prediction.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  Ozone <span class="sc">~</span> <span class="fu">user</span>(<span class="sc">~</span> Temp, <span class="at">span =</span> <span class="fl">0.7</span>) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> air,</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> GA,</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(Ozone <span class="sc">~</span> <span class="fu">user</span>(<span class="sc">~</span> Temp, <span class="at">span =</span> <span class="fl">0.7</span>) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> air, <span class="at">family =</span> Gamma, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
 gamlss2(formula = Ozone ~ user(~Temp, span = 0.7) | s(Temp), 
-    data = air, family = GA, trace = FALSE)
+    data = air, family = Gamma, trace = FALSE)
 ---
-Family: GA(log(mu), log(sigma)) 
+Family: GammaR(log(mu), log(sigma)) 
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.55870         NA      NA       NA    
-sigma.(Intercept) -0.82894    0.06319  -13.12   &lt;2e-16 ***
+mu.(Intercept)     3.55853         NA      NA       NA    
+sigma.(Intercept) -0.79076    0.06468  -12.22   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                            edf Ref.df Chi.sq   p-value    
-mu.user(~Temp,span=0.7) 5.8084     NA     NA        NA    
-sigma.s(Temp)           4.3942 5.4200 52.625 &lt; 2.2e-16 ***
+mu.user(~Temp,span=0.7) 5.7626     NA     NA        NA    
+sigma.s(Temp)           2.5208 3.1302   32.7 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 116 df =  12.2 res.df =  103.8
-Deviance = 939.5092 Null Dev. Red. = 13.26%
-AIC = 963.9144 elapsed =  0.06sec</code></pre>
+n = 116 df =  10.28 res.df =  105.72
+Deviance = 948.5206 Null Dev. Red. = 12.42%
+AIC = 969.0874 elapsed =  0.08sec</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predict ozone distributions for the first five days in the data.</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(m, <span class="at">newdata =</span> air[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, , <span class="at">drop =</span> <span class="cn">FALSE</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                                       1 
-"GAMLSS2 GA(mu = 18.91, sigma = 0.4630)" 
-                                       2 
-"GAMLSS2 GA(mu = 19.02, sigma = 0.4831)" 
-                                       3 
-"GAMLSS2 GA(mu = 19.89, sigma = 0.5001)" 
-                                       4 
-"GAMLSS2 GA(mu = 16.22, sigma = 0.5930)" 
-                                       6 
-"GAMLSS2 GA(mu = 18.83, sigma = 0.4703)" </code></pre>
+<pre><code>                                   1                                    2 
+"GammaR(mu = 18.35, sigma = 0.5593)" "GammaR(mu = 19.16, sigma = 0.5556)" 
+                                   3                                    4 
+"GammaR(mu = 20.60, sigma = 0.5612)" "GammaR(mu = 15.62, sigma = 0.6233)" 
+                                   6 
+"GammaR(mu = 18.17, sigma = 0.5663)" </code></pre>
 </div>
 </div>
 </section>

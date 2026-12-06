@@ -181,28 +181,28 @@ window.Quarto = {
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -367,16 +367,16 @@ window.Quarto = {
 </div>
 <p>We first treat the recorded values as numeric measurements and compare an ordinary normal working model with a normal distribution truncated at 4. The endpoint is included so that the recorded value 4.0 is valid; for a continuous latent distribution this does not alter the normalizing probability.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>f_norm <span class="ot">&lt;-</span> NO</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>f_norm <span class="ot">&lt;-</span> Normal</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>f_trunc <span class="ot">&lt;-</span> <span class="fu">truncate_family</span>(</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  NO, <span class="at">lower =</span> <span class="dv">4</span>, <span class="at">include =</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">TRUE</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  Normal, <span class="at">lower =</span> <span class="dv">4</span>, <span class="at">include =</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">TRUE</span>)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Truncation divides the original density by the probability of falling in the retained interval. For a continuous distribution with a lower boundary at 4, this gives <span class="math inline">\(f(y \mid Y \geq 4) = f(y)/\{1-F(4)\}\)</span>. The parent normal location may lie below 4; it is not the mean of the observed magnitudes. This is how a symmetric parent distribution can produce an asymmetric observed response.</p>
 <p>Before adding covariates, we check whether this change helps describe the marginal distribution. <code>fit_family()</code> fits an intercept-only <code>gamlss2()</code> model and overlays its density on a histogram.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>), <span class="at">cex =</span> <span class="dv">1</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mf_norm <span class="ot">&lt;-</span> <span class="fu">fit_family</span>(quakes<span class="sc">$</span>mag, <span class="at">family =</span> NO,</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mf_norm <span class="ot">&lt;-</span> <span class="fu">fit_family</span>(quakes<span class="sc">$</span>mag, <span class="at">family =</span> Normal,</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> ctrl, <span class="at">main =</span> <span class="st">"Normal"</span>, <span class="at">xlab =</span> <span class="st">"Magnitude"</span>)</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>mf_trunc <span class="ot">&lt;-</span> <span class="fu">fit_family</span>(quakes<span class="sc">$</span>mag,</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> f_trunc,</span>
@@ -392,9 +392,9 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(op)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(mf_norm, mf_trunc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>              AIC df
-mf_trunc  810.197  2
-mf_norm  1022.112  2</code></pre>
+<pre><code>               AIC df
+mf_trunc  810.1865  2
+mf_norm  1022.1121  2</code></pre>
 </div>
 </div>
 <p>The truncated normal has substantially lower AIC. Compare the lower boundary and the right tail in the two plots to see where the distributions differ. The AIC improvement supports this choice, but does not establish the sampling mechanism: the known selection threshold motivates truncation. Both fits use continuous densities for the same response, so their AIC values are comparable. Treating the recorded decimals as continuous is a working approximation.</p>
@@ -416,9 +416,9 @@ mf_norm  1022.112  2</code></pre>
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(m_norm, m_trunc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>             AIC       df
-m_trunc 699.9262 21.29083
-m_norm  904.5419 13.19216</code></pre>
+<pre><code>             AIC        df
+m_trunc 701.4141  7.306881
+m_norm  904.5419 13.192164</code></pre>
 </div>
 </div>
 <p>The truncated family also has lower AIC after including the smooth depth and spatial effects. Thus its marginal advantage was not simply a consequence of pooling events from different depths and locations.</p>
@@ -427,9 +427,9 @@ m_norm  904.5419 13.19216</code></pre>
 <h2 data-number="3" class="anchored" data-anchor-id="rounding-reported-measurement-precision"><span class="header-section-number">3</span> Rounding: reported measurement precision</h2>
 <p>The lower threshold explains which events enter the sample. Reporting precision explains why magnitudes occur on a one-decimal grid. We can include both features in the same model. <code>round_family()</code> changes the likelihood contribution from a density at the recorded number to the probability of the latent rounding interval. The response column remains numeric in R, but its statistical treatment is now discrete. For example, a reported value of 4.5 represents an interval approximately from 4.45 to 4.55. Its probability is a difference of CDF values over that interval. With truncation at 4 followed by rounding, the reported value 4.0 represents only the retained part of its rounding interval, from 4 to 4.05.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>f_round <span class="ot">&lt;-</span> <span class="fu">round_family</span>(NO, <span class="at">digits =</span> <span class="dv">1</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>f_round <span class="ot">&lt;-</span> <span class="fu">round_family</span>(Normal, <span class="at">digits =</span> <span class="dv">1</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>f_both <span class="ot">&lt;-</span> <span class="fu">round_family</span>(</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">truncate_family</span>(NO, <span class="at">lower =</span> <span class="dv">4</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">truncate_family</span>(Normal, <span class="at">lower =</span> <span class="dv">4</span>),</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">1</span></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
@@ -462,18 +462,23 @@ m_round 5509.784 13.136685</code></pre>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">long =</span> <span class="fu">median</span>(quakes<span class="sc">$</span>long),</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">median</span>(quakes<span class="sc">$</span>lat)</span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(m_both, <span class="at">newdata =</span> nd,</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>nd<span class="sc">$</span>dist <span class="ot">&lt;-</span> <span class="fu">predict</span>(m_both, <span class="at">newdata =</span> nd)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(nd<span class="sc">$</span>dist, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
 <span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(m_both, <span class="at">newdata =</span> nd, <span class="at">type =</span> <span class="st">"parameter"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nd<span class="sc">$</span>dist)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        mu     sigma
-1 4.728629 0.4777519
-2 4.717094 0.4777519
-3 4.705561 0.4777519
-4 4.694034 0.4777519
-5 4.682520 0.4777519
-6 4.671028 0.4777519</code></pre>
+<pre><code>                                                               1 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.729, sigma = 0.4778)" 
+                                                               2 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.717, sigma = 0.4778)" 
+                                                               3 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.706, sigma = 0.4778)" 
+                                                               4 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.694, sigma = 0.4778)" 
+                                                               5 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.683, sigma = 0.4778)" 
+                                                               6 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.671, sigma = 0.4778)" </code></pre>
 </div>
 </div>
 <p>These curves hold longitude and latitude at their sample medians. The points include all locations, so they show the full range of recorded magnitudes across sites.</p>
@@ -506,7 +511,7 @@ m_round 5509.784 13.136685</code></pre>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">200</span>, <span class="dv">400</span>, <span class="dv">600</span>)</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>f_group <span class="ot">&lt;-</span> <span class="fu">discretize_family</span>(</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  NO,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  Normal,</span>
 <span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">breaks =</span> breaks,</span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">values =</span> values,</span>
 <span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">right =</span> <span class="cn">TRUE</span></span>
@@ -541,15 +546,13 @@ m_round 5509.784 13.136685</code></pre>
 5 506.0518 348.3441
 6 506.0518 348.3441</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(m_group,</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">mag =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>)),</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(m_group, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">mag =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>))),</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>)</span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>  10% 50% 90%
-1  50 600 600
-2  50 200 600
-3  50 200 600</code></pre>
+<pre><code>  1   2   3 
+ 50 200 600 </code></pre>
 </div>
 </div>
 <p><code>round_family()</code> is the specialized version for a regular decimal grid. It uses intervals centered on the displayed values and follows the convention of base R’s <code>round()</code>. Both constructors return discrete families and therefore use randomized quantile residuals when fitted.</p>
@@ -586,13 +589,13 @@ FALSE  TRUE
 </div>
 <p>A censored normal model assigns the full upper-tail probability to every recorded value at 80. It can be fitted directly with <code>gamlss2()</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>f_cens <span class="ot">&lt;-</span> <span class="fu">censor_family</span>(NO, <span class="at">upper =</span> <span class="dv">80</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>f_cens <span class="ot">&lt;-</span> <span class="fu">censor_family</span>(Normal, <span class="at">upper =</span> <span class="dv">80</span>)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the ordinary normal fit only to obtain stable starting values.</span></span>
 <span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>m_start <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  dist80 <span class="sc">~</span> <span class="fu">s</span>(speed) <span class="sc">|</span> .,</span>
 <span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cars,</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> NO,</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> Normal,</span>
 <span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> ctrl</span>
 <span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
@@ -606,19 +609,19 @@ FALSE  TRUE
 <span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(m_cens, <span class="at">type =</span> <span class="st">"parameter"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>         mu    sigma
-1  2.585427 7.148808
-2  2.585427 7.148808
-3 12.825328 8.592864
-4 12.825328 8.592864
-5 16.259053 9.136349
-6 19.708787 9.714210</code></pre>
+<pre><code>        mu    sigma
+1  2.55037 7.153849
+2  2.55037 7.153849
+3 12.81853 8.597622
+4 12.81853 8.597622
+5 16.26009 9.140947
+6 19.71643 9.718608</code></pre>
 </div>
 </div>
 <p>The fitted quantiles show how the conditional distribution changes with speed. Because the recorded response cannot exceed 80, upper quantiles flatten at the censoring limit when enough fitted probability lies above it.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>nd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">speed =</span> <span class="fu">seq</span>(<span class="fu">min</span>(cars<span class="sc">$</span>speed), <span class="fu">max</span>(cars<span class="sc">$</span>speed), <span class="at">length.out =</span> <span class="dv">150</span>))</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(m_cens, <span class="at">newdata =</span> nd, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(<span class="fu">predict</span>(m_cens, <span class="at">newdata =</span> nd), <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
 <span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(dist80 <span class="sc">~</span> speed, <span class="at">data =</span> cars,</span>
 <span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">col =</span> <span class="fu">adjustcolor</span>(<span class="dv">1</span>, <span class="fl">0.45</span>),</span>
@@ -647,10 +650,10 @@ FALSE  TRUE
 <span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  speed probability_at_limit
-1    10         1.883799e-08
-2    15         2.655387e-03
-3    20         1.359943e-01
-4    25         4.624555e-01</code></pre>
+1    10         1.920973e-08
+2    15         2.665647e-03
+3    20         1.356868e-01
+4    25         4.611001e-01</code></pre>
 </div>
 </div>
 <p>Here we use the parent normal parameters because the event is reaching or exceeding the limit before censoring. For the recorded distribution <code>d</code>, <code>1 - cdf(d, 80)</code> would instead be the probability of exceeding 80 after censoring, which is zero.</p>
@@ -673,9 +676,9 @@ FALSE  TRUE
    63   165 </code></pre>
 </div>
 </div>
-<p>Calling <code>censor_family(WEI)</code> without a fixed boundary constructs a family for observation-specific right censoring. It accepts a <code>Surv()</code> response directly: an event contributes the Weibull density at its observed time, whereas a right-censored observation contributes the probability of surviving beyond that time. In the <code>WEI</code> parameterization, <code>mu</code> is the Weibull scale and <code>sigma</code> its shape. We model scale by age and sex and keep shape constant.</p>
+<p>Calling <code>censor_family(Weibull)</code> without a fixed boundary constructs a family for observation-specific right censoring. It accepts a <code>Surv()</code> response directly: an event contributes the Weibull density at its observed time, whereas a right-censored observation contributes the probability of surviving beyond that time. In the <code>Weibull</code> parameterization, <code>mu</code> is the Weibull scale and <code>sigma</code> its shape. We model scale by age and sex and keep shape constant.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>f_surv <span class="ot">&lt;-</span> <span class="fu">censor_family</span>(WEI)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>f_surv <span class="ot">&lt;-</span> <span class="fu">censor_family</span>(Weibull)</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>m_surv <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
 <span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  survival<span class="sc">::</span><span class="fu">Surv</span>(time, event) <span class="sc">~</span> <span class="fu">s</span>(age) <span class="sc">+</span> sex <span class="sc">|</span> <span class="dv">1</span>,</span>
@@ -686,17 +689,17 @@ FALSE  TRUE
 <span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="fu">logLik</span>(m_surv)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>'log Lik.' -1147.054 (df=4.000001)</code></pre>
+<pre><code>'log Lik.' -1150.682 (df=4.000001)</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(m_surv, <span class="at">type =</span> <span class="st">"parameter"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        mu    sigma
-1 314.1695 1.326179
-2 338.1414 1.326179
-3 391.7120 1.326179
-4 386.9408 1.326179
-5 372.9730 1.326179
-6 314.1695 1.326179</code></pre>
+<pre><code>     shape    scale
+1 1.076751 433.5721
+2 1.165900 433.5721
+3 1.366952 433.5721
+4 1.348949 433.5721
+5 1.296351 433.5721
+6 1.076751 433.5721</code></pre>
 </div>
 </div>
 <p>To see the covariate effects on the response scale, predict survival curves for ages 50, 65, and 80, separately for men and women. Predictions use the underlying event-time distribution: <span class="math inline">\(S(t \mid x) = 1-F(t \mid x)\)</span>. The censoring indicator is needed for fitting, but is not a predictor of survival. These are model-based conditional associations.</p>
@@ -745,13 +748,13 @@ FALSE  TRUE
 <p>We simulate two samples to make these properties visible without confounding them with a poorly fitting positive tail. Both use a Poisson component with mean 1.5. In the first sample, an additional zero component has probability 0.35. In the second, a hurdle assigns only 0.05 probability to zero, below the ordinary Poisson probability <span class="math inline">\(e^{-1.5}\)</span> of about 0.22.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">731</span>)</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>f_infl <span class="ot">&lt;-</span> <span class="fu">inflate_family</span>(PO, <span class="at">at =</span> <span class="dv">0</span>)</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>f_hurd <span class="ot">&lt;-</span> <span class="fu">hurdle_family</span>(PO, <span class="at">at =</span> <span class="dv">0</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>f_infl <span class="ot">&lt;-</span> <span class="fu">inflate_family</span>(Poisson, <span class="at">at =</span> <span class="dv">0</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>f_hurd <span class="ot">&lt;-</span> <span class="fu">hurdle_family</span>(Poisson, <span class="at">at =</span> <span class="dv">0</span>)</span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>ys <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
 <span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Excess zeros"</span> <span class="ot">=</span> f_infl<span class="sc">$</span><span class="fu">random</span>(</span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">mu =</span> <span class="fl">1.5</span>, <span class="at">pi1 =</span> <span class="fl">0.35</span> <span class="sc">/</span> <span class="fl">0.65</span>), <span class="dv">800</span>),</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">lambda =</span> <span class="fl">1.5</span>, <span class="at">pi1 =</span> <span class="fl">0.35</span> <span class="sc">/</span> <span class="fl">0.65</span>), <span class="dv">800</span>),</span>
 <span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Few zeros"</span> <span class="ot">=</span> f_hurd<span class="sc">$</span><span class="fu">random</span>(</span>
-<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">mu =</span> <span class="fl">1.5</span>, <span class="at">pi1 =</span> <span class="fl">0.05</span> <span class="sc">/</span> <span class="fl">0.95</span>), <span class="dv">800</span>)</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">lambda =</span> <span class="fl">1.5</span>, <span class="at">pi1 =</span> <span class="fl">0.05</span> <span class="sc">/</span> <span class="fl">0.95</span>), <span class="dv">800</span>)</span>
 <span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a><span class="fu">vapply</span>(ys, <span class="cf">function</span>(y) <span class="fu">mean</span>(y <span class="sc">==</span> <span class="dv">0</span>), <span class="fu">numeric</span>(<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -765,7 +768,7 @@ FALSE  TRUE
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">names</span>(ys), <span class="cf">function</span>(label) {</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> ys[[label]]</span>
 <span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  fits <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Poisson =</span> <span class="fu">fit_family</span>(y, <span class="at">family =</span> PO, <span class="at">control =</span> ctrl,</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Poisson =</span> <span class="fu">fit_family</span>(y, <span class="at">family =</span> Poisson, <span class="at">control =</span> ctrl,</span>
 <span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">main =</span> <span class="fu">paste</span>(label, <span class="st">"Poisson"</span>, <span class="at">sep =</span> <span class="st">": "</span>), <span class="at">xlab =</span> <span class="st">"Count"</span>,</span>
 <span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">8</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.65</span>)),</span>
 <span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">Inflated =</span> <span class="fu">fit_family</span>(y, <span class="at">family =</span> f_infl, <span class="at">control =</span> ctrl,</span>
@@ -811,7 +814,7 @@ fits$Inflated 2452.863  2</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">732</span>)</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">runif</span>(<span class="dv">1000</span>, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>))</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>y <span class="ot">&lt;-</span> f_hurd<span class="sc">$</span><span class="fu">random</span>(<span class="fu">list</span>(</span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">mu =</span> <span class="fu">exp</span>(<span class="fl">0.3</span> <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">sin</span>(dat<span class="sc">$</span>x)),</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">lambda =</span> <span class="fu">exp</span>(<span class="fl">0.3</span> <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">sin</span>(dat<span class="sc">$</span>x)),</span>
 <span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">pi1 =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">1.5</span> <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> dat<span class="sc">$</span>x)</span>
 <span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>), <span class="fu">nrow</span>(dat))</span>
 <span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a></span>
@@ -820,9 +823,9 @@ fits$Inflated 2452.863  2</code></pre>
 <span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>nd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="at">length.out =</span> <span class="dv">150</span>))</span>
 <span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">predict</span>(m_hurd, <span class="at">newdata =</span> nd, <span class="at">type =</span> <span class="st">"parameter"</span>)</span>
 <span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>p0 <span class="ot">&lt;-</span> p<span class="sc">$</span>pi1 <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> p<span class="sc">$</span>pi1)</span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>mpos <span class="ot">&lt;-</span> p<span class="sc">$</span>mu <span class="sc">/</span> (<span class="sc">-</span><span class="fu">expm1</span>(<span class="sc">-</span>p<span class="sc">$</span>mu))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>mpos <span class="ot">&lt;-</span> p<span class="sc">$</span>lambda <span class="sc">/</span> (<span class="sc">-</span><span class="fu">expm1</span>(<span class="sc">-</span>p<span class="sc">$</span>lambda))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Here <code>mu</code> is the parent Poisson mean, not the mean of the positive counts. Conditioning on positivity gives <span class="math inline">\(E(Y \mid Y&gt;0,x)=\mu/(1-e^{-\mu})\)</span>. The plots compare these fitted quantities with the known simulation curves.</p>
+<p>Here <code>lambda</code> is the parent Poisson mean <span class="math inline">\(\mu\)</span>, not the mean of the positive counts. Conditioning on positivity gives <span class="math inline">\(E(Y \mid Y&gt;0,x)=\mu/(1-e^{-\mu})\)</span>. The plots compare these fitted quantities with the known simulation curves.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">cex =</span> <span class="dv">1</span>)</span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(nd<span class="sc">$</span>x, p0, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">col =</span> <span class="dv">4</span>, <span class="at">lwd =</span> <span class="dv">2</span>,</span>
@@ -849,12 +852,12 @@ fits$Inflated 2452.863  2</code></pre>
 </section>
 <section id="proportions-with-exact-endpoints" class="level3" data-number="7.3">
 <h3 data-number="7.3" class="anchored" data-anchor-id="proportions-with-exact-endpoints"><span class="header-section-number">7.3</span> Proportions with exact endpoints</h3>
-<p>Point masses are also useful for continuous responses. Several inflation points are allowed, giving a model for proportions that can attain both endpoints while otherwise varying continuously. <code>logit_family(NO)</code> maps a normal variable through the logistic function, producing values strictly between 0 and 1. Inflation then adds the two endpoints. Here we simulate data with a known mechanism so that the role of each component is clear. <code>mu</code> and <code>sigma</code> govern the latent logistic-normal component, while <code>pi1</code> and <code>pi2</code> are weights for exact zero and exact one relative to the continuous component. Their probabilities are <code>pi1 / (1 + pi1 + pi2)</code> and <code>pi2 / (1 + pi1 + pi2)</code>; the continuous component has probability <code>1 / (1 + pi1 + pi2)</code>.</p>
+<p>Point masses are also useful for continuous responses. Several inflation points are allowed, giving a model for proportions that can attain both endpoints while otherwise varying continuously. <code>logit_family(Normal)</code> maps a normal variable through the logistic function, producing values strictly between 0 and 1. Inflation then adds the two endpoints. Here we simulate data with a known mechanism so that the role of each component is clear. <code>mu</code> and <code>sigma</code> govern the latent logistic-normal component, while <code>pi1</code> and <code>pi2</code> are weights for exact zero and exact one relative to the continuous component. Their probabilities are <code>pi1 / (1 + pi1 + pi2)</code> and <code>pi2 / (1 + pi1 + pi2)</code>; the continuous component has probability <code>1 / (1 + pi1 + pi2)</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">runif</span>(<span class="dv">250</span>, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>))</span>
 <span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>f_01 <span class="ot">&lt;-</span> <span class="fu">inflate_family</span>(</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">logit_family</span>(NO),</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">logit_family</span>(Normal),</span>
 <span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">at =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
 <span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>proportion <span class="ot">&lt;-</span> f_01<span class="sc">$</span><span class="fu">random</span>(</span>
@@ -888,7 +891,7 @@ fits$Inflated 2452.863  2</code></pre>
 <p>We can now inspect fitted quantiles across <code>x</code>. Because these describe the complete distribution, they include the endpoint masses as well as the continuous interior.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>nd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="at">length.out =</span> <span class="dv">150</span>))</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(m_01, <span class="at">newdata =</span> nd,</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(<span class="fu">predict</span>(m_01, <span class="at">newdata =</span> nd),</span>
 <span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
 <span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
 <span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(proportion <span class="sc">~</span> x, <span class="at">data =</span> dat,</span>
@@ -919,12 +922,12 @@ fits$Inflated 2452.863  2</code></pre>
 <p>The logistic transformation above restricts a response to an interval. Exponentiating a normal variable instead produces a positive, right-skewed lognormal distribution. Tree volume in the base R <code>trees</code> data provides an example. The Jacobian ensures that the transformed density integrates to one and that the likelihood is expressed on the original volume scale.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>f_lnorm <span class="ot">&lt;-</span> <span class="fu">transform_family</span>(</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> NO,</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> Normal,</span>
 <span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">transform =</span> exp,</span>
 <span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">inverse =</span> log,</span>
 <span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">log_jacobian =</span> <span class="cf">function</span>(y) <span class="sc">-</span><span class="fu">log</span>(y),</span>
 <span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">support =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="cn">Inf</span>),</span>
-<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">valid.response =</span> <span class="cf">function</span>(y) {</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">valid_response =</span> <span class="cf">function</span>(y) {</span>
 <span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">is.na</span>(y) <span class="sc">|</span> (<span class="fu">is.finite</span>(y) <span class="sc">&amp;</span> y <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
 <span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>  },</span>
 <span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">"Lognormal"</span></span>
@@ -935,7 +938,7 @@ fits$Inflated 2452.863  2</code></pre>
 <p>First compare normal and lognormal marginal fits. Both are densities on the volume scale, so their AIC values are comparable. A model fitted to <code>log(Volume)</code> without the Jacobian would use a different response scale.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>), <span class="at">cex =</span> <span class="dv">1</span>)</span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>mf_norm <span class="ot">&lt;-</span> <span class="fu">fit_family</span>(trees<span class="sc">$</span>Volume, <span class="at">family =</span> NO,</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>mf_norm <span class="ot">&lt;-</span> <span class="fu">fit_family</span>(trees<span class="sc">$</span>Volume, <span class="at">family =</span> Normal,</span>
 <span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> ctrl, <span class="at">main =</span> <span class="st">"Normal"</span>, <span class="at">xlab =</span> <span class="st">"Volume (ft³)"</span>)</span>
 <span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>mf_lnorm <span class="ot">&lt;-</span> <span class="fu">fit_family</span>(trees<span class="sc">$</span>Volume, <span class="at">family =</span> f_lnorm,</span>
 <span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> ctrl, <span class="at">main =</span> <span class="st">"Lognormal"</span>, <span class="at">xlab =</span> <span class="st">"Volume (ft³)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -967,8 +970,7 @@ mf_norm  264.5321  2</code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>nd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Girth =</span> <span class="fu">seq</span>(<span class="fu">min</span>(trees<span class="sc">$</span>Girth), <span class="fu">max</span>(trees<span class="sc">$</span>Girth),</span>
 <span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">length.out =</span> <span class="dv">100</span>))</span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(m_lnorm, <span class="at">newdata =</span> nd,</span>
-<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(<span class="fu">predict</span>(m_lnorm, <span class="at">newdata =</span> nd), <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>

@@ -180,28 +180,28 @@ window.Quarto = {
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -298,7 +298,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>Useful additional components are <code>cdf()</code>, <code>quantile()</code>, <code>random()</code>, <code>support()</code>, <code>mean()</code>, <code>variance()</code>, <code>score()</code>, <code>hessian()</code>, <code>update()</code>, <code>initialize()</code>, and <code>valid.response()</code>. Missing probability, quantile, moment, and random-number methods can often be constructed numerically from the density and support, but analytical methods are preferable when they are available.</p>
+<p>Useful additional components are <code>cdf()</code>, <code>quantile()</code>, <code>random()</code>, <code>support()</code>, <code>mean()</code>, <code>variance()</code>, <code>score()</code>, <code>hessian()</code>, <code>update()</code>, <code>initialize()</code>, and <code>valid_response()</code>. Missing probability, quantile, moment, and random-number methods can often be constructed numerically from the density and support, but analytical methods are preferable when they are available.</p>
 <p>The two distribution interfaces use slightly different conventions. A family callback receives a named parameter list, for example <code>par$mu</code> and <code>par$sigma</code>, while a <code>distributions3</code> method receives an object inheriting from <code>distribution</code>. The bridge described below translates between these forms.</p>
 <p>Callback arguments have consistent meanings throughout a family: <code>par</code> is a named list of distribution parameters on the response scale, <code>y</code> contains the observed response values, and <code>eta</code> contains linear-predictor values used by an update method. The <code>p</code> argument denotes probabilities for quantiles, <code>n</code> is the requested number of random draws, and <code>log = TRUE</code> asks <code>pdf()</code> for log-densities. Additional arguments are passed through <code>...</code>.</p>
 </section>
@@ -306,38 +306,36 @@ window.Quarto = {
 <h2 data-number="2" class="anchored" data-anchor-id="bridging-a-distributions3-distribution"><span class="header-section-number">2</span> Bridging a <code>distributions3</code> distribution</h2>
 <p>The <code>family()</code> method turns a <code>distributions3</code> object into a <code>gamlss2.family</code>. The names in <code>links</code> select the parameters to model and the values specify their links.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>normal_family <span class="ot">&lt;-</span> <span class="fu">family</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fam_Normal <span class="ot">&lt;-</span> <span class="fu">family</span>(</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Normal</span>(),</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">links =</span> <span class="fu">c</span>(<span class="at">mu =</span> <span class="st">"identity"</span>, <span class="at">sigma =</span> <span class="st">"log"</span>)</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>normal_family</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>fam_Normal</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Family: Normal(identity(mu), log(sigma)) 
 ---
 Derivative functions:
- ..$ score
- .. ..$ mu
- .. ..$ sigma</code></pre>
+ ..$ score</code></pre>
 </div>
 </div>
 <p>The resulting object contains the family metadata as well as wrappers for <code>pdf()</code>, <code>cdf()</code>, <code>quantile()</code>, <code>random()</code>, the moments, and the log-likelihood. The distribution constructor is retained in <code>create_distribution</code>, which is used later when a fitted model is converted back to a <code>distributions3</code> object.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(normal_family)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(fam_Normal)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> [1] "family"              "names"               "links"              
  [4] "log_likelihood"      "mu"                  "pdf"                
  [7] "cdf"                 "random"              "quantile"           
 [10] "crps"                "mean"                "variance"           
 [13] "skewness"            "kurtosis"            "create_distribution"
-[16] "support"             "score"               "valid.response"     
+[16] "support"             "score"               "valid_response"     
 [19] "initialize"         </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>normal_family<span class="sc">$</span>names</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fam_Normal<span class="sc">$</span>names</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "mu"    "sigma"</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vapply</span>(normal_family<span class="sc">$</span>links, <span class="cf">function</span>(x) x<span class="sc">$</span>name, <span class="fu">character</span>(<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vapply</span>(fam_Normal<span class="sc">$</span>links, <span class="cf">function</span>(x) x<span class="sc">$</span>name, <span class="fu">character</span>(<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        mu      sigma 
 "identity"      "log" </code></pre>
@@ -348,14 +346,14 @@ Derivative functions:
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  dist <span class="sc">~</span> <span class="fu">s</span>(speed) <span class="sc">|</span> <span class="fu">s</span>(speed),</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cars,</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> normal_family,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> fam_Normal,</span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
-gamlss2(formula = dist ~ s(speed) | s(speed), data = cars, family = normal_family, 
+gamlss2(formula = dist ~ s(speed) | s(speed), data = cars, family = fam_Normal, 
     trace = FALSE)
 ---
 Family: Normal(identity(mu), log(sigma)) 
@@ -422,10 +420,10 @@ AIC = 414.0972 elapsed =  0.07sec</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">random</span>(d, <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        r_1       r_2
-1  26.12267  31.61143
-2  86.14501  42.35597
-3 110.64233 136.39211</code></pre>
+<pre><code>       r_1      r_2
+1 42.54877 18.96176
+2 74.49543 83.46357
+3 81.48002 92.07868</code></pre>
 </div>
 </div>
 <p>This gives the complete workflow:</p>
@@ -436,14 +434,14 @@ AIC = 414.0972 elapsed =  0.07sec</code></pre>
 <h2 data-number="3" class="anchored" data-anchor-id="constructor-arguments-and-distributions3_family"><span class="header-section-number">3</span> Constructor arguments and <code>distributions3_family()</code></h2>
 <p>The lower-level <code>distributions3_family()</code> function is useful when a distribution constructor has fixed arguments that are not model parameters. For example, a binomial distribution can have a fixed number of trials while its probability is modeled.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>binomial_family <span class="ot">&lt;-</span> <span class="fu">distributions3_family</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fam_Binomial <span class="ot">&lt;-</span> <span class="fu">distributions3_family</span>(</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Binomial"</span>,</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">links =</span> <span class="fu">c</span>(<span class="at">p =</span> <span class="st">"logit"</span>),</span>
 <span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">create_distribution =</span> <span class="st">"do.call"</span>,</span>
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">size =</span> <span class="dv">10</span></span>
 <span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>binomial_distribution <span class="ot">&lt;-</span> binomial_family<span class="sc">$</span><span class="fu">create_distribution</span>(</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>binomial_distribution <span class="ot">&lt;-</span> fam_Binomial<span class="sc">$</span><span class="fu">create_distribution</span>(</span>
 <span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">p =</span> <span class="fu">rep</span>(<span class="fl">0.5</span>, <span class="dv">3</span>))</span>
 <span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>binomial_distribution</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -463,7 +461,7 @@ AIC = 414.0972 elapsed =  0.07sec</code></pre>
 <h2 data-number="4" class="anchored" data-anchor-id="scores-hessians-and-updates"><span class="header-section-number">4</span> Scores, Hessians, and updates</h2>
 <p>For a <code>gamlss2.family</code> written by hand, <code>score()</code> and <code>hessian()</code> are functions on the linear-predictor scale. A <code>distributions3</code> score or Hessian is generally provided with respect to a distribution parameter. The bridge applies the link-function chain rule when <code>score = TRUE</code> or <code>hessian = TRUE</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>normal_family <span class="ot">&lt;-</span> <span class="fu">family</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>fam_Normal <span class="ot">&lt;-</span> <span class="fu">family</span>(</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Normal</span>(),</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">links =</span> <span class="fu">c</span>(<span class="at">mu =</span> <span class="st">"identity"</span>, <span class="at">sigma =</span> <span class="st">"log"</span>),</span>
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">score =</span> <span class="cn">TRUE</span>,</span>
@@ -471,7 +469,7 @@ AIC = 414.0972 elapsed =  0.07sec</code></pre>
 <span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">update =</span> <span class="cn">TRUE</span></span>
 <span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(normal_family[<span class="fu">c</span>(<span class="st">"score"</span>, <span class="st">"hessian"</span>, <span class="st">"update"</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(fam_Normal[<span class="fu">c</span>(<span class="st">"score"</span>, <span class="st">"hessian"</span>, <span class="st">"update"</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "score"   "hessian" NA       </code></pre>
 </div>
@@ -479,7 +477,7 @@ AIC = 414.0972 elapsed =  0.07sec</code></pre>
 <p>Analytical derivatives can improve speed and numerical stability. If they are not available, <code>gamlss2</code> approximates the required derivatives numerically. Cross-derivatives can be supplied by the underlying distribution when a second-order optimizer such as <code>CG</code> can benefit from them.</p>
 <p>Flexible links are represented by <code>link-gamlss2</code> objects. When analytical score and Hessian callbacks are requested, the bridge uses derivatives from the link object. For example, the <code>softplus</code> link can be passed to the bridge after construction with <code>make.link2()</code>. In this example the derivative flags are disabled explicitly, so numerical derivatives are used.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>normal_family <span class="ot">&lt;-</span> <span class="fu">family</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fam_Normal <span class="ot">&lt;-</span> <span class="fu">family</span>(</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Normal</span>(),</span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">links =</span> <span class="fu">list</span>(<span class="at">mu =</span> <span class="fu">make.link2</span>(softplus), <span class="at">sigma =</span> <span class="st">"log"</span>),</span>
 <span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">score =</span> <span class="cn">FALSE</span>, <span class="at">hessian =</span> <span class="cn">FALSE</span></span>
@@ -488,7 +486,7 @@ AIC = 414.0972 elapsed =  0.07sec</code></pre>
 <span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>m_softplus <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
 <span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  dist <span class="sc">~</span> <span class="fu">s</span>(speed) <span class="sc">|</span> <span class="fu">s</span>(speed),</span>
 <span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cars,</span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> normal_family,</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> fam_Normal,</span>
 <span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
 <span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a></span>
@@ -504,7 +502,7 @@ m          414.0972 4.217505</code></pre>
 <h2 data-number="5" class="anchored" data-anchor-id="numerical-completion-and-support"><span class="header-section-number">5</span> Numerical completion and support</h2>
 <p>Families do not need to implement every distributional method. Given a density and a valid support, <code>gamlss2</code> can construct a missing CDF by integration or summation, invert a CDF to obtain quantiles, calculate moments, and generate random values by inverse transform sampling.</p>
 <p>These fallbacks are convenient for prototypes, but they may be expensive and need a trustworthy support. In particular, provide <code>support()</code> explicitly for shifted or truncated distributions, unusual continuous supports, and discrete families that are not counts on the nonnegative integers. Analytical CDFs and quantiles should be retained whenever possible.</p>
-<p>The <code>type</code> component should be either <code>"continuous"</code> or <code>"discrete"</code>, and <code>valid.response()</code> should reject invalid response values. The type and support are used by residual diagnostics, numerical completion, and the <code>distributions3</code> methods.</p>
+<p>The <code>type</code> component should be either <code>"continuous"</code> or <code>"discrete"</code>, and <code>valid_response()</code> should reject invalid response values. The type and support are used by residual diagnostics, numerical completion, and the <code>distributions3</code> methods.</p>
 </section>
 <section id="a-reparameterized-distribution-from-scratch" class="level2" data-number="6">
 <h2 data-number="6" class="anchored" data-anchor-id="a-reparameterized-distribution-from-scratch"><span class="header-section-number">6</span> A reparameterized distribution from scratch</h2>
@@ -525,14 +523,14 @@ m          414.0972 4.217505</code></pre>
 <span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Gamma</span>(<span class="at">shape =</span> <span class="dv">1</span> <span class="sc">/</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>, <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> (d<span class="sc">$</span>mu <span class="sc">*</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>))</span>
 <span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>pdf.Gamma2 <span class="ot">&lt;-</span> <span class="cf">function</span>(d, x, <span class="at">log =</span> <span class="cn">FALSE</span>, <span class="at">elementwise =</span> <span class="cn">FALSE</span>, ...) {</span>
-<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dgamma</span>(x, <span class="at">shape =</span> <span class="dv">1</span> <span class="sc">/</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>,</span>
-<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> (d<span class="sc">$</span>mu <span class="sc">*</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>), <span class="at">log =</span> log)</span>
-<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>log_pdf.Gamma2 <span class="ot">&lt;-</span> <span class="cf">function</span>(d, x, <span class="at">elementwise =</span> <span class="cn">FALSE</span>, ...) {</span>
-<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dgamma</span>(x, <span class="at">shape =</span> <span class="dv">1</span> <span class="sc">/</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>,</span>
-<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>         <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> (d<span class="sc">$</span>mu <span class="sc">*</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>), <span class="at">log =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>pdf.Gamma2 <span class="ot">&lt;-</span> <span class="cf">function</span>(d, x, <span class="at">log =</span> <span class="cn">FALSE</span>, <span class="at">elementwise =</span> <span class="cn">NULL</span>, ...) {</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">gamma2_base</span>(d)</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(log) <span class="fu">log_pdf</span>(d, x, <span class="at">elementwise =</span> elementwise, ...) <span class="cf">else</span></span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pdf</span>(d, x, <span class="at">elementwise =</span> elementwise, ...)</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>log_pdf.Gamma2 <span class="ot">&lt;-</span> <span class="cf">function</span>(d, x, <span class="at">elementwise =</span> <span class="cn">NULL</span>, ...) {</span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">log_pdf</span>(<span class="fu">gamma2_base</span>(d), x, <span class="at">elementwise =</span> elementwise, ...)</span>
 <span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a>cdf.Gamma2 <span class="ot">&lt;-</span> <span class="cf">function</span>(d, x, ...) {</span>
@@ -578,7 +576,7 @@ m          414.0972 4.217505</code></pre>
 <span id="cb35-61"><a href="#cb35-61" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(y))</span>
 <span id="cb35-62"><a href="#cb35-62" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb35-63"><a href="#cb35-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb35-64"><a href="#cb35-64" aria-hidden="true" tabindex="-1"></a>fGA2 <span class="ot">&lt;-</span> <span class="fu">family</span>(</span>
+<span id="cb35-64"><a href="#cb35-64" aria-hidden="true" tabindex="-1"></a>fam_Gamma2 <span class="ot">&lt;-</span> <span class="fu">family</span>(</span>
 <span id="cb35-65"><a href="#cb35-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Gamma2</span>(),</span>
 <span id="cb35-66"><a href="#cb35-66" aria-hidden="true" tabindex="-1"></a>  <span class="at">links =</span> <span class="fu">c</span>(<span class="at">mu =</span> <span class="st">"log"</span>, <span class="at">sigma =</span> <span class="st">"log"</span>),</span>
 <span id="cb35-67"><a href="#cb35-67" aria-hidden="true" tabindex="-1"></a>  <span class="at">score =</span> <span class="cn">TRUE</span>, <span class="at">hessian =</span> <span class="cn">TRUE</span>, <span class="at">expected =</span> <span class="cn">TRUE</span>,</span>
@@ -588,24 +586,20 @@ m          414.0972 4.217505</code></pre>
 <span id="cb35-71"><a href="#cb35-71" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb35-72"><a href="#cb35-72" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb35-73"><a href="#cb35-73" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb35-74"><a href="#cb35-74" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fGA2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb35-74"><a href="#cb35-74" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fam_Gamma2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Family: Gamma2(log(mu), log(sigma)) 
 ---
 Derivative functions:
  ..$ score
- .. ..$ mu
- .. ..$ sigma
- ..$ hessian
- .. ..$ mu
- .. ..$ sigma</code></pre>
+ ..$ hessian</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>air <span class="ot">&lt;-</span> <span class="fu">subset</span>(airquality, <span class="sc">!</span><span class="fu">is.na</span>(Ozone))</span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
 <span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  Ozone <span class="sc">~</span> <span class="fu">s</span>(Temp) <span class="sc">+</span> <span class="fu">s</span>(Wind) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
 <span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> air,</span>
-<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> fGA2,</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> fam_Gamma2,</span>
 <span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
 <span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a></span>
@@ -613,14 +607,16 @@ Derivative functions:
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
 gamlss2(formula = Ozone ~ s(Temp) + s(Wind) | s(Temp), data = air, 
-    family = fGA2, trace = FALSE)
+    family = fam_Gamma2, trace = FALSE)
 ---
 Family: Gamma2(log(mu), log(sigma)) 
 *--------
 Coefficients:
-                  Estimate Std. Error t value Pr(&gt;|t|)
-mu.(Intercept)      3.5538         NA      NA       NA
-sigma.(Intercept)  -0.8703         NA      NA       NA
+                  Estimate Std. Error t value Pr(&gt;|t|)    
+mu.(Intercept)     3.55382    0.04386   81.02   &lt;2e-16 ***
+sigma.(Intercept) -0.87025    0.06335  -13.74   &lt;2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                  edf Ref.df  Chi.sq   p-value    
@@ -632,18 +628,18 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
 n = 116 df =  11.5 res.df =  104.5
 Deviance = 929.2643 Null Dev. Red. = 14.2%
-AIC = 952.263 elapsed =  0.23sec</code></pre>
+AIC = 952.263 elapsed =  0.43sec</code></pre>
 </div>
 </div>
-<p>This pattern is useful when an existing distribution has the right likelihood but the wrong parameterization. <a href="prediction.html">Prediction and Uncertainty</a> uses the built-in <code>GA</code> family with the same parameterization to construct intervals for means, quantiles, and future observations. A user-defined family can also be assembled directly as a <code>gamlss2.family</code>, as shown next.</p>
+<p>This pattern is useful when an existing distribution has the right likelihood but the wrong parameterization. <a href="prediction.html">Prediction and Uncertainty</a> uses the built-in <code>Gamma</code> distribution family with the same parameterization to construct intervals for means, quantiles, and future observations. A user-defined family can also be assembled directly as a <code>gamlss2.family</code>, as shown next.</p>
 </section>
 <section id="writing-a-family-directly" class="level2" data-number="7">
 <h2 data-number="7" class="anchored" data-anchor-id="writing-a-family-directly"><span class="header-section-number">7</span> Writing a family directly</h2>
 <p>When no suitable <code>distributions3</code> distribution exists, a family can be written as a classed list. The following is a compact normal family with analytical probability and moment methods. The <code>random()</code> signature is <code>random(par, n)</code>, matching the <code>gamlss2.family</code> interface.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>my_normal_family <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">mu.link =</span> <span class="st">"identity"</span>, <span class="at">sigma.link =</span> <span class="st">"log"</span>) {</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>fam_Normal <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">mu.link =</span> <span class="st">"identity"</span>, <span class="at">sigma.link =</span> <span class="st">"log"</span>) {</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  fam <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> <span class="st">"my_normal_family"</span>,</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> <span class="st">"Normal"</span>,</span>
 <span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"mu"</span>, <span class="st">"sigma"</span>),</span>
 <span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">links =</span> <span class="fu">list</span>(<span class="at">mu =</span> mu.link, <span class="at">sigma =</span> sigma.link),</span>
 <span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">pdf =</span> <span class="cf">function</span>(par, y, <span class="at">log =</span> <span class="cn">FALSE</span>, ...) {</span>
@@ -662,28 +658,24 @@ AIC = 952.263 elapsed =  0.23sec</code></pre>
 <span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">variance =</span> <span class="cf">function</span>(par, ...) par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>,</span>
 <span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">support =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="cn">Inf</span>, <span class="cn">Inf</span>),</span>
 <span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">"continuous"</span>,</span>
-<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">valid.response =</span> <span class="cf">function</span>(y) <span class="fu">is.numeric</span>(y)</span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">valid_response =</span> <span class="cf">function</span>(y) <span class="fu">is.numeric</span>(y)</span>
 <span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">class</span>(fam) <span class="ot">&lt;-</span> <span class="st">"gamlss2.family"</span></span>
 <span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a>  fam</span>
 <span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>my_family <span class="ot">&lt;-</span> <span class="fu">my_normal_family</span>()</span>
-<span id="cb39-29"><a href="#cb39-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-30"><a href="#cb39-30" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
-<span id="cb39-31"><a href="#cb39-31" aria-hidden="true" tabindex="-1"></a>  dist <span class="sc">~</span> <span class="fu">s</span>(speed) <span class="sc">|</span> <span class="fu">s</span>(speed),</span>
-<span id="cb39-32"><a href="#cb39-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cars,</span>
-<span id="cb39-33"><a href="#cb39-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> my_family,</span>
-<span id="cb39-34"><a href="#cb39-34" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
-<span id="cb39-35"><a href="#cb39-35" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb39-36"><a href="#cb39-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-37"><a href="#cb39-37" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(dist <span class="sc">~</span> <span class="fu">s</span>(speed) <span class="sc">|</span> <span class="fu">s</span>(speed),</span>
+<span id="cb39-29"><a href="#cb39-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cars, <span class="at">family =</span> fam_Normal,</span>
+<span id="cb39-30"><a href="#cb39-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
+<span id="cb39-31"><a href="#cb39-31" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb39-32"><a href="#cb39-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-33"><a href="#cb39-33" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
-gamlss2(formula = dist ~ s(speed) | s(speed), data = cars, family = my_family, 
+gamlss2(formula = dist ~ s(speed) | s(speed), data = cars, family = fam_Normal, 
     trace = FALSE)
 ---
-Family: my_normal_family(identity(mu), log(sigma)) 
+Family: Normal(identity(mu), log(sigma)) 
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
@@ -705,21 +697,34 @@ AIC = 414.0972 elapsed =  0.04sec</code></pre>
 </div>
 </div>
 <p>For a manually defined family, the minimum required interface is <code>family</code>, <code>names</code>, <code>links</code>, and <code>pdf()</code>. Derivative callbacks have the following shape:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>score <span class="ot">=</span> <span class="fu">list</span>(</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">mu =</span> <span class="cf">function</span>(par, y, ...) {</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>    (y <span class="sc">-</span> par<span class="sc">$</span>mu) <span class="sc">/</span> par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  },</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">sigma =</span> <span class="cf">function</span>(par, y, ...) {</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>    <span class="sc">-</span><span class="dv">1</span> <span class="sc">+</span> (y <span class="sc">-</span> par<span class="sc">$</span>mu)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>hessian <span class="ot">=</span> <span class="fu">list</span>(</span>
-<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">mu =</span> <span class="cf">function</span>(par, y, ...) <span class="dv">1</span> <span class="sc">/</span> par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>,</span>
-<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">sigma =</span> <span class="cf">function</span>(par, y, ...) <span class="fu">rep</span>(<span class="dv">2</span>, <span class="fu">length</span>(y)),</span>
-<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"mu:sigma"</span> <span class="ot">=</span> <span class="cf">function</span>(par, y, ...) <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(y))</span>
-<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The Hessian entries are the negative of the expected second derivatives on the predictor scale. An optional <code>update(par, y, eta, which)</code> function can provide a specialized Newton/Fisher-scoring update returning <code>list(eta, weights)</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>score <span class="ot">=</span> <span class="cf">function</span>(par, y, which, ...) {</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">switch</span>(which,</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">mu =</span> (y <span class="sc">-</span> par<span class="sc">$</span>mu) <span class="sc">/</span> par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma =</span> <span class="sc">-</span><span class="dv">1</span> <span class="sc">+</span> (y <span class="sc">-</span> par<span class="sc">$</span>mu)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>hessian <span class="ot">=</span> <span class="cf">function</span>(par, y, which, ...) {</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">switch</span>(which,</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">mu =</span> <span class="dv">1</span> <span class="sc">/</span> par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma =</span> <span class="fu">rep</span>(<span class="dv">2</span>, <span class="fu">length</span>(y)),</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mu:sigma"</span> <span class="ot">=</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(y))</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>update <span class="ot">=</span> <span class="cf">function</span>(par, y, eta, which) {</span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">switch</span>(which,</span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">mu =</span> <span class="fu">list</span>(</span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a>      <span class="at">eta =</span> eta <span class="sc">+</span> (y <span class="sc">-</span> par<span class="sc">$</span>mu),</span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>      <span class="at">weights =</span> <span class="dv">1</span> <span class="sc">/</span> par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma =</span> <span class="fu">list</span>(</span>
+<span id="cb41-23"><a href="#cb41-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">eta =</span> eta <span class="sc">+</span> (<span class="sc">-</span><span class="dv">1</span> <span class="sc">+</span> (y <span class="sc">-</span> par<span class="sc">$</span>mu)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> par<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">weights =</span> <span class="fu">rep</span>(<span class="dv">2</span>, <span class="fu">length</span>(y))</span>
+<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb41-26"><a href="#cb41-26" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb41-27"><a href="#cb41-27" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The Hessian entries are the negative of the expected second derivatives on the predictor scale. An optional <code>update(par, y, eta, which)</code> function can provide a specialized Newton/Fisher-scoring update returning <code>list(eta, weights)</code>, and coding the update function in C for some distributions may result in substantial speed ups.</p>
 </section>
 <section id="optional-scoring-rules" class="level2" data-number="8">
 <h2 data-number="8" class="anchored" data-anchor-id="optional-scoring-rules"><span class="header-section-number">8</span> Optional scoring rules</h2>

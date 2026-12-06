@@ -152,28 +152,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -245,19 +245,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>air <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(airquality[, <span class="fu">c</span>(<span class="st">"Ozone"</span>, <span class="st">"Temp"</span>, <span class="st">"Wind"</span>)])</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1328</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(air), <span class="fu">floor</span>(<span class="fl">0.8</span> <span class="sc">*</span> <span class="fu">nrow</span>(air)))</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> air[i, ]</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> air[<span class="sc">-</span>i, ]</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  Ozone <span class="sc">~</span> <span class="fu">s</span>(Temp) <span class="sc">+</span> <span class="fu">s</span>(Wind) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> train,</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> GA,</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">trace =</span> <span class="cn">FALSE</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(Ozone <span class="sc">~</span> <span class="fu">s</span>(Temp) <span class="sc">+</span> <span class="fu">s</span>(Wind) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> train, <span class="at">family =</span> Gamma, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The Gamma family <code>GA</code> has two parameters: <code>mu</code>, the conditional mean, and <code>sigma</code>, the conditional coefficient of variation. Both use a log link. The first right-hand side models <code>mu</code>; the second models <code>sigma</code>. Thus, temperature can change both the mean and relative spread of ozone, while wind enters the mean predictor.</p>
+<p>Here, the Gamma distribution has two parameters: <code>mu</code>, the conditional mean, and <code>sigma</code>, the conditional coefficient of variation. Both use a log link. The first right-hand side models <code>mu</code>; the second models <code>sigma</code>. Thus, temperature can change both the mean and relative spread of ozone, while wind enters the mean predictor.</p>
 </section>
 <section id="predicting-at-new-covariate-values" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="predicting-at-new-covariate-values"><span class="header-section-number">2</span> Predicting at new covariate values</h2>
@@ -267,12 +263,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">predict</span>(m, <span class="at">newdata =</span> weather)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>d</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                                       1 
-"GAMLSS2 GA(mu = 20.67, sigma = 0.5193)" 
-                                       2 
-"GAMLSS2 GA(mu = 37.68, sigma = 0.5463)" 
-                                       3 
-"GAMLSS2 GA(mu = 71.04, sigma = 0.2086)" </code></pre>
+<pre><code>                                   1                                    2 
+"GammaR(mu = 18.30, sigma = 0.6091)" "GammaR(mu = 38.02, sigma = 0.4709)" 
+                                   3 
+"GammaR(mu = 74.56, sigma = 0.1874)" </code></pre>
 </div>
 </div>
 <p>By default, <code>predict()</code> returns a vector of distributions using the <code>distributions3</code> interface, one per row of <code>weather</code>. We can immediately calculate means, quantiles, and probabilities.</p>
@@ -288,9 +282,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Temp Wind     mean   median      q90 prob_above_80
-1   65   10 20.67289 18.84711 35.06653  0.0002292382
-2   80   10 37.67663 34.00186 65.27721  0.0404160138
-3   90   10 71.04114 70.01330 90.57210  0.2579337431</code></pre>
+1   65   10 18.29890 16.09235 33.23788  0.0003740971
+2   80   10 38.01846 35.24801 62.00286  0.0256223567
+3   90   10 74.56111 73.68969 92.93916  0.3291577974</code></pre>
 </div>
 </div>
 <p>The median divides each fitted distribution in half; the 90th percentile is exceeded with probability 0.1 under the fitted model. The last column gives the probability of ozone exceeding 80 ppb, an illustrative threshold. <code>elementwise = FALSE</code> evaluates both quantiles for every distribution: rows correspond to <code>weather</code>, columns to the requested probabilities.</p>
@@ -367,10 +361,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(m, <span class="at">newdata =</span> weather, <span class="at">parameter =</span> <span class="st">"sigma"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        1         2         3 
-0.5193190 0.5463182 0.2086112 </code></pre>
+0.6091164 0.4709207 0.1874456 </code></pre>
 </div>
 </div>
-<p>For <code>GA</code>, <code>mu</code> is the mean, so <code>parameter = "mu"</code>, <code>type = "response"</code>, and <code>mean(d)</code> agree. This is family-specific: <code>mu</code> need not be the response mean in other families. Omitting <code>newdata</code> gives predictions for the fitted data.</p>
+<p>For <code>GammaR</code>, <code>mu</code> is the mean, so <code>parameter = "mu"</code>, <code>type = "response"</code>, and <code>mean(d)</code> agree. This is family-specific: <code>mu</code> need not be the response mean in other families. Omitting <code>newdata</code> gives predictions for the fitted data.</p>
 </section>
 </section>
 <section id="confidence-intervals" class="level2" data-number="3">
@@ -386,12 +380,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">data.frame</span>(nd, <span class="at">fit =</span> ci<span class="sc">$</span>fit, <span class="at">lower =</span> ci<span class="sc">$</span>lower, <span class="at">upper =</span> ci<span class="sc">$</span>upper))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      Temp Wind      fit    lower    upper
-1 57.00000  9.7 17.30407 10.28401 29.11615
-2 57.40404  9.7 17.50200 10.68739 28.66183
-3 57.80808  9.7 17.70166 11.09278 28.24801
-4 58.21212  9.7 17.90250 11.49655 27.87787
-5 58.61616  9.7 18.10388 11.89500 27.55365
-6 59.02020  9.7 18.30513 12.28461 27.27623</code></pre>
+1 57.00000  9.7 14.81075 8.150935 26.91203
+2 57.40404  9.7 14.99220 8.496074 26.45530
+3 57.80808  9.7 15.17573 8.847780 26.02944
+4 58.21212  9.7 15.36119 9.204220 25.63672
+5 58.61616  9.7 15.54839 9.563405 25.27891
+6 59.02020  9.7 15.73713 9.923342 24.95704</code></pre>
 </div>
 </div>
 <p>The result contains <code>fit</code>, <code>se.fit</code>, <code>lower</code>, and <code>upper</code>. For this model, the bounds are calculated on the log-mean scale and transformed back, keeping them positive. Each interval describes uncertainty in the mean at one temperature. By default, the calculation holds the fitted smoothing parameters fixed.</p>
@@ -456,15 +450,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pi)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   q_0.025  q_0.975
-1 4.458919 38.69672
-2 4.491468 39.19617
-3 4.524650 39.69905
-4 4.558954 40.20218
-5 4.594858 40.70217
-6 4.632832 41.19542</code></pre>
+1 1.159248 45.39353
+2 1.244694 45.40610
+3 1.334145 45.42142
+4 1.427653 45.43899
+5 1.525225 45.45841
+6 1.626822 45.47941</code></pre>
 </div>
 </div>
-<p>Equivalently, use <code>quantile(m, newdata = nd, probs = c(0.025, 0.975))</code>. These prediction intervals treat the estimated model as fixed. Their coverage on new data depends on how well the model describes the response distribution.</p>
+<p>These prediction intervals treat the estimated model as fixed. Their coverage on new data depends on how well the model describes the response distribution.</p>
 <p>Overlay the two intervals at median wind speed. The distance between the outer bounds shows how much daily ozone can vary even where the model estimates the mean precisely.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
@@ -500,9 +494,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">lower =</span> bounds[, <span class="dv">1</span>], <span class="at">upper =</span> bounds[, <span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Temp Wind      q90    lower     upper
-1   65   10 35.06653 26.58348  46.94495
-2   80   10 65.27721 53.38128  80.30096
-3   90   10 90.57210 77.34183 106.50003</code></pre>
+1   65   10 33.23788 24.35553  45.77838
+2   80   10 62.00286 49.62417  78.61115
+3   90   10 92.93916 75.06590 117.06841</code></pre>
 </div>
 </div>
 <p>Rows of <code>q90</code> correspond to prediction locations and columns to coefficient draws. This calculation accounts for uncertainty in both <code>mu</code> and <code>sigma</code>, including their dependence. The bounds describe uncertainty in the 90th percentile; they are not a range containing 95% of future responses. The same approach works for an event probability, evaluated within each draw as <code>1 - cdf(d, 80)</code>.</p>
@@ -512,8 +506,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(draws, <span class="cf">function</span>(d) <span class="fu">random</span>(d[<span class="dv">2</span>], <span class="dv">100</span>)))</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(y, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>     2.5%     97.5% 
- 8.131393 89.481151 </code></pre>
+<pre><code>    2.5%    97.5% 
+10.35568 83.66475 </code></pre>
 </div>
 </div>
 <p>For Bayesian fits, <code>predict()</code> uses stored posterior draws. The same construction gives posterior predictive intervals; omit <code>unconditional = TRUE</code>. See <a href="bayesian.html">Bayesian GAMLSS</a> for posterior summaries and diagnostics.</p>
@@ -523,17 +517,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 data-number="5" class="anchored" data-anchor-id="observations-held-out-from-fitting"><span class="header-section-number">5</span> Checking predictions</h2>
 <p>We now predict for the held-out days using each day’s own temperature and wind speed, and check how often ozone falls inside its prediction interval.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>pt <span class="ot">&lt;-</span> <span class="fu">quantile</span>(m, <span class="at">newdata =</span> test, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>inside <span class="ot">&lt;-</span> test<span class="sc">$</span>Ozone <span class="sc">&gt;=</span> pt[, <span class="dv">1</span>] <span class="sc">&amp;</span> test<span class="sc">$</span>Ozone <span class="sc">&lt;=</span> pt[, <span class="dv">2</span>]</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">nrow</span>(test),</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">coverage =</span> <span class="fu">mean</span>(inside),</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean_width =</span> <span class="fu">mean</span>(pt[, <span class="dv">2</span>] <span class="sc">-</span> pt[, <span class="dv">1</span>])</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">predict</span>(m, <span class="at">newdata =</span> test)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>pt <span class="ot">&lt;-</span> <span class="fu">quantile</span>(d, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>inside <span class="ot">&lt;-</span> test<span class="sc">$</span>Ozone <span class="sc">&gt;=</span> pt[, <span class="dv">1</span>] <span class="sc">&amp;</span> test<span class="sc">$</span>Ozone <span class="sc">&lt;=</span> pt[, <span class="dv">2</span>]</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">nrow</span>(test),</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">coverage =</span> <span class="fu">mean</span>(inside),</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean_width =</span> <span class="fu">mean</span>(pt[, <span class="dv">2</span>] <span class="sc">-</span> pt[, <span class="dv">1</span>])</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   n  coverage mean_width
-1 24 0.9583333   59.35567</code></pre>
+1 24 0.8333333   61.04457</code></pre>
 </div>
 </div>
 <p>Judge coverage alongside interval width: very wide intervals may cover well while offering little useful precision. This small test sample gives only a rough check. For forecasting later observations, use a time-ordered split instead of the random split used here. <a href="topmodels.html">Forecasting and Assessment</a> introduces calibration plots and scoring rules.</p>

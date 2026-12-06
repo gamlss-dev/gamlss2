@@ -150,28 +150,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -673,7 +673,7 @@ distributions3_family(
   expected = FALSE,
   create_distribution = "structure",
   type = NULL,
-  valid.response = NULL,
+  valid_response = NULL,
   initialize = NULL,
   ...
 )
@@ -764,7 +764,7 @@ character. Specification of the type of distribution (<code>“continuous”</co
 </tr>
 <tr>
 <td style="white-space: collapse; font-family: monospace; vertical-align: top">
-<code id="valid.response">valid.response</code>
+<code id="valid_response">valid_response</code>
 </td>
 <td>
 function. A <code>function(x)</code> returning a logical indicating whether <code>x</code> is a valid response for the distribution.
@@ -782,8 +782,9 @@ list of functions. A named list with one <code>function(y, …)</code> per param
 </section>
 <section id="details" class="level3">
 <h3 class="anchored" data-anchor-id="details">Details</h3>
-<p>Using <code>family</code> methods, it is possible to set up <code>gamlss2.family</code> objects based on <code>distribution</code> objects leveraging the <span class="pkg">distributions3</span> infrastructure. The workhorse function is <code>distributions3_family</code> that defines all family elements using the standard <span class="pkg">distributions3</span> generics. Additionally, dedicated methods for specific classes such as <code>GAMLSS</code> or <code>Normal</code> etc. define further family elements for which no standard generic functions are available (e.g., the <code>links</code> or <code>initialize</code> functions) and then call the <code>distributions3_family</code> workhorse function.</p>
-<p>For <code>Normal</code>, the default identity link for <code>mu</code> and log link for <code>sigma</code> use the compiled Fisher-scoring update of <code>Gaussian</code>. Other links, including user-supplied link objects, retain the generic derivative path. Explicitly supplying any of <code>score</code>, <code>hessian</code>, <code>update</code>, or <code>expected</code> also retains the generic path and its requested settings.</p>
+<p>Using <code>family</code> methods, it is possible to set up <code>gamlss2.family</code> objects based on <code>distribution</code> objects leveraging the <span class="pkg">distributions3</span> infrastructure. The workhorse function is <code>distributions3_family</code> that defines all family elements using the standard <span class="pkg">distributions3</span> generics. Additionally, dedicated methods for specific classes such as <code>GAMLSS</code> define further family elements for which no standard generic functions are available (e.g., the <code>links</code> or <code>initialize</code> functions) and then call the <code>distributions3_family</code> workhorse function.</p>
+<p>The <code>StudentsT</code> method models the degrees of freedom <code>df</code>, using a log link and an initial value of 10 by default.</p>
+<p>All links, including user-supplied link objects, retain the generic derivative path. Explicitly supplying any of <code>score</code>, <code>hessian</code>, <code>update</code>, or <code>expected</code> also retains the generic path and its requested settings.</p>
 </section>
 <section id="value" class="level3">
 <h3 class="anchored" data-anchor-id="value">Value</h3>
@@ -846,9 +847,8 @@ difference  0.4134365 0.4134365 0.4134365</code></pre>
  $ kurtosis           :function (par)  
  $ create_distribution:function (par)  
  $ support            :function (par, ...)  
- $ score              :List of 1
-  ..$ lambda:function (par, y, ...)  
- $ valid.response     :function (x)  
+ $ score              :function (par, y, which, ...)  
+ $ valid_response     :function (x)  
  $ type               : chr "discrete"
  $ initialize         :List of 1
   ..$ lambda:function (y, ...)  

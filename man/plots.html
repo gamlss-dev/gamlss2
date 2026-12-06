@@ -150,28 +150,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">First Steps</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/topmodels.html">
- <span class="dropdown-text">Forecasting and Assessment</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../vignettes/prediction.html">
  <span class="dropdown-text">Prediction and Uncertainty</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/families.html">
- <span class="dropdown-text">Family Objects</span></a>
+    <a class="dropdown-item" href="../vignettes/topmodels.html">
+ <span class="dropdown-text">Forecasting and Assessment</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/bayesian.html">
+ <span class="dropdown-text">Bayesian GAMLSS</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/family_extensions.html">
  <span class="dropdown-text">Family Extensions</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/specials.html">
- <span class="dropdown-text">Special Model Terms</span></a>
+    <a class="dropdown-item" href="../vignettes/families.html">
+ <span class="dropdown-text">Family Objects</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../vignettes/bayesian.html">
- <span class="dropdown-text">Bayesian GAMLSS</span></a>
+    <a class="dropdown-item" href="../vignettes/specials.html">
+ <span class="dropdown-text">Special Model Terms</span></a>
   </li>  
     </ul>
   </li>
@@ -721,7 +721,7 @@ Additional graphical arguments such as <code>lwd</code>, <code>lty</code>, <code
 </section>
 <section id="details" class="level3">
 <h3 class="anchored" data-anchor-id="details">Details</h3>
-<p>For objects of class <code>“gamlss2”</code>, <code>which = “effects”</code> is the default and plots the partial effects stored in <code>results(object)</code>. If no effect information is available, residual diagnostics are shown instead. Effect uncertainty uses stored covariance by default. Linear effects use the corrected linear blocks computed after fitting, while smooth effects use term-local covariance. Pass <code>method = “joint”</code> through <code>…</code> to rebuild effects from the full joint covariance.</p>
+<p>For objects of class <code>“gamlss2”</code>, <code>which = “effects”</code> is the default and plots the partial effects stored in <code>term_effects(object)</code>. If no effect information is available, residual diagnostics are shown instead. Effect uncertainty uses stored covariance by default. Linear effects use the corrected linear blocks computed after fitting, while smooth effects use term-local covariance. Pass <code>method = “joint”</code> through <code>…</code> to rebuild effects from the full joint covariance.</p>
 <p>Linear effects are constructed separately for each formula term, so a main effect does not include columns belonging to an interaction. A linear interaction between two numeric covariates is displayed as an image and contour plot, in the same way as a bivariate smooth effect. Linear terms involving more than two covariates are not plotted automatically.</p>
 <p>For objects of class <code>“gamlss2.list”</code>, plots compare effect estimates across several fitted models. Residual diagnostics are only available for single-model objects.</p>
 </section>
@@ -737,7 +737,7 @@ Additional graphical arguments such as <code>lwd</code>, <code>lty</code>, <code
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> Ozone <span class="sc">~</span> <span class="fu">s</span>(Temp) <span class="sc">+</span> <span class="fu">s</span>(Wind) <span class="sc">+</span> <span class="fu">s</span>(Solar.R) <span class="sc">|</span> .</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="do">## estimate model</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(f, <span class="at">data =</span> airquality, <span class="at">family =</span> GA)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(f, <span class="at">data =</span> airquality, <span class="at">family =</span> Gamma)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="do">## plot effects (default)</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m1)</span>

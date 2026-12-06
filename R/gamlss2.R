@@ -349,12 +349,9 @@ gamlss2.formula <- function(formula, data, family = Normal,
   ## Transform to numeric if response is factor.
   if(inherits(Y, "factor")) {
     if(nlevels(Y) == 2L) {
-      Y <- as.numeric(Y) - 1
+      Y <- as.integer(Y) - 1L
     } else {
-      if(nlevels(Y) > 2L) {
-        Y <- model.matrix(~ Y - 1)
-        colnames(Y) <- gsub("Y", "", colnames(Y))
-      }
+      Y <- as.integer(Y)
     }
   }
 

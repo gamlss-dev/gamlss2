@@ -767,7 +767,7 @@ family.CensoredStudentsT <- function(object, links = NULL, initialize = NULL, va
   if (is.null(initialize)) initialize <- list(
     location = function(y, ...) y/2 + mean(y)/2,
     scale = function(y, ...) 0 * y + initial_scale(y),
-    df = 0 * y + 10)
+    df = function(y, ...) 0 * y + 10)
   if (isFALSE(initialize)) initialize <- NULL
 
   if (is.null(valid.response)) valid.response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
@@ -799,7 +799,7 @@ family.TruncatedStudentsT <- function(object, links = NULL, initialize = NULL, v
   if (is.null(initialize)) initialize <- list(
     location = function(y, ...) y/2 + mean(y)/2,
     scale = function(y, ...) 0 * y + initial_scale(y),
-    df = 0 * y + 10)
+    df = function(y, ...) 0 * y + 10)
   if (isFALSE(initialize)) initialize <- NULL
 
   if (is.null(valid.response)) valid.response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)

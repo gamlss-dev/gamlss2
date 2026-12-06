@@ -24,53 +24,37 @@ jr(object, trace = TRUE, ...)
 }
 
 \details{
-  Use \code{optimizer = JR} to fit a model or \code{jr(fit)} to continue from
-  an existing fit. The direct solver jointly estimates coefficients and
-  smoothing parameters from cached designs and quadratic penalties. It
-  requires a family density, a predictor-to-parameter map, and an
-  identifiable finite joint mode.
-  Selected penalties and fixed distributional parameters are unsupported.
-  Duplicate unpenalized directions in overlapping smooths are removed from
-  the joint solve. The stored coefficients and covariance use the
-  minimum-norm representation in the original coefficient space, and
-  effective degrees of freedom exclude these redundant directions.
-  If joint REML fails, the input fit is retained and \code{reml.failure}
-  records the reason. Check \code{isTRUE(fit$jr$converged)} before using
-  joint uncertainty estimates.
-  Power-exponential families may have a non-smooth REML profile when a
-  fitted location coincides with an observation. Such fits retain RS/CG
-  and report that smoothing-parameter curvature could not be verified.
-  Fully penalized smooths that start nearly suppressed are also checked at
-  less penalized starting values, to avoid stopping in a flat profile tail.
-  If the outer optimizer reports false convergence, a stricter independent
-  profile Newton check may verify the fit. In that case
-  \code{fit$jr$outer.verified} is true; the original optimizer status is
-  retained in \code{fit$jr$outer}. Iteration and evaluation limits still
-  retain the initial fit.
+  Function \code{JR()} jointly estimates model coefficients and smoothing
+  parameters using Laplace approximate REML. Use \code{optimizer = JR} in
+  \code{\link{gamlss2}} or \code{jr(fit)} to update an existing model.
 
-  The following controls can be supplied through
-  \code{\link{gamlss2_control}} or as named arguments to \code{jr()}:
+  The initial fit is obtained using \code{\link{RS}} or \code{\link{CG}}.
+  Smooth terms must have quadratic penalties. Fixed smoothing parameters
+  and \code{fx = TRUE} smooths are supported. Automatic ridge penalization,
+  term selection, and fixed distributional parameters are not supported.
+
+  The following control arguments can be specified in
+  \code{\link{gamlss2_control}} or passed to \code{jr()}:
   \itemize{
-    \item \code{jr.inner}: Function, \code{\link{RS}} or \code{\link{CG}},
-      used to obtain the initial fit. Default is \code{RS}.
-    \item \code{jr.outer.maxit}: Integer, the maximum number of outer
-      smoothing parameter iterations. Default is \code{60}.
-    \item \code{jr.outer.maxeval}: Integer, the maximum number of outer
-      objective evaluations. Default is \code{150}.
-    \item \code{jr.eps}: Positive number, the relative coefficient step
-      tolerance in the joint mode solve. Default is \code{1e-8}. The solver
-      may refine further to stabilize power-exponential curvature.
-    \item \code{jr.maxit}: Positive integer, the maximum number of
+    \item \code{jr.inner}: Function, the optimizer for the initial fit.
+      Default is \code{RS}.
+    \item \code{jr.outer.maxit}: Integer, maximum number of smoothing
+      parameter iterations. Default is \code{60}.
+    \item \code{jr.outer.maxeval}: Integer, maximum number of REML
+      evaluations. Default is \code{150}.
+    \item \code{jr.eps}: Numeric, relative coefficient step tolerance.
+      Default is \code{1e-8}.
+    \item \code{jr.maxit}: Integer, maximum number of
       coefficient iterations per objective evaluation. Default is \code{100}.
   }
-  The initial RS/CG fit uses \code{eps} and \code{maxit}, as documented in
-  \code{\link{RS}}. Fully and partially fixed smoothing parameters and
-  unpenalized \code{fx = TRUE} smooths are supported. At extreme smoothing
-  parameters, penalty roots and an equilibrated solve preserve accuracy
-  in the unpenalized coefficient directions.
+  Arguments \code{eps} and \code{maxit} control the initial RS/CG fit.
 
-  For local REML updates with RS/CG and other smoothing parameter selection
-  methods, see \code{\link{gamlss2_smoothing}}.
+  If joint REML fails, the initial fit is retained and the reason is stored
+  in \code{reml.failure}. Check \code{isTRUE(fit$jr$converged)} before using
+  joint covariance estimates.
+
+  For local REML updates and other smoothing parameter selection methods,
+  see \code{\link{gamlss2_smoothing}}.
 }
 
 \value{
@@ -83,7 +67,11 @@ jr(object, trace = TRUE, ...)
 }
 
 \examples{\dontrun{
-m <- gamlss2(dist ~ s(speed), data = cars, family = Normal)
+m <- gamlss2(Ozone ~ s(Temp) + s(Wind) | s(Temp),
+  data = airquality, family = Gamma)
+
+plot(m)
+
 m <- jr(m)
 vcov(m, unconditional = TRUE)
 }}

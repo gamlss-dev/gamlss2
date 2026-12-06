@@ -86,12 +86,16 @@ air <- subset(airquality, !is.na(Ozone))
 ## set the seed
 set.seed(123)
 
+## generate folds
+folds <- sample.int(5, nrow(air), replace = TRUE) 
+
 ## cross-validation using the GA distribution
 ## only model mu parameter with s(Temp)
 cv1 <- cv_gamlss2(
   Ozone ~ s(Temp),
   data = air,
-  family = Gamma, maxit = 100
+  family = Gamma,
+  folds = folds, maxit = 100
 )
 
 ## now, add effects
@@ -99,18 +103,18 @@ cv2 <- cv_gamlss2(
   Ozone ~ s(Temp) + s(Wind) | s(Temp),
   data = air,
   family = Gamma,
-  folds = cv1$fold, maxit = 100
+  folds = folds, maxit = 100
 )
 
 ## evaluate log-likelihood
-sum(cv1$score)
-sum(cv2$score)
+sum(cv1)
+sum(cv2)
 
-## evaluate folds with two workers, reusing the same fold assignments
+## evaluate folds with two workers
 cv_parallel <- cv_gamlss2(
   Ozone ~ s(Temp), data = air, family = Gamma,
-  folds = cv1$fold, maxit = 100, cores = 2L
+  folds = folds, maxit = 100, cores = 2L
 )
-sum(cv_parallel$score)
+sum(cv_parallel)
 }}
 

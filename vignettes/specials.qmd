@@ -42,12 +42,8 @@ terms, `n()` fits a neural-network term, and `lin()`, `re()`, `random()`, and
 ```{r}
 air <- subset(airquality, !is.na(Ozone))
 
-m <- gamlss2(
-  Ozone ~ lo(~ Temp, span = 0.7) + s(Wind) | s(Temp),
-  data = air,
-  family = GA,
-  trace = FALSE
-)
+m <- gamlss2(Ozone ~ lo(~ Temp, span = 0.7) + s(Wind) | s(Temp),
+  data = air, family = Gamma, trace = FALSE)
 
 summary(m)
 ```
@@ -144,12 +140,8 @@ one of the reserved special names. The corresponding methods are found by S3
 dispatch during fitting and prediction.
 
 ```{r}
-m <- gamlss2(
-  Ozone ~ user(~ Temp, span = 0.7) | s(Temp),
-  data = air,
-  family = GA,
-  trace = FALSE
-)
+m <- gamlss2(Ozone ~ user(~ Temp, span = 0.7) | s(Temp),
+  data = air, family = Gamma, trace = FALSE)
 
 summary(m)
 

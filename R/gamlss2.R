@@ -338,20 +338,20 @@ gamlss2.formula <- function(formula, data, family = Normal,
     family$optimizer
   }
 
-  ## Response sanity check.
-  if(!is.null(family$valid_response)) {
-    if(!family$valid_response(Y)) {
-      stop(paste0("please check the response, family '",
-        family$family, "' validity check not passed!"))
-    }
-  }
-
   ## Transform to numeric if response is factor.
   if(inherits(Y, "factor")) {
     if(nlevels(Y) == 2L) {
       Y <- as.integer(Y) - 1L
     } else {
       Y <- as.integer(Y)
+    }
+  }
+
+  ## Response sanity check.
+  if(!is.null(family$valid_response)) {
+    if(!family$valid_response(Y)) {
+      stop(paste0("please check the response, family '",
+        family$family, "' validity check not passed!"))
     }
   }
 

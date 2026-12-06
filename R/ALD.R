@@ -210,7 +210,7 @@ ALD <- function(tau = 0.5)
       }
     ),
 
-    valid.response = function(y) {
+    valid_response = function(y) {
       if(!is.numeric(y))
         stop("the response must be numeric.")
       if(all(is.na(y)))

@@ -21,7 +21,7 @@
 
 \usage{
 transform_family(family = Normal, transform, inverse, log_jacobian,
-  increasing = TRUE, support = c(-Inf, Inf), valid.response = NULL,
+  increasing = TRUE, support = c(-Inf, Inf), valid_response = NULL,
   name = NULL)
 
 logit_family(family = Normal)
@@ -62,7 +62,7 @@ round_family(family = Normal, digits = 0L)
     Numeric vector with the two response-scale support bounds. These bounds
     are also used when evaluating the CDF outside the transformed support.
   }
-  \item{valid.response}{
+  \item{valid_response}{
     Optional function returning logical values that indicate whether
     observations lie in the transformed support.
   }

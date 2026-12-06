@@ -339,8 +339,8 @@ gamlss2.formula <- function(formula, data, family = Normal,
   }
 
   ## Response sanity check.
-  if(!is.null(family$valid.response)) {
-    if(!family$valid.response(Y)) {
+  if(!is.null(family$valid_response)) {
+    if(!family$valid_response(Y)) {
       stop(paste0("please check the response, family '",
         family$family, "' validity check not passed!"))
     }

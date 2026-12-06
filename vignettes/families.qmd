@@ -55,7 +55,7 @@ by the fitting algorithm. The required components are:
 
 Useful additional components are `cdf()`, `quantile()`, `random()`,
 `support()`, `mean()`, `variance()`, `score()`, `hessian()`, `update()`,
-`initialize()`, and `valid.response()`. Missing probability, quantile, moment,
+`initialize()`, and `valid_response()`. Missing probability, quantile, moment,
 and random-number methods can often be constructed numerically from the
 density and support, but analytical methods are preferable when they are available.
 
@@ -236,7 +236,7 @@ families that are not counts on the nonnegative integers. Analytical CDFs and
 quantiles should be retained whenever possible.
 
 The `type` component should be either `"continuous"` or `"discrete"`, and
-`valid.response()` should reject invalid response values. The type and support
+`valid_response()` should reject invalid response values. The type and support
 are used by residual diagnostics, numerical completion, and the
 `distributions3` methods.
 
@@ -380,7 +380,7 @@ fam_Normal <- function(mu.link = "identity", sigma.link = "log") {
     variance = function(par, ...) par$sigma^2,
     support = c(-Inf, Inf),
     type = "continuous",
-    valid.response = function(y) is.numeric(y)
+    valid_response = function(y) is.numeric(y)
   )
   class(fam) <- "gamlss2.family"
   fam

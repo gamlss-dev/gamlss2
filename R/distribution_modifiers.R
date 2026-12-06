@@ -273,7 +273,7 @@
 ## Construct the push-forward by a fixed monotone transformation.
 transform_family <- function(family = Normal, transform, inverse,
   log_jacobian, increasing = TRUE, support = c(-Inf, Inf),
-  valid.response = NULL, name = NULL)
+  valid_response = NULL, name = NULL)
 {
   family <- complete_family(family)
   family$score <- family$hessian <- family$update <- NULL
@@ -292,11 +292,11 @@ transform_family <- function(family = Normal, transform, inverse,
       support[1L] >= support[2L])
     stop("'support' must contain increasing response bounds",
       call. = FALSE)
-  if(is.null(valid.response))
-    valid.response <- function(y) is.na(y) | (y >= support[1L] &
+  if(is.null(valid_response))
+    valid_response <- function(y) is.na(y) | (y >= support[1L] &
       y <= support[2L] & !is.na(suppressWarnings(inverse(y))))
-  if(!is.function(valid.response))
-    stop("'valid.response' must be a function", call. = FALSE)
+  if(!is.function(valid_response))
+    stop("'valid_response' must be a function", call. = FALSE)
 
   label <- if(is.null(name)) paste0("Transform(",
     if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")")
@@ -307,7 +307,7 @@ transform_family <- function(family = Normal, transform, inverse,
     n <- max(length(y), .modifier_rows(par))
     yy0 <- .modifier_recycle(y, n)
     x <- suppressWarnings(inverse(yy0))
-    valid <- valid.response(yy0)
+    valid <- valid_response(yy0)
     value <- rep.int(-Inf, n)
     value[is.na(yy0)] <- NA_real_
     if(any(valid & !is.na(valid))) {
@@ -349,7 +349,7 @@ transform_family <- function(family = Normal, transform, inverse,
 
   fam$random <- function(par, n, ...)
     transform(.modifier_call_random(family, par, n, ...))
-  fam$valid.response <- function(y) all(is.na(y) | valid.response(y))
+  fam$valid_response <- function(y) all(is.na(y) | valid_response(y))
   fam$initialize <- .modifier_initialize(family, inverse)
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
@@ -369,7 +369,7 @@ logit_family <- function(family = Normal)
     inverse = stats::qlogis,
     log_jacobian = function(y) -log(y) - log1p(-y),
     support = c(0, 1),
-    valid.response = function(y) is.na(y) | (is.finite(y) & y > 0 & y < 1),
+    valid_response = function(y) is.na(y) | (is.finite(y) & y > 0 & y < 1),
     name = paste0("Logit(", complete_family(family)$family[1L], ")")
   )
 }
@@ -563,7 +563,7 @@ truncate_family <- function(family = Normal, lower = -Inf, upper = Inf,
 
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y) {
+  fam$valid_response <- function(y) {
     if(nb > 1L && length(y) != nb)
       stop("the response must have one observation per truncation interval",
         call. = FALSE)
@@ -669,7 +669,7 @@ censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
   fam$update <- NULL
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y)
+  fam$valid_response <- function(y)
     all(is.na(y) | (y >= lower & y <= upper))
   fam$rqres <- function(par, y, ...) {
     lower.cdf <- fam$cdf_left(par, y)
@@ -730,9 +730,9 @@ censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
   fam$update <- NULL
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y) {
+  fam$valid_response <- function(y) {
     yy <- response(y)
-    all(yy$status %in% 0:1) && family$valid.response(yy$time)
+    all(yy$status %in% 0:1) && family$valid_response(yy$time)
   }
   fam$rqres <- function(par, y, ...) {
     yy <- response(y)
@@ -989,11 +989,11 @@ inflate_family <- function(family = Normal, at = 0)
   fam$update <- NULL
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y) {
+  fam$valid_response <- function(y) {
     keep <- is.na(y) | y %in% at
     if(all(keep)) return(TRUE)
-    if(is.function(family$valid.response))
-      family$valid.response(y[!keep])
+    if(is.function(family$valid_response))
+      family$valid_response(y[!keep])
     else TRUE
   }
   fam$rqres <- function(par, y, ...) {
@@ -1242,7 +1242,7 @@ discretize_family <- function(family = Normal, breaks,
   fam$map2par <- family$map2par
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y)
+  fam$valid_response <- function(y)
     all(is.na(y) | y %in% values)
   fam$rqres <- function(par, y, ...) {
     lower.cdf <- fam$cdf_left(par, y)
@@ -1310,7 +1310,7 @@ round_family <- function(family = Normal, digits = 0L)
   fam$map2par <- family$map2par
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y) all(on.grid(y))
+  fam$valid_response <- function(y) all(on.grid(y))
   fam$rqres <- function(par, y, ...) {
     lower.cdf <- fam$cdf_left(par, y)
     upper.cdf <- fam$cdf(par, y)

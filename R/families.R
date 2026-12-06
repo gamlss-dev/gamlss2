@@ -583,7 +583,7 @@ tF <- function(x, ...)
     support = support_fun
   )
   names(rval$links) <- nx
-  rval$valid.response <- x$y.valid
+  rval$valid_response <- x$y.valid
   rval$initialize <- initialize
   rval$type <- tolower(x$type)
 
@@ -2366,6 +2366,9 @@ complete_family <- function(family, .links = NULL) {
     return(family)
   }
 
+  if (is.null(family$valid_response))
+    family$valid_response <- family$valid.response
+
   ## make sure family label exists
   if (is.null(family$family)) family$family <- "NA"
 
@@ -2640,7 +2643,7 @@ Gaussian <- function(...)
     "variance"  = function(par) par$sigma^2,
     "skewness" = function(par) { rep(0, length(par$mu)) },
     "kurtosis" = function(par) { rep(3, length(par$mu)) },
-    "valid.response" = function(x) {
+    "valid_response" = function(x) {
       if(is.factor(x) | is.character(x))
         stop("the response should be numeric!")
       return(TRUE)
@@ -2730,7 +2733,7 @@ Weibull <- function(...)
         return(-(a + b))
       }
     ),
-    "valid.response" = function(x) {
+    "valid_response" = function(x) {
       if(!inherits(x, "Surv"))
         stop("the response should be a survival object!")
       return(TRUE)
@@ -3270,7 +3273,7 @@ OL <- function(k) {
     sum(fam$pdf(par, y, log = TRUE))
   }
 
-  fam$valid.response <- function(x) {
+  fam$valid_response <- function(x) {
     as_categories(x, "response")
     TRUE
   }
@@ -3634,7 +3637,7 @@ Kumaraswamy <- KS <- function(a.link = shiftlog, b.link = shiftlog, ...) {
       mode
     },
 
-    "valid.response" = function(x) {
+    "valid_response" = function(x) {
       if(!is.numeric(x))
         stop("the response must be numeric.")
       if(!length(x) || anyNA(x) || any(!is.finite(x)) ||
@@ -3670,7 +3673,7 @@ MN <- function(k)
     names  = pn,
     links  = links,
 
-    valid.response = function(x) {
+    valid_response = function(x) {
       if(!is.factor(x))
         stop("the response must be a factor!")
       if(nlevels(x) != k)

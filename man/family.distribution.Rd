@@ -43,7 +43,7 @@ distributions3_family(
   expected = FALSE,
   create_distribution = "structure",
   type = NULL,
-  valid.response = NULL,
+  valid_response = NULL,
   initialize = NULL,
   ...
 )
@@ -96,7 +96,7 @@ of all parameters.}
 \item{type}{character. Specification of the type of distribution (\code{"continuous"}
 vs. \code{"discrete"}).}
 
-\item{valid.response}{function. A \code{function(x)} returning a logical indicating whether
+\item{valid_response}{function. A \code{function(x)} returning a logical indicating whether
 \code{x} is a valid response for the distribution.}
 
 \item{initialize}{list of functions. A named list with one \code{function(y, ...)}

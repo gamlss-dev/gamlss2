@@ -76,7 +76,7 @@
     \item \code{skewness(par, ...)}, \code{kurtosis(par, ...)}: optional higher-order moment functions.
     \item \code{initialize}: a named list of initialization functions, one for each parameter (e.g.,
       \code{initialize$mu(y, ...)}), used to generate starting values.
-    \item \code{valid.response(x)}: a function that checks whether the response is valid (e.g.,
+    \item \code{valid_response(x)}: a function that checks whether the response is valid (e.g.,
       numeric, non-factor).
     \item \code{optimizer()}: an optional function defining a custom optimization
       method for use with \code{\link{gamlss2}}, see also \code{\link{RS}}.
@@ -174,7 +174,7 @@ Normal <- function(...) {
     ),
     "mean"      = function(par) par$mu,
     "variance"  = function(par) par$sigma^2,
-    "valid.response" = function(x) {
+    "valid_response" = function(x) {
       if(is.factor(x) | is.character(x))
         stop("the response should be numeric!")
       return(TRUE)

@@ -92,7 +92,7 @@ family.gamlss.family <- function(object, score = TRUE, hessian = FALSE, ...) {
 
 ## workhorse function
 distributions3_family <- function(distribution, links, score = TRUE, hessian = FALSE, update = FALSE, expected = FALSE, create_distribution = "structure",
-  type = NULL, valid.response = NULL, initialize = NULL, ...) {
+  type = NULL, valid_response = NULL, initialize = NULL, ...) {
 
   ## distribution class/generator
   if (!is.character(distribution)) stop("'distribution' must be a character corresponding to a distribution class and generator function")
@@ -208,7 +208,7 @@ distributions3_family <- function(distribution, links, score = TRUE, hessian = F
   }
 
   ## family elements that are difficult to infer automatically
-  rval$valid.response <- if (is.null(valid.response)) function(x) TRUE else valid.response
+  rval$valid_response <- if (is.null(valid_response)) function(x) TRUE else valid_response
   if (!is.null(type)) rval$type <- match.arg(type, c("continuous", "discrete")) ## FIXME: further types allowed?
   if (!is.null(initialize) && is.list(initialize)) {
     initialize <- initialize[names(initialize) %in% nams]
@@ -252,7 +252,7 @@ family.Poisson <- function(object, links = NULL, initialize = NULL, ...) {
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize,
     type = "discrete",
-    valid.response = function(x) all(is.finite(x) & x >= 0 & x == floor(x)), ...)
+    valid_response = function(x) all(is.finite(x) & x >= 0 & x == floor(x)), ...)
 }
 
 family.Bernoulli <- function(object, links = NULL, initialize = NULL, ...) {
@@ -260,7 +260,7 @@ family.Bernoulli <- function(object, links = NULL, initialize = NULL, ...) {
   if (is.null(initialize)) initialize <- list(p = function(y, ...) (y + 0.5)/2)
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "discrete",
-    valid.response = function(x) all(is.finite(x) & x %in% c(0, 1)), ...)
+    valid_response = function(x) all(is.finite(x) & x %in% c(0, 1)), ...)
 }
 
 ## internal convenience function for checking "links" and "initialize" arguments
@@ -305,7 +305,7 @@ family.NegativeBinomial <- function(object, links = NULL, initialize = NULL, ...
   valid_count <- function(x) all(is.finite(x) & x >= 0 & x == floor(x))
 
   ## pass on to family.distribution
-  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid_count, ...)
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid_response = valid_count, ...)
 }
 
 family.Gamma <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
@@ -334,7 +334,7 @@ family.Gamma <- function(object, links = NULL, initialize = NULL, ..., regressio
   }
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x) & x > 0), ...)
+    valid_response = function(x) all(is.finite(x) & x > 0), ...)
 }
 
 family.GammaR <- function(object, links = NULL, initialize = NULL, ...) {
@@ -347,7 +347,7 @@ family.GammaR <- function(object, links = NULL, initialize = NULL, ...) {
   }
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x) & x > 0), ...)
+    valid_response = function(x) all(is.finite(x) & x > 0), ...)
 }
 
 family.LogNormal <- function(object, links = NULL, initialize = NULL, ...) {
@@ -357,7 +357,7 @@ family.LogNormal <- function(object, links = NULL, initialize = NULL, ...) {
     log_sigma = function(y, ...) 0 * y + max(sqrt(mean((log(y) - mean(log(y)))^2)), .Machine$double.eps^0.5))
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x) & x > 0), ...)
+    valid_response = function(x) all(is.finite(x) & x > 0), ...)
 }
 
 family.Beta <- function(object, links = NULL, initialize = NULL, ...) {
@@ -402,7 +402,7 @@ family.Beta <- function(object, links = NULL, initialize = NULL, ...) {
   }
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x) & x > 0 & x < 1), ...)
+    valid_response = function(x) all(is.finite(x) & x > 0 & x < 1), ...)
 }
 
 family.Weibull <- function(object, links = NULL, initialize = NULL, ...) {
@@ -435,7 +435,7 @@ family.Weibull <- function(object, links = NULL, initialize = NULL, ...) {
   }
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x) & x > 0), ...)
+    valid_response = function(x) all(is.finite(x) & x > 0), ...)
 }
 
 family.Binomial <- function(object, links = NULL, initialize = NULL, ...) {
@@ -473,7 +473,7 @@ family.Binomial <- function(object, links = NULL, initialize = NULL, ...) {
     links = links,
     initialize = initialize,
     type = "discrete",
-    valid.response = valid_binomial,
+    valid_response = valid_binomial,
     create_distribution = create_distribution,
     ...)
   rval$family <- "Binomial " ## FIXME: to keep gamlss2 from making get_y_bd() computations
@@ -494,7 +494,7 @@ family.Exponential <- function(object, links = NULL, initialize = NULL, ..., reg
     })
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x) & x >= 0), ...)
+    valid_response = function(x) all(is.finite(x) & x >= 0), ...)
 }
 
 family.ExponentialR <- function(object, links = NULL, initialize = NULL, ...) {
@@ -505,7 +505,7 @@ family.ExponentialR <- function(object, links = NULL, initialize = NULL, ...) {
     })
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x) & x >= 0), ...)
+    valid_response = function(x) all(is.finite(x) & x >= 0), ...)
 }
 
 family.Logistic <- function(object, links = NULL, initialize = NULL, ...) {
@@ -515,7 +515,7 @@ family.Logistic <- function(object, links = NULL, initialize = NULL, ...) {
     scale = function(y, ...) 0 * y + max(initial_scale(y) * sqrt(3)/pi, .Machine$double.xmin))
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x)), ...)
+    valid_response = function(x) all(is.finite(x)), ...)
 }
 
 family.Cauchy <- function(object, links = NULL, initialize = NULL, ...) {
@@ -525,7 +525,7 @@ family.Cauchy <- function(object, links = NULL, initialize = NULL, ...) {
     scale = function(y, ...) 0 * y + initial_scale(y, robust = TRUE))
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x)), ...)
+    valid_response = function(x) all(is.finite(x)), ...)
 }
 
 family.SinhArcsinh <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
@@ -540,7 +540,7 @@ family.SinhArcsinh <- function(object, links = NULL, initialize = NULL, ..., reg
     tau = function(y, ...) rep(0.5, length(y)))
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x)), ...)
+    valid_response = function(x) all(is.finite(x)), ...)
 }
 
 family.StudentsT <- function(object, links = NULL, initialize = NULL, ...) {
@@ -549,77 +549,77 @@ family.StudentsT <- function(object, links = NULL, initialize = NULL, ...) {
     df = function(y, ...) rep(10, length(y)))
   if (isFALSE(initialize)) initialize <- NULL
   NextMethod(object, links = links, initialize = initialize, type = "continuous",
-    valid.response = function(x) all(is.finite(x)), ...)
+    valid_response = function(x) all(is.finite(x)), ...)
 }
 
 
 ## countreg & pscl -------------------------------------------------------------
 
-family.HurdlePoisson <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.HurdlePoisson <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(pi = "logit", lambda = "log")
   if (is.null(initialize)) initialize <- list(
     pi = function(y) 0 * y + mean(y > 0),
     lambda = function(y, ...) pmax(y/2 + mean(y)/2, 1e-8))
   if (isFALSE(initialize)) initialize <- NULL
-  if (is.null(valid.response)) valid.response = function(x) all(is.finite(x) & x >= 0 & x == floor(x))
-  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid.response, ...)
+  if (is.null(valid_response)) valid_response = function(x) all(is.finite(x) & x >= 0 & x == floor(x))
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid_response = valid_response, ...)
 }
 
-family.ZIPoisson <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.ZIPoisson <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(pi = "logit", lambda = "log")
   if (is.null(initialize)) initialize <- list(
     pi = function(y) 0 * y + mean(y <= 0),
     lambda = function(y, ...) pmax(y/2 + mean(y)/2, 1e-8))
   if (isFALSE(initialize)) initialize <- NULL
-  if (is.null(valid.response)) valid.response = function(x) all(is.finite(x) & x >= 0 & x == floor(x))
-  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid.response, ...)
+  if (is.null(valid_response)) valid_response = function(x) all(is.finite(x) & x >= 0 & x == floor(x))
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid_response = valid_response, ...)
 }
 
-family.ZTPoisson <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.ZTPoisson <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(lambda = "log")
   if (is.null(initialize)) initialize <- list(
     lambda = function(y, ...) pmax(y/2 + mean(y)/2, 1e-8))
   if (isFALSE(initialize)) initialize <- NULL
-  if (is.null(valid.response)) valid.response = function(x) all(is.finite(x) & x >= 1 & x == floor(x))
-  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid.response, ...)
+  if (is.null(valid_response)) valid_response = function(x) all(is.finite(x) & x >= 1 & x == floor(x))
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid_response = valid_response, ...)
 }
 
-family.HurdleNegativeBinomial <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.HurdleNegativeBinomial <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(pi = "logit", mu = "log", theta = "log")
   if (is.null(initialize)) initialize <- list(
     pi = function(y) 0 * y + mean(y > 0),
     mu = function(y, ...) pmax(y/2 + mean(y)/2, 1e-8),
     theta = function(y, ...) 0 * y + mean(y^2/pmax(var(y) - mean(y), 1e-8)))
   if (isFALSE(initialize)) initialize <- NULL
-  if (is.null(valid.response)) valid.response = function(x) all(is.finite(x) & x >= 0 & x == floor(x))
-  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid.response, ...)
+  if (is.null(valid_response)) valid_response = function(x) all(is.finite(x) & x >= 0 & x == floor(x))
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid_response = valid_response, ...)
 }
 
-family.ZINegativeBinomial <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.ZINegativeBinomial <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(pi = "logit", mu = "log", theta = "log")
   if (is.null(initialize)) initialize <- list(
     pi = function(y) 0 * y + mean(y <= 0),
     mu = function(y, ...) pmax(y/2 + mean(y)/2, 1e-8),
     theta = function(y, ...) 0 * y + mean(y^2/pmax(var(y) - mean(y), 1e-8)))
   if (isFALSE(initialize)) initialize <- NULL
-  if (is.null(valid.response)) valid.response = function(x) all(is.finite(x) & x >= 0 & x == floor(x))
-  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid.response, ...)
+  if (is.null(valid_response)) valid_response = function(x) all(is.finite(x) & x >= 0 & x == floor(x))
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid_response = valid_response, ...)
 }
 
-family.ZTNegativeBinomial <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.ZTNegativeBinomial <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(mu = "log", theta = "log")
   if (is.null(initialize)) initialize <- list(
     mu = function(y, ...) pmax(y/2 + mean(y)/2, 1e-8),
     theta = function(y, ...) 0 * y + mean(y^2/pmax(var(y) - mean(y), 1e-8)))
   if (isFALSE(initialize)) initialize <- NULL
-  if (is.null(valid.response)) valid.response = function(x) all(is.finite(x) & x >= 1 & x == floor(x))
-  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid.response = valid.response, ...)
+  if (is.null(valid_response)) valid_response = function(x) all(is.finite(x) & x >= 1 & x == floor(x))
+  NextMethod(object, links = links, initialize = initialize, type = "discrete", valid_response = valid_response, ...)
 }
 
 
 ## crch ------------------------------------------------------------------------
 
-family.CensoredNormal <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.CensoredNormal <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   ## length should be 0 or 1
   n0 <- length(object) == 0L
   if (length(object) > 1L) object <- object[1L]
@@ -645,12 +645,12 @@ family.CensoredNormal <- function(object, links = NULL, initialize = NULL, valid
     sigma = function(y, ...) 0 * y + initial_scale(y))
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
+  if (is.null(valid_response)) valid_response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
 
-  NextMethod(object, links = links, initialize = initialize, valid.response = valid.response, ...)
+  NextMethod(object, links = links, initialize = initialize, valid_response = valid_response, ...)
 }
 
-family.TruncatedNormal <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.TruncatedNormal <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   ## length should be 0 or 1
   n0 <- length(object) == 0L
   if (length(object) > 1L) object <- object[1L]
@@ -676,12 +676,12 @@ family.TruncatedNormal <- function(object, links = NULL, initialize = NULL, vali
     sigma = function(y, ...) 0 * y + initial_scale(y))
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
+  if (is.null(valid_response)) valid_response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
 
-  NextMethod(object, links = links, initialize = initialize, valid.response = valid.response, ...)
+  NextMethod(object, links = links, initialize = initialize, valid_response = valid_response, ...)
 }
 
-family.CensoredLogistic <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.CensoredLogistic <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   ## length should be 0 or 1
   n0 <- length(object) == 0L
   if (length(object) > 1L) object <- object[1L]
@@ -707,12 +707,12 @@ family.CensoredLogistic <- function(object, links = NULL, initialize = NULL, val
     scale = function(y, ...) 0 * y + initial_scale(y))
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
+  if (is.null(valid_response)) valid_response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
 
-  NextMethod(object, links = links, initialize = initialize, valid.response = valid.response, ...)
+  NextMethod(object, links = links, initialize = initialize, valid_response = valid_response, ...)
 }
 
-family.TruncatedLogistic <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.TruncatedLogistic <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   ## length should be 0 or 1
   n0 <- length(object) == 0L
   if (length(object) > 1L) object <- object[1L]
@@ -738,12 +738,12 @@ family.TruncatedLogistic <- function(object, links = NULL, initialize = NULL, va
     scale = function(y, ...) 0 * y + initial_scale(y))
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
+  if (is.null(valid_response)) valid_response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
 
-  NextMethod(object, links = links, initialize = initialize, valid.response = valid.response, ...)
+  NextMethod(object, links = links, initialize = initialize, valid_response = valid_response, ...)
 }
 
-family.CensoredStudentsT <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.CensoredStudentsT <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   ## length should be 0 or 1
   n0 <- length(object) == 0L
   if (length(object) > 1L) object <- object[1L]
@@ -770,12 +770,12 @@ family.CensoredStudentsT <- function(object, links = NULL, initialize = NULL, va
     df = function(y, ...) 0 * y + 10)
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
+  if (is.null(valid_response)) valid_response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
 
-  NextMethod(object, links = links, initialize = initialize, valid.response = valid.response, ...)
+  NextMethod(object, links = links, initialize = initialize, valid_response = valid_response, ...)
 }
 
-family.TruncatedStudentsT <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.TruncatedStudentsT <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   ## length should be 0 or 1
   n0 <- length(object) == 0L
   if (length(object) > 1L) object <- object[1L]
@@ -802,15 +802,15 @@ family.TruncatedStudentsT <- function(object, links = NULL, initialize = NULL, v
     df = function(y, ...) 0 * y + 10)
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
+  if (is.null(valid_response)) valid_response <- function(x) all(is.finite(x) & x >= object$left & x <= object$right)
 
-  NextMethod(object, links = links, initialize = initialize, valid.response = valid.response, ...)
+  NextMethod(object, links = links, initialize = initialize, valid_response = valid_response, ...)
 }
 
 
 ## betareg ---------------------------------------------------------------------
 
-family.BetaR <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.BetaR <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(mu = "logit", phi = "log")
 
   if (is.null(initialize)) initialize <- list(
@@ -822,12 +822,12 @@ family.BetaR <- function(object, links = NULL, initialize = NULL, valid.response
       yhat * (1 - yhat)/(n * s^2) - 1/n})
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(x > 0 & x < 1)
+  if (is.null(valid_response)) valid_response <- function(x) all(x > 0 & x < 1)
 
   NextMethod(object, links = links, initialize = initialize, ...)
 }
 
-family.XBeta <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.XBeta <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(mu = "logit", phi = "log", nu = "log")
 
   if (is.null(initialize)) initialize <- list(
@@ -840,12 +840,12 @@ family.XBeta <- function(object, links = NULL, initialize = NULL, valid.response
     nu = function(y, ...) 0 * y + mean(y <= 0 | y >= 1))
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(x >= 0 & x <= 1)
+  if (is.null(valid_response)) valid_response <- function(x) all(x >= 0 & x <= 1)
 
   NextMethod(object, links = links, initialize = initialize, ...)
 }
 
-family.XBetaX <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.XBetaX <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(mu = "logit", phi = "log", nu = "log")
 
   if (is.null(initialize)) initialize <- list(
@@ -858,12 +858,12 @@ family.XBetaX <- function(object, links = NULL, initialize = NULL, valid.respons
     nu = function(y, ...) 0 * y + mean(y <= 0 | y >= 1))
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(x >= 0 & x <= 1)
+  if (is.null(valid_response)) valid_response <- function(x) all(x >= 0 & x <= 1)
 
   NextMethod(object, links = links, initialize = initialize, ...)
 }
 
-family.Beta4 <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.Beta4 <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   ## length should be 0 or 1
   n0 <- length(object) == 0L
   if (length(object) > 1L) object <- object[1L]
@@ -896,12 +896,12 @@ family.Beta4 <- function(object, links = NULL, initialize = NULL, valid.response
       yhat * (1 - yhat)/(n * s^2) - 1/n})
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(x > object$theta1 & x < object$theta2)
+  if (is.null(valid_response)) valid_response <- function(x) all(x > object$theta1 & x < object$theta2)
 
   NextMethod(object, links = links, initialize = initialize, ...)
 }
 
-family.Beta01 <- function(object, links = NULL, initialize = NULL, valid.response = NULL, ...) {
+family.Beta01 <- function(object, links = NULL, initialize = NULL, valid_response = NULL, ...) {
   if (is.null(links)) links <- c(mu = "logit", phi = "log", p0 = "logit", p1 = "logit")
 
   if (is.null(initialize)) initialize <- list(
@@ -915,7 +915,7 @@ family.Beta01 <- function(object, links = NULL, initialize = NULL, valid.respons
     p1 = function(y, ...) 0 * y + mean(y >= 1))
   if (isFALSE(initialize)) initialize <- NULL
 
-  if (is.null(valid.response)) valid.response <- function(x) all(x >= 0 & x <= 1)
+  if (is.null(valid_response)) valid_response <- function(x) all(x >= 0 & x <= 1)
 
   NextMethod(object, links = links, initialize = initialize, ...)
 }

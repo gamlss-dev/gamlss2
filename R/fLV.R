@@ -94,7 +94,7 @@ LV <- function(lagN, lagNother,
         rep(sd(y), length(y))
     ),
 
-    valid.response = function(y) {
+    valid_response = function(y) {
       if(!is.numeric(y))
         stop("response must be numeric")
       TRUE

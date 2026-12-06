@@ -64,8 +64,6 @@ or [version 2](https://www.R-project.org/Licenses/GPL-2)
 
 ## Vignettes
 
-* [Overview](https://gamlss-dev.github.io/gamlss2/vignettes/gamlss2.html):
-  Introduction to the package and guide to the available vignettes.
 * [First Steps](https://gamlss-dev.github.io/gamlss2/vignettes/firststeps.html):
   Basic workflow.
 * [Prediction and Uncertainty](https://gamlss-dev.github.io/gamlss2/vignettes/prediction.html):

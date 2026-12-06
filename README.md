@@ -62,8 +62,6 @@ The package is available under the [General Public License version
 
 ## Vignettes
 
-- [Overview](https://gamlss-dev.github.io/gamlss2/vignettes/gamlss2.html):
-  Introduction to the package and guide to the available vignettes.
 - [First
   Steps](https://gamlss-dev.github.io/gamlss2/vignettes/firststeps.html):
   Basic workflow.

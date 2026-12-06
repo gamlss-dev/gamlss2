@@ -3674,9 +3674,7 @@ MN <- function(k)
     links  = links,
 
     valid_response = function(x) {
-      if(!is.factor(x))
-        stop("the response must be a factor!")
-      if(nlevels(x) != k)
+      if(length(unique(x)) != k)
         stop("number of levels of the response and argument k differ in MN()!")
       TRUE
     },

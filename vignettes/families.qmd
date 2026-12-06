@@ -267,14 +267,14 @@ gamma2_base <- function(d) {
   Gamma(shape = 1 / d$sigma^2, rate = 1 / (d$mu * d$sigma^2))
 }
 
-pdf.Gamma2 <- function(d, x, log = FALSE, elementwise = FALSE, ...) {
-  dgamma(x, shape = 1 / d$sigma^2,
-         rate = 1 / (d$mu * d$sigma^2), log = log)
+pdf.Gamma2 <- function(d, x, log = FALSE, elementwise = NULL, ...) {
+  d <- gamma2_base(d)
+  if(log) log_pdf(d, x, elementwise = elementwise, ...) else
+    pdf(d, x, elementwise = elementwise, ...)
 }
 
-log_pdf.Gamma2 <- function(d, x, elementwise = FALSE, ...) {
-  dgamma(x, shape = 1 / d$sigma^2,
-         rate = 1 / (d$mu * d$sigma^2), log = TRUE)
+log_pdf.Gamma2 <- function(d, x, elementwise = NULL, ...) {
+  log_pdf(gamma2_base(d), x, elementwise = elementwise, ...)
 }
 
 cdf.Gamma2 <- function(d, x, ...) {

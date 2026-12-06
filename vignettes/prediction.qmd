@@ -51,7 +51,7 @@ m <- gamlss2( Ozone ~ s(Temp) + s(Wind) | s(Temp),
 )
 ```
 
-The Gamma family `GA` has two parameters: `mu`, the conditional mean, and
+The Gamma(R) distribution has two parameters: `mu`, the conditional mean, and
 `sigma`, the conditional coefficient of variation. Both use a log link.
 The first right-hand side models `mu`; the second models `sigma`. Thus,
 temperature can change both the mean and relative spread of ozone, while
@@ -149,7 +149,7 @@ scale. For example, the following returns only `sigma`.
 predict(m, newdata = weather, parameter = "sigma")
 ```
 
-For `GA`, `mu` is the mean, so `parameter = "mu"`, `type = "response"`, and
+For `GammaR`, `mu` is the mean, so `parameter = "mu"`, `type = "response"`, and
 `mean(d)` agree. This is family-specific: `mu` need not be the response mean
 in other families. Omitting `newdata` gives predictions for the fitted data.
 
@@ -319,7 +319,8 @@ We now predict for the held-out days using each day's own temperature and
 wind speed, and check how often ozone falls inside its prediction interval.
 
 ```{r}
-pt <- quantile(m, newdata = test, probs = c(0.025, 0.975))
+d <- predict(m, newdata = test)
+pt <- quantile(d, probs = c(0.025, 0.975))
 inside <- test$Ozone >= pt[, 1] & test$Ozone <= pt[, 2]
 
 data.frame(

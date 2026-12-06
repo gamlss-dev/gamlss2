@@ -1,107 +1,3 @@
-wald_information_legacy <- function(object)
-{
-  if(inherits(object, "bamlss2"))
-    stop("Wald intervals require an ML fit; use FUN for posterior intervals.")
-  if(isTRUE(object$control$ridge))
-    stop("Wald intervals do not yet support automatically selected linear ridge penalties.")
-  if(is.null(object$y) || is.null(object$fitted.values))
-    stop("Wald intervals require a fit retaining y and fitted values (light = FALSE, y = TRUE).")
-
-  family <- object$family
-  parameters <- family$names
-  eta <- as.list(object$fitted.values[parameters])
-  n <- length(eta[[1L]])
-  y <- object$y
-  X <- model.matrix(object)
-  blocks <- designs <- indices <- setNames(vector("list", length(parameters)), parameters)
-  penalties <- list()
-  dimension <- 0L
-  for(j in parameters) {
-    fixed <- object$control$fixed[[j]]
-    fixed <- length(fixed) == 1L && !is.na(fixed) && as.logical(fixed)
-    add_block <- function(B, beta, label = NULL, S = NULL, lambda = NULL) {
-      if(anyNA(beta) || any(!is.finite(beta)))
-        stop("Wald intervals require estimable, finite coefficients; parameter '", j, "'.")
-      if(!is.matrix(B) || nrow(B) != n || ncol(B) != length(beta) ||
-          any(!is.finite(B)))
-        stop("Invalid prediction design for parameter '", j, "'.")
-      ind <- if(fixed) integer() else dimension + seq_along(beta)
-      blocks[[j]][[length(blocks[[j]]) + 1L]] <<- list(
-        label = label, names = names(beta), index = ind, size = length(beta))
-      if(!fixed) {
-        dimension <<- dimension + length(beta)
-        designs[[j]] <<- cbind(designs[[j]], B)
-        indices[[j]] <<- c(indices[[j]], ind)
-        if(length(S)) {
-          if(!is.list(S)) S <- list(S)
-          if(is.null(lambda) || !length(lambda))
-            stop("Missing fitted smoothing parameters for term '", label, "'.")
-          lambda <- rep(lambda, length.out = length(S))
-          P <- matrix(0, length(beta), length(beta))
-          for(k in seq_along(S)) {
-            if(!identical(dim(S[[k]]), dim(P)) || !is.finite(lambda[k]))
-              stop("Invalid smoothing penalty for term '", label, "'.")
-            P <- P + lambda[k] * S[[k]]
-          }
-          penalties[[length(penalties) + 1L]] <<- list(index = ind, P = P)
-        }
-      }
-    }
-    beta <- object$coefficients[[j]]
-    if(length(beta)) add_block(X[, names(beta), drop = FALSE], beta)
-    for(term in names(object$fitted.specials[[j]])) {
-      fitted <- object$fitted.specials[[j]][[term]]
-      smooth <- object$specials[[term]]
-      if(!inherits(smooth, "mgcv.smooth") || !is.null(smooth$special.wfit))
-        stop("Wald intervals currently support linear terms and standard mgcv smooths; unsupported term '", term, "'.")
-      if(isTRUE(object$control$termselect) || isTRUE(smooth$control$termselect))
-        stop("Wald intervals do not yet support adaptive term-selection penalties.")
-      B <- smooth$X
-      if(!is.null(smooth$binning))
-        B <- B[smooth$binning$match.index, , drop = FALSE]
-      add_block(B, fitted$coefficients, term, smooth[["S", exact = TRUE]], fitted$lambdas)
-    }
-  }
-
-  H <- matrix(0, dimension, dimension)
-  weights <- object$weights
-  if(is.null(weights)) weights <- rep(1, n)
-  if(length(weights) != n || any(!is.finite(weights)) || any(weights < 0))
-    stop("Wald intervals require finite, nonnegative observation weights.")
-  active <- parameters[lengths(indices) > 0L]
-  step <- .Machine$double.eps^(1/3)
-  for(b in active) {
-    h <- step * pmax(1, abs(eta[[b]]))
-    upper <- lower <- eta
-    upper[[b]] <- eta[[b]] + h
-    lower[[b]] <- eta[[b]] - h
-    upper <- family$map2par(upper)
-    lower <- family$map2par(lower)
-    for(a in active) {
-      score <- family$score[[a]]
-      if(!is.function(score)) stop("Missing linked score for parameter '", a, "'.")
-      su <- as.numeric(score(par = upper, y = y))
-      sl <- as.numeric(score(par = lower, y = y))
-      if(length(su) != n || length(sl) != n)
-        stop("Wald intervals require one score per observation.")
-      curvature <- -(su - sl) / (2 * h)
-      curvature[weights == 0] <- 0
-      curvature <- curvature * weights
-      if(any(!is.finite(curvature)))
-        stop("Non-finite score curvature; analytical Wald intervals are unavailable.")
-      H[indices[[a]], indices[[b]]] <- crossprod(designs[[a]], designs[[b]] * curvature)
-    }
-  }
-  H <- (H + t(H)) / 2
-  for(penalty in penalties)
-    H[penalty$index, penalty$index] <- H[penalty$index, penalty$index] + penalty$P
-  R <- if(dimension) tryCatch(chol(H), error = function(e) NULL) else H
-  if(is.null(R))
-    stop("The joint information matrix is not positive definite; Wald intervals are unavailable. Check convergence/identifiability or use the existing simulation method.")
-  structure(list(object = object, R = R, blocks = blocks, indices = indices),
-    class = "gamlss2.interval.cache")
-}
-
 wald_information <- function(object, unconditional = FALSE, sandwich = FALSE)
 {
   if(inherits(object, "bamlss2"))
@@ -264,11 +160,13 @@ predict_wald <- function(object, parameter, newdata, type, terms, drop, dots,
       sj[] <- sqrt(wald_variance(A, cache$information))
       if(type == "parameter") {
         link <- family$links[[target]]
+        if(is.function(link)) link <- make.link2(link)
+        link.name <- if(inherits(link, "link-glm")) link$name else link
         others <- setdiff(parameters, target)
         separable <- all(vapply(others, function(j)
           all(derivatives[[target]][[j]] == 0), logical(1L)))
-        if(is.character(link) && length(link) == 1L &&
-            link %in% c("identity", "log", "logit", "probit", "cloglog", "cauchit") && separable) {
+        if(is.character(link.name) && length(link.name) == 1L &&
+            link.name %in% c("identity", "log", "logit", "probit", "cloglog", "cauchit") && isTRUE(separable)) {
           link <- make.link2(link)
           if(isTRUE(all.equal(as.numeric(link$linkinv(eta[[target]])),
               as.numeric(values), tolerance = 1e-12))) {

@@ -61,7 +61,8 @@ f <- dist ~ s(speed) | s(speed)
 
 ## specify fitting controls
 ctrl <- gamlss2_control(trace = FALSE, maxit = c(50, 100))
-m <- gamlss2(f, data = cars, family = GA, control = ctrl)
+m <- gamlss2(f, data = cars, family = Gamma, control = ctrl)
+summary(m)
 }}
 
 \keyword{models}

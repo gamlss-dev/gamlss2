@@ -100,12 +100,14 @@ plot(m)
 ## plot residual diagnostics
 plot(m, which = "resid")
 
-## predict quantiles
-p <- quantile(m, probs = seq(0.05, 0.95, by = 0.05))
+## predict distributions and corresponding quantiles
+d$dist <- predict(m)
+d$q <- quantile(d$dist, seq(0.05, 0.95, by = 0.05))
+head(d, 3)
 
 ## plot
-plot(d, pch = 19, col = adjustcolor(1, 0.3))
-matlines(d$x, p, lty = 1, col = 4, lwd = 2)
+plot(y ~ x, data = d, pch = 19, col = adjustcolor(1, 0.3))
+matlines(d$x, d$q, lty = 1, col = 4, lwd = 2)
 }
 
 \keyword{regression}

@@ -700,7 +700,7 @@ f_lnorm <- transform_family(
   inverse = log,
   log_jacobian = function(y) -log(y),
   support = c(0, Inf),
-  valid.response = function(y) {
+  valid_response = function(y) {
     is.na(y) | (is.finite(y) & y > 0)
   },
   name = "Lognormal"

@@ -112,11 +112,11 @@ air$Tc <- cut(air$Temp, breaks = seq(50, 100, by = 10),
 air$Wc <- cut(air$Wind, breaks = seq(2, 22, by = 4),
   include.lowest = TRUE)
 
-## set up the model formula for a BCT model
-f <- Ozone ~ la(Tc,type=3) + la(Wc,type=3) | . | . | .
+## set up the model formula for a Gamma model
+f <- Ozone ~ la(Tc,type=3) + la(Wc,type=3) | .
 
 ## estimation
-m1 <- gamlss2(f, data = air, family = BCT)
+m1 <- gamlss2(f, data = air, family = Gamma)
 
 ## summary, shows the estimated degrees of freedom
 ## for each model term
@@ -144,11 +144,11 @@ plot_lasso(m1, which = "coefficients", term = 2,
 
 ## set names
 plot_lasso(m1, which = "coefficients", term = 2,
-  zoom = c(8, 7), names = c("A", "B", "C", "D"))
+  zoom = 25, names = c("A", "B", "C", "D"))
 
 ## set title
 plot_lasso(m1, which = "coefficients", term = 2,
-  zoom = c(8, 7), main = "Fused Lasso")
+  zoom = 25, main = "Fused Lasso")
 
 ## simulated example using the nominal fused lasso
 ## and a matrix as argument for la()
@@ -202,11 +202,13 @@ cb_sigma <- cb[grep("sigma.", names(cb))][-1]
 ## true positive rate
 tp <- mean(c(cb_mu[beta$mu > 0] > 0,
   cb_sigma[beta$sigma > 0] > 0))
+print(tp)
 
 ## false positive rate, needs threshold
 thres <- 0.01
 fp <- mean(c(abs(cb_mu[beta$mu == 0]) > thres,
   abs(cb_sigma[beta$sigma == 0]) > thres))
+print(fp)
 }
 }
 

@@ -104,14 +104,14 @@ f <- Ozone ~ Wind + Temp + Wind:Temp +
   ti(Wind) + ti(Temp) + ti(Wind, Temp) | .
 
 ## estimate a Gamma model using the stepwise algorithm
-m1 <- step_gamlss2(f, data = air, family = GA, K = 2)
+m1 <- step_gamlss2(f, data = air, family = Gamma, K = 2)
 
 ## always retain both linear main effects
-m2 <- step_gamlss2(f, data = air, family = GA, K = 2,
+m2 <- step_gamlss2(f, data = air, family = Gamma, K = 2,
   fixed = ~ Wind + Temp | .)
 
 ## same with
-## m <- gamlss2(f, data = air, family = NO,
+## m <- gamlss2(f, data = air, family = Gamma,
 ##   optimizer = stepwise, K = 2)
 
 ## show the new formula of selected model terms
@@ -130,7 +130,7 @@ plot(m1, which = "resid")
 plot(m1, which = "selection")
 
 ## use forward linear, replace and backward strategy
-m2 <- step_gamlss2(f, data = air, family = GA, K = 2,
+m2 <- step_gamlss2(f, data = air, family = Gamma, K = 2,
   strategy = c("forward.linear", "replace", "backward"))
 
 ## plot GAIC

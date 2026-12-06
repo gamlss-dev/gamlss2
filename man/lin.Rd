@@ -128,7 +128,7 @@ m1 <- gamlss2(
   Employed ~ lin(~ GNP.deflator + GNP + Unemployed +
     Armed.Forces + Population + Year),
   data = longley,
-  family = NO
+  family = Normal
 )
 
 ## fit the same model using a ridge-penalized block,
@@ -138,7 +138,7 @@ m2 <- gamlss2(
   Employed ~ ridge(~ GNP.deflator + GNP + Unemployed +
     Armed.Forces + Population + Year),
   data = longley,
-  family = NO
+  family = Normal
 )
 
 ## Compare model summaries.
@@ -160,7 +160,7 @@ m3 <- gamlss2(
     ridge(~ GNP.deflator + GNP + Unemployed +
       Armed.Forces + Population),
   data = longley,
-  family = NO, maxit = 100
+  family = Normal, maxit = 100
 )
 
 summary(m3)
@@ -169,7 +169,7 @@ summary(m3)
 m4 <- gamlss2(
   Employed ~ ridge(~ GNP + Unemployed + GNP:Unemployed),
   data = longley,
-  family = NO
+  family = Normal
 )
 
 specials(m4, parameter = "mu", elements = "coefficients")

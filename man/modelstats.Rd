@@ -67,14 +67,14 @@ data("HarzTraffic", package = "gamlss2")
 m1 <- gamlss2(
   bikes ~ s(yday, bs = "cc"),
   data = HarzTraffic,
-  family = NBI
+  family = NegativeBinomial
 )
 
 ## model with additional model term for sigma
 m2 <- gamlss2(
   bikes ~ s(yday, bs = "cc") | .,
   data = HarzTraffic,
-  family = NBI
+  family = NegativeBinomial
 )
 
 ## compare models

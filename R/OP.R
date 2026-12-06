@@ -355,7 +355,7 @@ OP <- function(k) {
     sum(fam$pdf(par, y, log = TRUE))
   }
 
-  fam$valid.response <- function(x) {
+  fam$valid_response <- function(x) {
     as_categories(x, "response")
     TRUE
   }

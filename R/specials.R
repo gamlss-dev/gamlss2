@@ -553,7 +553,8 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
     cache$bins <- if(control$binning) x$binning else NULL
     cache$sparse_index <- if(control$binning) x$sparse_index else NULL
   }
-  S <- diag(1e-05, ncol(x$X))
+  ridge <- if(isTRUE(control$.jr.mode)) 0 else 1e-05
+  S <- diag(ridge, ncol(x$X))
 
   if(!is.null(x$control)) {
     control[names(x$control)] <- x$control
@@ -709,7 +710,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       (iter[1L] > 0L || local.update)
 
   dr_setup <- function() {
-    dr.ridge <- if(local.update) 0 else 1e-05
+    dr.ridge <- if(local.update) 0 else ridge
     ## The metric and penalty determine T, d, h and M; the response only
     ## determines g. Crossproduct reuse alone is insufficient if S changes.
     cached <- if(is.environment(cache)) cache$dr else NULL
@@ -802,6 +803,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       }
     }
     finish_local <- function(rval) {
+      rval$ridge <- 0
       changed <- !is.null(previous.lambdas) &&
         length(previous.lambdas) == length(rval$lambdas) &&
         all(previous.lambdas > 0) &&
@@ -917,6 +919,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       stop("local REML requires a non-zero penalty matrix")
 
     finish_reml <- function(rval) {
+      rval$ridge <- 0
       changed <- !is.null(previous.lambdas) &&
         length(previous.lambdas) == length(rval$lambdas) &&
         all(previous.lambdas > 0) &&
@@ -1059,7 +1062,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
             gradient = score$rss * rss1 + score$edf * edf1)
         } else {
           if(use.native.wfit) {
-            state <- calc_smooth_wfit(XWX, XWz, x$S, l, 1e-05,
+            state <- calc_smooth_wfit(XWX, XWz, x$S, l, ridge,
               zWz, n, K, criterion.code,
               gradient = use.gradient && length(x$S) == 1L, state = TRUE)
           } else {
@@ -1227,7 +1230,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
           XWz = XWz,
           penalties = x$S,
           lambda = l,
-          ridge = 1e-05,
+          ridge = ridge,
           zWz = zWz,
           n = n,
           K = K,
@@ -1380,6 +1383,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
   rval$.rs_smoothing <- list("changed" = changed, "scored" = scored,
     "improved" = improved, "old" = old.criterion,
     "new" = new.criterion, "criterion" = control$criterion)
+  rval$ridge <- ridge
 
   ## Adaptive term selection changes the penalty during fitting. Retain only
   ## this otherwise unrecoverable final effective penalty.

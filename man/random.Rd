@@ -143,10 +143,11 @@ f <- as.factor(sample(1:k, size = n, replace = TRUE))
 ref <- rnorm(k, sd = 0.6)
 
 ## random effects only for sigma
-y <- rBCT(n, mu = 10, sigma = exp(-1 + ref[f]), tau = 10)
+d <- Normal(mu = 10, sigma = exp(-1 + ref[f]))
+y <- random(d, 1)
 
 ## estimate model
-m3 <- gamlss2(y ~ 1 | re(~ 1 | f), family = BCT)
+m3 <- gamlss2(y ~ 1 | re(~ 1 | f), family = Normal)
 
 ## extract fitted random effects
 cb <- coef(m3, full = TRUE)
@@ -159,3 +160,4 @@ abline(0, 1, lwd = 2, col = 4)
 
 \keyword{utilities}
 \keyword{regression}
+

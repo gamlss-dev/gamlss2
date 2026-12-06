@@ -339,10 +339,19 @@ gamlss2.formula <- function(formula, data, family = Normal,
   }
 
   ## Response sanity check.
-  if(!is.null(family$valid.response)) {
-    if(!family$valid.response(Y)) {
+  if(!is.null(family$valid_response)) {
+    if(!family$valid_response(Y)) {
       stop(paste0("please check the response, family '",
         family$family, "' validity check not passed!"))
+    }
+  }
+
+  ## Transform to numeric if response is factor.
+  if(inherits(Y, "factor")) {
+    if(nlevels(Y) == 2L) {
+      Y <- as.integer(Y) - 1L
+    } else {
+      Y <- as.integer(Y)
     }
   }
 
@@ -416,7 +425,7 @@ gamlss2.formula <- function(formula, data, family = Normal,
     }
     ## Basic effect grids use the fitted term-local covariance. Complete joint
     ## covariance is constructed only when explicitly requested later.
-    rval$results <- results(rval, data = mf, interval = "local")
+    rval$term_effects <- term_effects(rval, data = mf, interval = "local")
   } else {
     rval$fitted.values <- NULL
     rval$weights <- NULL

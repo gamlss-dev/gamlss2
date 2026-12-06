@@ -11,7 +11,7 @@
 }
 
 \usage{
-mixture_family(families = NO, k = NULL, reference = 1L,
+mixture_family(families = Normal, k = NULL, reference = 1L,
   prefix = "c", initialize = TRUE)
 }
 
@@ -137,7 +137,7 @@ data("faithful", package = "datasets")
 d <- faithful[order(faithful$eruptions), ]
 
 ## construct and estimate a two-normal mixture
-fam <- mixture_family(NO, k = 2)
+fam <- mixture_family(Normal, k = 2)
 
 ## fit mixture pdf
 fit_family(d$waiting, family = fam)
@@ -167,7 +167,8 @@ head(posterior)
 ## and show quantiles of the fitted distributions
 pc <- max.col(as.matrix(posterior))
 ccols <- c(2, 4)
-fq <- quantile(m)
+dist <- predict(m)
+fq <- quantile(dist)
 
 plot(
   waiting ~ eruptions,

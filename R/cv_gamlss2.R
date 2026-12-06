@@ -61,8 +61,7 @@ cv_gamlss2 <- function(..., data, folds = 5,
 }
 
 log_pdf_metric <- function(model, data) {
-  stopifnot(requireNamespace("distributions3"))
-  distributions3::log_pdf(model, newdata = data)
+  logLik(model, newdata = data)
 }
 
 rqres_metric <- function(model, data) {
@@ -70,7 +69,7 @@ rqres_metric <- function(model, data) {
 }
 
 mse_metric <- function(model, data) {
-  ym <- mean(model, newdata = data)
+  ym <- mean(predict(model, newdata = data))
   y <- data[[response_name(model)]]
   mean((y - ym)^2)
 }

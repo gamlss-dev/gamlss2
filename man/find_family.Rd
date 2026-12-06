@@ -19,12 +19,12 @@ available_families(type = c("continuous", "discrete"), families = NULL, ...)
 find_family(y, families = NULL, k = 2, verbose = TRUE, ...)
 
 ## fit distribution parameters
-fit_family(y, family = NO, plot = TRUE, ...)
+fit_family(y, family = Normal, plot = TRUE, ...)
 
 ## find gamlss2 model
 find_gamlss2(formula, families = NULL, k = 2,
   select = FALSE, verbose = TRUE, ...)
-}
+}  
 
 \arguments{
   \item{type}{Character, is the response continuous or discrete?}
@@ -79,16 +79,13 @@ ic <- find_family(airquality$Ozone)
 print(ic)
 
 ## fit parameters using the WEI family
-fit_family(airquality$Ozone, family = WEI)
+fit_family(airquality$Ozone, family = Weibull)
 
 ## count data,
 ## search best count model
 ic <- find_family(InsectSprays$count, k = 0,
   families = available_families(type = "discrete"))
 print(ic)
-
-## fit parameters using the ZANBI family
-fit_family(InsectSprays$count, family = ZANBI)
 
 ## search complete model
 ## m <- find_gamlss2(Ozone ~ s(Temp) + s(Wind) | . | . | .,

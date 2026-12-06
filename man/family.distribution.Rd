@@ -43,7 +43,7 @@ distributions3_family(
   expected = FALSE,
   create_distribution = "structure",
   type = NULL,
-  valid.response = NULL,
+  valid_response = NULL,
   initialize = NULL,
   ...
 )
@@ -96,7 +96,7 @@ of all parameters.}
 \item{type}{character. Specification of the type of distribution (\code{"continuous"}
 vs. \code{"discrete"}).}
 
-\item{valid.response}{function. A \code{function(x)} returning a logical indicating whether
+\item{valid_response}{function. A \code{function(x)} returning a logical indicating whether
 \code{x} is a valid response for the distribution.}
 
 \item{initialize}{list of functions. A named list with one \code{function(y, ...)}
@@ -109,14 +109,15 @@ Using \code{family} methods, it is possible to set up \code{\link{gamlss2.family
 objects based on \code{distribution} objects leveraging the \pkg{distributions3}
 infrastructure. The workhorse function is \code{distributions3_family} that defines
 all family elements using the standard \pkg{distributions3} generics. Additionally,
-dedicated methods for specific classes such as \code{GAMLSS} or \code{Normal} etc.
-define further family elements for which no standard generic functions are available
-(e.g., the \code{links} or \code{initialize} functions) and then call the 
-\code{distributions3_family} workhorse function.
+dedicated methods for specific classes such as \code{GAMLSS} define further family
+elements for which no standard generic functions are available (e.g., the \code{links} or
+\code{initialize} functions) and then call the \code{distributions3_family}
+workhorse function.
 
-For \code{Normal}, the default identity link for \code{mu} and log link for
-\code{sigma} use the compiled Fisher-scoring update of \code{\link{Gaussian}}.
-Other links, including user-supplied link objects, retain the generic derivative
+The \code{StudentsT} method models the degrees of freedom \code{df}, using a
+log link and an initial value of 10 by default.
+
+All links, including user-supplied link objects, retain the generic derivative
 path. Explicitly supplying any of \code{score}, \code{hessian}, \code{update}, or
 \code{expected} also retains the generic path and its requested settings.
 }

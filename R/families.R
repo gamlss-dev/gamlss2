@@ -132,7 +132,7 @@ make.link2 <- function(link)
 }
 
 ## Helper function.
-"c.link-gamlss2" <- function(...) {
+`c.link-gamlss2` <- function(...) {
   return(list(...))
 }
 
@@ -583,7 +583,7 @@ tF <- function(x, ...)
     support = support_fun
   )
   names(rval$links) <- nx
-  rval$valid.response <- x$y.valid
+  rval$valid_response <- x$y.valid
   rval$initialize <- initialize
   rval$type <- tolower(x$type)
 
@@ -685,52 +685,6 @@ tF <- function(x, ...)
   rval <- complete_family_random(rval)
   class(rval) <- "gamlss2.family"
   rval
-}
-
-## Factory for numerically approximated score functions.
-make_numeric_score <- function(parameter, pdf, linkfun, linkinv,
-  step = .Machine$double.eps^(1/3))
-{
-  force(parameter)
-  force(pdf)
-  force(linkfun)
-  force(linkinv)
-  force(step)
-
-  function(par, y, ...) {
-    eta <- linkfun(par[[parameter]])
-
-    par[[parameter]] <- linkinv(eta + step)
-    upper <- pdf(par = par, y = y, log = TRUE)
-
-    par[[parameter]] <- linkinv(eta - step)
-    lower <- pdf(par = par, y = y, log = TRUE)
-
-    (upper - lower) / (2 * step)
-  }
-}
-
-## Factory for numerically approximated negative Hessian functions.
-make_numeric_hessian <- function(parameter, score, linkfun, linkinv,
-  step = .Machine$double.eps^(1/3))
-{
-  force(parameter)
-  force(score)
-  force(linkfun)
-  force(linkinv)
-  force(step)
-
-  function(par, y, ...) {
-    eta <- linkfun(par[[parameter]])
-
-    par[[parameter]] <- linkinv(eta + step)
-    upper <- score(par = par, y = y, ...)
-
-    par[[parameter]] <- linkinv(eta - step)
-    lower <- score(par = par, y = y, ...)
-
-    -(upper - lower) / (2 * step)
-  }
 }
 
 ## Factory for joint numerical score and negative Hessian updates.
@@ -2343,30 +2297,38 @@ complete_family_random <- function(family)
   family
 }
 
-## Complete a family object, e.g.,
-## if derivatives are not supplied they
-## will be approximated numerically.
-complete_family <- function(family, .links = NULL)
-{
-  if(!is.null(attr(family, "family"))) { ## FIXME: only do this for specific classes?
-    family <- attr(family, "family")
+## complete a family object, e.g., adding numerical approximations if
+## certain elements (score, hessian, etc.) are not provided
+complete_family <- function(family, .links = NULL) {
+
+  ## process family in steps (as needed)
+  ## - extract attribute (FIXME: only do this for specific classes?)
+  ## - turn character into function
+  ## - evaluate function
+  ## - turn distributions3/gamlss.family into gamlss2_family  
+  if (!is.null(attr(family, "family"))) {
+    if (inherits(family, "GAMLSS2")) {
+      family <- attr(family, "family")
+    }
   }
 
-  if(is.character(family)) {
-    family <- get(family)
-  }
-    
+  ## character to function  
+  if (is.character(family)) family <- get(family)
+
+  ## evaluate function
   family_constructor <- NULL
-  if(is.function(family)) {
+  if (is.function(family)) {
     family_constructor <- family
     family <- family()
   }
 
-  if(inherits(family, "distribution")) {
-    family <- family(family, links = .links)
-  }
+  ## turn distributions3 into family
+  if (inherits(family, "distribution")) family <- family(family, links = .links)
 
-  if(inherits(family, "gamlss.family")) {
+  ## turn gamlss.family into family
+  ## FIXME: avoid tF() and instead use:
+  ## if (inherits(family, "gamlss.family")) family <- family(family) 
+  if (inherits(family, "gamlss.family")) {
     ## The generated family functions are costly to byte-compile. Cache only
     ## zero-argument constructors bound under their family name in a locked
     ## package namespace, user closures and modified family objects must retain
@@ -2404,52 +2366,57 @@ complete_family <- function(family, .links = NULL)
     return(family)
   }
 
-  if(is.null(family$family)) {
-    family$family <- "NA"
-  }
+  if (is.null(family$valid_response))
+    family$valid_response <- family$valid.response
 
-  if(!is.null(family[["d"]])) {
-    family[["pdf"]] <- family[["d"]]
-  }
-  if(!is.null(family[["p"]])) {
-    family[["cdf"]] <- family[["p"]]
-  }
-  if(!is.null(family[["q"]])) {
-    family[["quantile"]] <- family[["q"]]
-  }
-  if(!is.null(family[["r"]])) {
-    family[["random"]] <- family[["r"]]
-  }
+  ## make sure family label exists
+  if (is.null(family$family)) family$family <- "NA"
+
+  ## map old-style d/p/q/r functions to distributions3-style pdf/cdf/quantile/random
+  if (!is.null(family[["d"]])) family[["pdf"]]      <- family[["d"]]
+  if (!is.null(family[["p"]])) family[["cdf"]]      <- family[["p"]]
+  if (!is.null(family[["q"]])) family[["quantile"]] <- family[["q"]]
+  if (!is.null(family[["r"]])) family[["random"]]   <- family[["r"]]
   family[c("d", "p", "q", "r")] <- NULL
 
-  family <- complete_family_support(family)
+  ## family must provide at least:
+  ## $family (character label for the family)
+  ## $names (character label for all parameters)
+  ## $pdf (pdf and log-pdf function)
+  if (is.null(family$family) || !is.character(family$family)) {
+    stop("'family$family' must provide a character label for the family")
+  }
+  if (is.null(family$names) || !is.character(family$names)) {
+    stop("'family$names' must provide a character vector of parameter names for the family")
+  }
+  if (is.null(family$pdf) || !is.function(family$pdf)) {
+    stop("'family$pdf' must provide a function for computing the pdf and log-pdf")
+  }
 
-  if(is.null(family$pdf))
-    stop("the family needs a $pdf() function!")
-
+  ## complete cdf/quantile/random/moments/support based on pdf (if necessary)
   family <- complete_family_cdf(family)
   family <- complete_family_quantile(family)
   family <- complete_family_moments(family)
   family <- complete_family_random(family)
+  family <- complete_family_support(family)
 
-  use_numeric_update <-
-    is.null(family[["update"]]) &&
-    is.null(family[["score"]]) &&
-    is.null(family[["hessian"]]) &&
-    is.null(family[["hess"]])
-
-  if(is.null(family$log_likelihood)) {
+  ## set up log-likelihood function based on pdf (with catching edge cases)
+  if (is.null(family$log_likelihood)) {
     family$log_likelihood <- function(par, y, ...) {
-      sum(family$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
+      logdens <- try(family$pdf(par = par, y = y, log = TRUE, ...), silent = TRUE)
+      if (inherits(logdens, "try-error")) {
+        warning("problems evaluating the log-density of the model, set log-likelihood to -Inf")
+        return(-Inf)
+      }
+      if (any(i <- !is.finite(logdens))) logdens[i] <- -100
+      return(sum(logdens, na.rm = TRUE))
     }
-    family["logLik"] <- NULL
+    family[["logLik"]] <- NULL
   }
 
-  if(!is.list(family$links))
-    family$links <- as.list(family$links)
-  if(is.null(names(family$links)))
-    names(family$links) <- family$names
-
+  ## FIXME: keep list of links rather than only linkinv/linkfun/mu.eta
+  if (!is.list(family$links)) family$links <- as.list(family$links)
+  if (is.null(names(family$links))) names(family$links) <- family$names
   linkinv <- linkfun <- mu.eta <- list()
   for(j in family$names) {
     link <- make.link2(family$links[[j]])
@@ -2457,7 +2424,13 @@ complete_family <- function(family, .links = NULL)
     linkfun[[j]] <- link$linkfun
     mu.eta[[j]] <- link$mu.eta
   }
+  if(is.null(family$mu.eta)) family$mu.eta <- mu.eta
 
+  use_numeric_update <-
+    is.null(family[["update"]]) &&
+    is.null(family[["score"]]) &&
+    is.null(family[["hessian"]]) &&
+    is.null(family[["hess"]])
   if(use_numeric_update) {
     family$update <- make_numeric_update(
       pdf = family$pdf,
@@ -2465,6 +2438,7 @@ complete_family <- function(family, .links = NULL)
     )
   }
 
+  ## apply inverse link function to list of predictors
   if(is.null(family$map2par)) {
     family$map2par <- function(eta) {
       for(j in names(eta)) {
@@ -2483,103 +2457,85 @@ complete_family <- function(family, .links = NULL)
     }
   }
 
-  if(is.null(family$mu.eta)) {
-    family$mu.eta <- mu.eta
+  ## default mean function assumes that the first parameter is the mean
+  ## FIXME: use numerical integration instead?
+  if(is.null(family$mean)) family$mean <- function(par) { par[[1L]] }
+
+  ## retain and reuse old-style list of score/hessian functions if provided
+  if (!is.null(family[["score"]]) && is.list(family[["score"]])) {
+    family[["score_functions"]] <- family[["score"]]
+    family[["score"]] <- NULL
   }
-
-  if(is.null(family$mean)) {
-    family$mean <- function(par) { par[[1]] }
-  }
-
-  if(is.null(family$log_likelihood)) {
-    if(!is.null(family$pdf)) {
-      family$log_likelihood <- function(par, y, ...) {
-        logdens <- try(family$pdf(par = par, y = y, log = TRUE), silent = TRUE)
-        if(inherits(logdens, "try-error")) {
-          warning("problems evaluating the log-density of the model, set log-likelihood to -Inf")
-          return(-Inf)
-        }
-#        if(any(is.na(logdens))) {
-#          warning("NA log-density values!")
-#        }
-        if(any(i <- !is.finite(logdens))) {
-          ## warning("non finite log-density values, set to -100!")
-          logdens[i] <- -100
-        }
-        return(sum(logdens, na.rm = TRUE))
-      }
-    } else {
-      stop("the family object does not have a $pdf() function!")
-    }
-  }
-
-  err01 <- .Machine$double.eps^(1/3)
-  err11 <- .Machine$double.eps^(1/4)
-
-  if(is.null(family$score) && !is.null(family$pdf))
-    family$score <- list()
-  for(parameter in family$names) {
-    if(is.null(family$score[[parameter]]) && !is.null(family$pdf)) {
-      family$score[[parameter]] <- make_numeric_score(
-        parameter = parameter,
-        pdf = family$pdf,
-        linkfun = linkfun[[parameter]],
-        linkinv = linkinv[[parameter]],
-        step = err01
-      )
-      attr(family$score[[parameter]], "dnum") <- TRUE
-    }
-  }
-
-  if(is.null(family[["hessian"]]) && !is.null(family[["hess"]])) {
+  if (is.null(family[["hessian"]]) && is.list(family[["hess"]])) { ## for bamlss families
     family[["hessian"]] <- family[["hess"]]
     family[["hess"]] <- NULL
   }
-
-  if(is.null(family$hessian) && !is.null(family$pdf))
-    family$hessian <- list()
-  for(parameter in family$names) {
-    if(is.null(family$hessian[[parameter]]) && !is.null(family$pdf)) {
-      score <- family$score[[parameter]]
-      step <- if(isTRUE(attr(score, "dnum"))) err11 else err01
-      family$hessian[[parameter]] <- make_numeric_hessian(
-        parameter = parameter,
-        score = score,
-        linkfun = linkfun[[parameter]],
-        linkinv = linkinv[[parameter]],
-        step = step
-      )
-    }
+  if (!is.null(family[["hessian"]]) && is.list(family[["hessian"]])) {
+    family[["hessian_functions"]] <- family[["hessian"]]
+    family[["hessian"]] <- NULL
   }
-  for(i in seq_along(family$names)) {
-    for(j in seq_along(family$names)) {
-      if(i < j) {
-        hij <- paste0(family$names[i], ":", family$names[j])
-        if(is.null(family$hessian[[hij]])) {
-          ni <- family$names[i]
-          nj <- family$names[j]
 
-          family$hessian[[hij]] <- make_numeric_hessian(
-            parameter = ni,
-            score = family$score[[nj]],
-            linkfun = linkfun[[ni]],
-            linkinv = linkinv[[ni]],
-            step = err01
-          )
-        }
-        hji <- paste0(family$names[j], ":", family$names[i])
-        if(is.null(family$hessian[[hji]]))
-          family$hessian[[hji]] <- family$hessian[[hij]]
+  ## set up score function, either numeric (via family$pdf) or from score_functions
+  if(is.null(family[["score"]]) && !is.null(family[["pdf"]])) {
+    ## computing one individual score for a certain parameter name (par)
+    ## at distribution parameters (d) and response (x)
+    scr <- function(par, d, x, ...) {
+      if (is.function(scrfun <- family$score_functions[[par]])) {
+        scrfun(d, x, ...)
+      } else {
+        eps <- .Machine$double.eps^(1/3)
+        eta <- linkfun[[par]](d[[par]])
+        upper <- lower <- unclass(d)
+        upper[[par]] <- linkinv[[par]](eta + eps)
+        lower[[par]] <- linkinv[[par]](eta - eps)
+        (family$pdf(par = upper, y = x, log = TRUE) - family$pdf(par = lower, y = x, log = TRUE)) / (2 * eps)
       }
     }
+
+    ## apply scr() function for all requested parameter combinations
+    family[["score"]] <- function(par, y, which, ...) {
+      which <- get_deriv_names(family$names, which = which, expand = FALSE)
+      apply_deriv(structure(par, class = "distribution"), y, FUN = scr,
+        which = which, drop = TRUE, check = FALSE)
+    }
   }
 
-  if(is.null(family$type)) {
-    family$type <- "continuous"
+  ## set up hessian function, either numeric (via family$pdf) or from hessian_functions
+  if(is.null(family[["hessian"]]) && !is.null(family[["pdf"]])) {
+    ## computing one individual Hessian for a certain parameter name (par)
+    ## at distribution parameters (d) and response (x)
+    hess <- function(par, d, x, ...) {
+      if (is.function(hessfun <- family$score_functions[[par]])) {
+        hessfun(d, x, ...)
+      } else {
+        eps <- .Machine$double.eps^(1/4) ## FIXME: currently 1/4 hard-coded, use 1/3 if family$score is analytic
+
+        par <- strsplit(par, ":", fixed = TRUE)[[1L]]
+        par <- rep_len(par, 2L)
+        p1 <- par[1L]
+        p2 <- par[2L]
+
+        eta <- linkfun[[p2]](d[[p2]])
+        upper <- lower <- unclass(d)
+        upper[[p2]] <- linkinv[[p2]](eta + eps)
+        lower[[p2]] <- linkinv[[p2]](eta - eps)
+        (family$score(par = upper, y = x, which = p1) - family$score(par = lower, y = x, which = p1)) / (2 * eps)
+      }
+    }
+
+    ## apply hess() function for all requested parameter combinations
+    family[["hessian"]] <- function(par, y, which, ...) {
+      which <- get_deriv_names(family$names, which = which, expand = TRUE)
+      apply_deriv(structure(par, class = "distribution"), y, FUN = hess,
+        which = which, drop = TRUE, check = FALSE)
+    }
   }
 
+  ## if data type is unknown, process like continuous
+  if(is.null(family$type)) family$type <- "continuous"
+
+  ## return classed object
   class(family) <- "gamlss2.family"
-
   return(family)
 }
 
@@ -2641,7 +2597,7 @@ print.gamlss2.family <- function(x, full = TRUE, ...)
   return(invisible(x))
 }
 
-## Some example families.
+## some example families (currently unexported)
 Gaussian <- function(...)
 {
   links <- c(mu = "identity", sigma = "log")
@@ -2687,19 +2643,12 @@ Gaussian <- function(...)
     "variance"  = function(par) par$sigma^2,
     "skewness" = function(par) { rep(0, length(par$mu)) },
     "kurtosis" = function(par) { rep(3, length(par$mu)) },
-    "valid.response" = function(x) {
+    "valid_response" = function(x) {
       if(is.factor(x) | is.character(x))
         stop("the response should be numeric!")
       return(TRUE)
     }
   )
-
-#  rval$update <- function(par, y, eta, which) {
-#    score <- deriv_checks(rval$score[[which]](par = par, y = y, id = which), is.weight = FALSE)
-#    hessian <- deriv_checks(rval$hessian[[which]](par = par, y = y, id = which), is.weight = TRUE)
-#    z <- eta + 1 / hessian * score
-#    return(list("eta" = z, "weights" = hessian))
-#  }
 
   rval$update <- update_Gaussian
   rval$type <- "continuous"
@@ -2784,7 +2733,7 @@ Weibull <- function(...)
         return(-(a + b))
       }
     ),
-    "valid.response" = function(x) {
+    "valid_response" = function(x) {
       if(!inherits(x, "Surv"))
         stop("the response should be a survival object!")
       return(TRUE)
@@ -3114,6 +3063,11 @@ OL <- function(k) {
 
   ## Derivatives of the observed category probability on the predictor scale.
   compute_derivatives <- function(par, y, which, which2 = which) {
+    if (grepl(":", which, fixed = TRUE)) {
+      which  <- strsplit(which, ":", fixed = TRUE)[[1L]]
+      which2 <- which[2L]
+      which  <- which[1L]
+    }
     comps <- compute_components(par, n = length(y))
     n <- nrow(comps$probs)
     if(length(y) == 1L && n > 1L)
@@ -3227,35 +3181,8 @@ OL <- function(k) {
   )
 
   ## Analytic scores and negative Hessians, including cross derivatives.
-  fam$score <- fam$hessian <- list()
-  for(i in seq_along(par_names)) {
-    parameter <- par_names[i]
-    fam$score[[parameter]] <- local({
-      parameter <- par_names[i]
-      function(par, y, ...) {
-        compute_derivatives(par, y, parameter)$score
-      }
-    })
-    fam$hessian[[parameter]] <- local({
-      parameter <- par_names[i]
-      function(par, y, ...) {
-        compute_derivatives(par, y, parameter)$hessian
-      }
-    })
-    if(i < length(par_names)) {
-      for(j in seq.int(i + 1L, length(par_names))) {
-        cross <- paste0(parameter, ":", par_names[j])
-        fam$hessian[[cross]] <- local({
-          parameter1 <- par_names[i]
-          parameter2 <- par_names[j]
-          function(par, y, ...) {
-            compute_derivatives(par, y, parameter1, parameter2)$hessian
-          }
-        })
-        fam$hessian[[paste0(par_names[j], ":", parameter)]] <- fam$hessian[[cross]]
-      }
-    }
-  }
+  fam$score <- function(par, y, which, ...) compute_derivatives(par, y, which = which)$score
+  fam$hessian <- function(par, y, which, ...) compute_derivatives(par, y, which = which)$hessian
 
   ## Compute working response and weights with one probability calculation.
   fam$update <- function(par, y, eta, which, ...) {
@@ -3346,7 +3273,7 @@ OL <- function(k) {
     sum(fam$pdf(par, y, log = TRUE))
   }
 
-  fam$valid.response <- function(x) {
+  fam$valid_response <- function(x) {
     as_categories(x, "response")
     TRUE
   }
@@ -3710,7 +3637,7 @@ Kumaraswamy <- KS <- function(a.link = shiftlog, b.link = shiftlog, ...) {
       mode
     },
 
-    "valid.response" = function(x) {
+    "valid_response" = function(x) {
       if(!is.numeric(x))
         stop("the response must be numeric.")
       if(!length(x) || anyNA(x) || any(!is.finite(x)) ||
@@ -3732,118 +3659,6 @@ LKS <- function(a.link = shiftlog, b.link = shiftlog, ...) {
   Kumaraswamy(a.link = a.link, b.link = b.link, ...)
 }
 
-discretize <- function(family = NO) {
-  if(is.function(family))
-    family <- family()
-
-  if(inherits(family, "gamlss.family"))
-    family <- tF(family)
-
-  fam <- list(
-    "family" = paste("discretized", family$family),
-    "names" = family$names,
-    "links" = family$links,
-    "valid.response" = function(x) {
-      if(is.factor(x))
-        return(FALSE)
-      if(!(ok <- all(x >= 0)))
-        stop("response values smaller than 0 not allowed!", call. = FALSE)
-      ok
-    }
-  )
-
-  fam$pdf <- function(par, y, log = FALSE, ...) {
-    n <- length(y)
-
-    par <- lapply(par, function(x) rep(x, length.out = n))
-    par <- as.data.frame(par)
-
-    F0 <- family$cdf(par = par, y = rep(0, n), ...)
-    S0 <- 1 - F0
-
-    d <- family$cdf(par = par, y = y + 1, ...) - family$cdf(par = par, y = y, ...)
-    d <- d / S0
-
-    if(log)
-      d <- log(d)
-
-    d
-  }
-
-  fam$cdf <- function(par, y, log = FALSE, ...) {
-    par <- as.data.frame(par)
-
-    np <- nrow(par)
-    ny <- length(y)
-    n <- max(ny, np)
-
-    y <- rep(y, length.out = n)
-
-    par <- lapply(par, function(x) rep(x, length.out = n))
-    par <- as.data.frame(par)
-
-    yy <- floor(y)
-    yy[yy < 0] <- -1
-
-    F0 <- family$cdf(par = par, y = rep(0, n), ...)
-    S0 <- 1 - F0
-
-    p <- numeric(n)
-
-    ii <- yy >= 0
-    p[ii] <- (
-      family$cdf(par = par[ii, , drop = FALSE], y = yy[ii] + 1, ...) -
-        F0[ii]
-    ) / S0[ii]
-
-    p <- pmin(pmax(p, 0), 1)
-
-    if(log)
-      p <- log(p)
-
-    p
-  }
-
-  fam$quantile <- function(par, p, ...) {
-    par <- as.data.frame(par)
-
-    np <- nrow(par)
-    n <- max(length(p), np)
-
-    p <- rep(p, length.out = n)
-
-    par <- lapply(par, function(x) rep(x, length.out = n))
-    par <- as.data.frame(par)
-
-    if(any(is.na(p)))
-      stop("p must not contain NA.", call. = FALSE)
-
-    if(any(p < 0 | p > 1))
-      stop("p must be in [0, 1].", call. = FALSE)
-
-    F0 <- family$cdf(par = par, y = rep(0, n), ...)
-    S0 <- 1 - F0
-
-    pp <- F0 + p * S0
-
-    pp[pp <= 0] <- 0
-    pp[pp >= 1] <- 1
-
-    qc <- family$quantile(par, pp, ...)
-
-    q <- ceiling(qc) - 1
-
-    q[p <= 0] <- 0
-    q[q < 0] <- 0
-
-    q
-  }
-
-  fam$type <- "discrete"
-  class(fam) <- "gamlss2.family"
-
-  fam
-}
 
 MN <- function(k)
 {
@@ -3858,7 +3673,7 @@ MN <- function(k)
     names  = pn,
     links  = links,
 
-    valid.response = function(x) {
+    valid_response = function(x) {
       if(!is.factor(x))
         stop("the response must be a factor!")
       if(nlevels(x) != k)
@@ -3889,51 +3704,26 @@ MN <- function(k)
     type = "discrete"
   )
 
-  rval$score <- setNames(vector("list", k - 1), pn)
-  for(j in seq_len(k - 1)) {
-    id <- pn[j]
-    rval$score[[id]] <- local({
-      jj <- j
-      idd <- id
-      function(par, y, ...) {
-        y_int <- as.integer(y)
-        w <- do.call("cbind", par)
-        denom <- 1 + rowSums(w)
-        p_j <- par[[idd]] / denom
-        as.numeric(y_int == (jj + 1L)) - p_j
-      }
-    })
+  rval$score <- function(par, y, which, ...) {
+    y_int <- as.integer(y)
+    w <- do.call("cbind", par)
+    denom <- 1 + rowSums(w)
+    p_j <- par[[which]] / denom
+    as.numeric(y_int == (base::which(pn == which) + 1L)) - p_j
   }
-
-  rval$hessian <- list()
-  for(j in seq_len(k - 1)) {
-    idj <- pn[j]
-
-    rval$hessian[[idj]] <- local({
-      idd <- idj
-      function(par, y, ...) {
-        w <- do.call("cbind", par)
-        denom <- 1 + rowSums(w)
-        p_j <- par[[idd]] / denom
-        p_j * (1 - p_j)
-      }
-    })
-
-    for(m in seq_len(k - 1)) if(m != j) {
-      idm <- pn[m]
-      nm  <- paste0(idj, ".", idm)
-
-      rval$hessian[[nm]] <- local({
-        idd_j <- idj
-        idd_m <- idm
-        function(par, y, ...) {
-          w <- do.call("cbind", par)
-          denom <- 1 + rowSums(w)
-          p_j <- par[[idd_j]] / denom
-          p_m <- par[[idd_m]] / denom
-          -1 * p_j * p_m
-        }
-      })
+  rval$hessian <- function(par, y, which, ...) {
+    w <- do.call("cbind", par)
+    denom <- 1 + rowSums(w)
+    if (grepl(":", which, fixed = TRUE)) {
+      which  <- strsplit(which, ":", fixed = TRUE)[[1L]]
+      which2 <- which[2L]
+      which  <- which[1L]
+      p_j <- par[[which]] / denom
+      p_m <- par[[which2]] / denom
+      -1 * p_j * p_m
+    } else {
+      p_j <- par[[which]] / denom
+      return(p_j * (1 - p_j))
     }
   }
 

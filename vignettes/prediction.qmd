@@ -46,11 +46,8 @@ i <- sample(nrow(air), floor(0.8 * nrow(air)))
 train <- air[i, ]
 test <- air[-i, ]
 
-m <- gamlss2(
-  Ozone ~ s(Temp) + s(Wind) | s(Temp),
-  data = train,
-  family = GA,
-  trace = FALSE
+m <- gamlss2( Ozone ~ s(Temp) + s(Wind) | s(Temp),
+  data = train, family = Gamma, trace = FALSE
 )
 ```
 

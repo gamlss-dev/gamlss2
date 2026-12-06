@@ -21,7 +21,7 @@
 
 \usage{
 transform_family(family = Normal, transform, inverse, log_jacobian,
-  increasing = TRUE, support = c(-Inf, Inf), valid.response = NULL,
+  increasing = TRUE, support = c(-Inf, Inf), valid_response = NULL,
   name = NULL)
 
 logit_family(family = Normal)
@@ -62,7 +62,7 @@ round_family(family = Normal, digits = 0L)
     Numeric vector with the two response-scale support bounds. These bounds
     are also used when evaluating the CDF outside the transformed support.
   }
-  \item{valid.response}{
+  \item{valid_response}{
     Optional function returning logical values that indicate whether
     observations lie in the transformed support.
   }
@@ -195,8 +195,9 @@ m <- gamlss2(y ~ s(x), family = fam)
 
 ## small helper for plotting fitted quantiles
 fq <- function(model) {
+  dist <- predict(model)
   matlines(x,
-    quantile(model, probs = c(0.05, 0.5, 0.95)),
+    quantile(dist, probs = c(0.05, 0.5, 0.95)),
       lty = 1, lwd = 2, col = 4
   )
 }
@@ -210,7 +211,8 @@ upper <- 30 + cos(x)
 fam <- truncate_family(Normal, lower = lower, upper = upper)
 y <- fam$random(list(mu = 20 + 2 * sin(x), sigma = 3), n)
 m <- gamlss2(y ~ s(x) | 1, family = fam)
-head(quantile(m, probs = c(0.1, 0.5, 0.9)))
+dist <- predict(m)
+head(quantile(dist, probs = c(0.1, 0.5, 0.9)))
 
 plot(x, y)
 fq(m)

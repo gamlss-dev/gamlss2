@@ -236,61 +236,6 @@
   (fun(plus) - fun(minus)) / (2 * step)
 }
 
-.modifier_score_hessians <- function(score, family,
-  step = .Machine$double.eps^(1 / 3))
-{
-  links <- .modifier_links(family)
-  hessian <- list()
-  for(first in family$names) {
-    for(second in family$names) {
-      if(match(first, family$names) > match(second, family$names))
-        next
-      key <- if(first == second) first else paste(first, second, sep = ":")
-      reverse <- paste(second, first, sep = ":")
-      hessian[[key]] <- local({
-        perturb <- first
-        evaluate <- score[[second]]
-        link <- links[[first]]
-        function(par, y, ...) {
-          eta <- link$linkfun(par[[perturb]])
-          plus <- minus <- par
-          plus[[perturb]] <- link$linkinv(eta + step)
-          minus[[perturb]] <- link$linkinv(eta - step)
-          -(evaluate(par = plus, y = y, ...) -
-            evaluate(par = minus, y = y, ...)) / (2 * step)
-        }
-      })
-      if(first != second)
-        hessian[[reverse]] <- hessian[[key]]
-    }
-  }
-  hessian
-}
-
-.modifier_add_derivatives <- function(family, adjustment)
-{
-  links <- .modifier_links(family)
-  score <- list()
-
-  for(parameter in family$names) {
-    base.score <- family$score[[parameter]]
-    score[[parameter]] <- local({
-      id <- parameter
-      bscore <- base.score
-      link <- links[[parameter]]
-      function(par, y, ...) {
-        fun <- function(p) adjustment(p, y)
-        bscore(par = par, y = y, ...) +
-          .modifier_fd_score(fun, par, id, link)
-      }
-    })
-  }
-
-  ## Some base families provide Fisher rather than observed information.
-  ## Differentiating the modified score keeps the correction coherent.
-  list(score = score, hessian = .modifier_score_hessians(score, family))
-}
-
 .modifier_initialize <- function(family, response)
 {
   if(is.null(family$initialize))
@@ -328,9 +273,10 @@
 ## Construct the push-forward by a fixed monotone transformation.
 transform_family <- function(family = Normal, transform, inverse,
   log_jacobian, increasing = TRUE, support = c(-Inf, Inf),
-  valid.response = NULL, name = NULL)
+  valid_response = NULL, name = NULL)
 {
   family <- complete_family(family)
+  family$score <- family$hessian <- family$update <- NULL
   if(!identical(tolower(family$type[1L]), "continuous"))
     stop("transform_family() currently requires a continuous base family",
       call. = FALSE)
@@ -346,13 +292,14 @@ transform_family <- function(family = Normal, transform, inverse,
       support[1L] >= support[2L])
     stop("'support' must contain increasing response bounds",
       call. = FALSE)
-  if(is.null(valid.response))
-    valid.response <- function(y) is.na(y) | (y >= support[1L] &
+  if(is.null(valid_response))
+    valid_response <- function(y) is.na(y) | (y >= support[1L] &
       y <= support[2L] & !is.na(suppressWarnings(inverse(y))))
-  if(!is.function(valid.response))
-    stop("'valid.response' must be a function", call. = FALSE)
+  if(!is.function(valid_response))
+    stop("'valid_response' must be a function", call. = FALSE)
 
-  label <- if(is.null(name)) paste0("Transform(", family$family[1L], ")")
+  label <- if(is.null(name)) paste0("Transform(",
+    if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")")
     else as.character(name)[1L]
   fam <- .modifier_family(family, label, "continuous")
 
@@ -360,7 +307,7 @@ transform_family <- function(family = Normal, transform, inverse,
     n <- max(length(y), .modifier_rows(par))
     yy0 <- .modifier_recycle(y, n)
     x <- suppressWarnings(inverse(yy0))
-    valid <- valid.response(yy0)
+    valid <- valid_response(yy0)
     value <- rep.int(-Inf, n)
     value[is.na(yy0)] <- NA_real_
     if(any(valid & !is.na(valid))) {
@@ -402,24 +349,8 @@ transform_family <- function(family = Normal, transform, inverse,
 
   fam$random <- function(par, n, ...)
     transform(.modifier_call_random(family, par, n, ...))
-  fam$valid.response <- function(y) all(is.na(y) | valid.response(y))
+  fam$valid_response <- function(y) all(is.na(y) | valid_response(y))
   fam$initialize <- .modifier_initialize(family, inverse)
-  fam$score <- lapply(family$score, function(fun) {
-    local({
-      score <- fun
-      function(par, y, ...) score(par = par, y = inverse(y), ...)
-    })
-  })
-  fam$hessian <- lapply(family$hessian, function(fun) {
-    local({
-      hessian <- fun
-      function(par, y, ...) hessian(par = par, y = inverse(y), ...)
-    })
-  })
-  fam$update <- if(is.function(family$update)) {
-    function(par, y, eta, which)
-      family$update(par = par, y = inverse(y), eta = eta, which = which)
-  } else NULL
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
   fam$rqres <- NULL
@@ -438,7 +369,7 @@ logit_family <- function(family = Normal)
     inverse = stats::qlogis,
     log_jacobian = function(y) -log(y) - log1p(-y),
     support = c(0, 1),
-    valid.response = function(y) is.na(y) | (is.finite(y) & y > 0 & y < 1),
+    valid_response = function(y) is.na(y) | (is.finite(y) & y > 0 & y < 1),
     name = paste0("Logit(", complete_family(family)$family[1L], ")")
   )
 }
@@ -448,6 +379,7 @@ truncate_family <- function(family = Normal, lower = -Inf, upper = Inf,
   include = c(FALSE, TRUE), numhessian = FALSE)
 {
   family <- complete_family(family)
+  family$score <- family$hessian <- family$update <- NULL
   if(!is.numeric(lower) || !is.numeric(upper) ||
       !is.null(dim(lower)) || !is.null(dim(upper)) ||
       !length(lower) || !length(upper) || anyNA(lower) || anyNA(upper))
@@ -490,7 +422,7 @@ truncate_family <- function(family = Normal, lower = -Inf, upper = Inf,
 
   fam <- .modifier_family(
     family,
-    paste0("Truncated(", family$family[1L], ")")
+    paste0("Truncated(", if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")")
   )
   fam$pdf <- function(par, y, log = FALSE, ...) {
     n <- rows(par, y)
@@ -628,26 +560,10 @@ truncate_family <- function(family = Normal, lower = -Inf, upper = Inf,
     value <- pmax(value - mass, 0)
     if(log.p) log(value) else value
   }
-  derivatives <- .modifier_add_derivatives(family, adjustment)
-  fam$score <- derivatives$score
-  if(numhessian) {
-    fam$hessian <- derivatives$hessian
-  } else {
-    fam$hessian <- family$hessian
-  }
-  ## Keep the observed derivatives, but use the base working curvature for
-  ## fitting. Observation-dependent curvature can destabilize smooth updates.
-  fam$update <- function(par, y, eta, which) {
-    weights <- .update(par = par, y = y, eta = eta,
-      family = family, which = which)$weights
-    score <- deriv_checks(
-      fam$score[[which]](par = par, y = y, id = which), is.weight = FALSE
-    )
-    list(eta = eta + score / weights, weights = weights)
-  }
+
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y) {
+  fam$valid_response <- function(y) {
     if(nb > 1L && length(y) != nb)
       stop("the response must have one observation per truncation interval",
         call. = FALSE)
@@ -683,6 +599,7 @@ truncate_family <- function(family = Normal, lower = -Inf, upper = Inf,
 censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
 {
   family <- complete_family(family)
+  family$score <- family$hessian <- family$update <- NULL
   if(length(lower) != 1L || length(upper) != 1L || is.na(lower) ||
       is.na(upper) || lower >= upper)
     stop("'lower' and 'upper' must define a nonempty fixed interval",
@@ -706,7 +623,7 @@ censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
 
   fam <- .modifier_family(
     family,
-    paste0("Censored(", family$family[1L], ")"),
+    paste0("Censored(", if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")"),
     if(identical(family$type, "continuous")) "mixed" else family$type
   )
   fam$pdf <- function(par, y, log = FALSE, ...) {
@@ -749,36 +666,10 @@ censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
   }
 
   links <- .modifier_links(family)
-  fam$score <- list()
-  for(parameter in family$names) {
-    base.score <- family$score[[parameter]]
-    fam$score[[parameter]] <- local({
-      id <- parameter
-      score <- base.score
-      link <- links[[parameter]]
-      function(par, y, ...) {
-        n <- max(length(y), .modifier_rows(par))
-        yy <- .modifier_recycle(y, n)
-        value <- .modifier_recycle(score(par = par, y = yy, ...), n)
-        if(is.finite(lower) && any(i <- yy == lower)) {
-          pp <- .modifier_subset(par, i, n)
-          fun <- function(p) lower.logprob(p, sum(i))
-          value[i] <- .modifier_fd_score(fun, pp, id, link)
-        }
-        if(is.finite(upper) && any(i <- yy == upper)) {
-          pp <- .modifier_subset(par, i, n)
-          fun <- function(p) upper.logprob(p, sum(i))
-          value[i] <- .modifier_fd_score(fun, pp, id, link)
-        }
-        value
-      }
-    })
-  }
-  fam$hessian <- .modifier_score_hessians(fam$score, family)
   fam$update <- NULL
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y)
+  fam$valid_response <- function(y)
     all(is.na(y) | (y >= lower & y <= upper))
   fam$rqres <- function(par, y, ...) {
     lower.cdf <- fam$cdf_left(par, y)
@@ -808,7 +699,9 @@ censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
     )
 
   fam <- .modifier_family(
-    family, paste0("RightCensored(", family$family[1L], ")"), family$type
+    family,
+    paste0("RightCensored(", if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")"),
+    family$type
   )
   fam$pdf <- function(par, y, log = FALSE, ...) {
     yy <- response(y)
@@ -834,37 +727,12 @@ censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
     .modifier_call_random(family, par, n, ...)
 
   links <- .modifier_links(family)
-  fam$score <- list()
-  for(parameter in family$names) {
-    base.score <- family$score[[parameter]]
-    fam$score[[parameter]] <- local({
-      id <- parameter
-      score <- base.score
-      link <- links[[parameter]]
-      function(par, y, ...) {
-        yy <- response(y)
-        n <- length(yy$time)
-        value <- .modifier_recycle(
-          score(par = par, y = yy$time, ...), n
-        )
-        censored <- yy$status == 0
-        if(any(censored)) {
-          pp <- .modifier_subset(par, censored, n)
-          fun <- function(p)
-            log_survival(p, yy$time[censored])
-          value[censored] <- .modifier_fd_score(fun, pp, id, link)
-        }
-        value
-      }
-    })
-  }
-  fam$hessian <- .modifier_score_hessians(fam$score, family)
   fam$update <- NULL
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y) {
+  fam$valid_response <- function(y) {
     yy <- response(y)
-    all(yy$status %in% 0:1) && family$valid.response(yy$time)
+    all(yy$status %in% 0:1) && family$valid_response(yy$time)
   }
   fam$rqres <- function(par, y, ...) {
     yy <- response(y)
@@ -889,6 +757,7 @@ censor_family <- function(family = Normal, lower = -Inf, upper = Inf)
 inflate_family <- function(family = Normal, at = 0)
 {
   family <- complete_family(family)
+  family$score <- family$hessian <- family$update <- NULL
   if(!is.numeric(at) || !length(at) || anyNA(at) ||
       any(!is.finite(at)) || anyDuplicated(at))
     stop("'at' must contain unique finite numeric values", call. = FALSE)
@@ -921,7 +790,7 @@ inflate_family <- function(family = Normal, at = 0)
 
   fam <- .modifier_family(
     family,
-    paste0("Inflated(", family$family[1L], ")"),
+    paste0("Inflated(", if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")"),
     if(identical(family$type, "continuous")) "mixed" else family$type
   )
   fam$names <- c(family$names, mixing.names)
@@ -1117,41 +986,14 @@ inflate_family <- function(family = Normal, at = 0)
       probability = probability)
   }
 
-  fam$score <- list()
-  for(parameter in family$names) {
-    base.score <- family$score[[parameter]]
-    fam$score[[parameter]] <- local({
-      score <- base.score
-      function(par, y, ...) {
-        n <- parameter.rows(par, length(y))
-        yy <- .modifier_recycle(y, n)
-        r <- responsibility(par, yy)$base
-        value <- r * .modifier_recycle(score(
-          par = base.parameters(par), y = yy, ...
-        ), n)
-        value[r == 0 & !is.finite(value)] <- 0
-        value
-      }
-    })
-  }
-  for(j in seq_len(k)) {
-    fam$score[[mixing.names[j]]] <- local({
-      atom <- j
-      function(par, y, ...) {
-        r <- responsibility(par, y)
-        r$atom[, atom] - r$probability[, atom + 1L]
-      }
-    })
-  }
-  fam$hessian <- .modifier_score_hessians(fam$score, fam)
   fam$update <- NULL
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y) {
+  fam$valid_response <- function(y) {
     keep <- is.na(y) | y %in% at
     if(all(keep)) return(TRUE)
-    if(is.function(family$valid.response))
-      family$valid.response(y[!keep])
+    if(is.function(family$valid_response))
+      family$valid_response(y[!keep])
     else TRUE
   }
   fam$rqres <- function(par, y, ...) {
@@ -1172,6 +1014,7 @@ inflate_family <- function(family = Normal, at = 0)
 hurdle_family <- function(family = Poisson, at = 0)
 {
   family <- complete_family(family)
+  family$score <- family$hessian <- family$update <- NULL
   if(!is.numeric(at) || length(at) != 1L || is.na(at) || !is.finite(at))
     stop("'at' must be one finite numeric value", call. = FALSE)
 
@@ -1187,7 +1030,8 @@ hurdle_family <- function(family = Poisson, at = 0)
   adjustment <- function(par, y)
     -log.normalizer(par, max(length(y), .modifier_rows(par)))
   component <- .modifier_family(
-    family, paste0("Excluded(", family$family[1L], ")")
+    family,
+    paste0("Excluded(", if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")")
   )
   component$pdf <- function(par, y, log = FALSE, ...) {
     n <- max(length(y), .modifier_rows(par))
@@ -1264,10 +1108,6 @@ hurdle_family <- function(family = Poisson, at = 0)
         conditional.mean^2, 0)
     }
   }
-  derivatives <- .modifier_add_derivatives(family, adjustment)
-  component$score <- derivatives$score
-  component$hessian <- derivatives$hessian
-  component$update <- NULL
   component$initialize <- family$initialize
   component$log_likelihood <- function(par, y, ...)
     sum(component$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
@@ -1282,7 +1122,7 @@ hurdle_family <- function(family = Poisson, at = 0)
   class(component) <- "gamlss2.family"
 
   fam <- inflate_family(component, at = at)
-  fam$family <- paste0("Hurdle(", family$family[1L], ")")
+  fam$family <- paste0("Hurdle(", if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")")
   fam$full.name <- "Hurdle distribution"
   fam
 }
@@ -1292,6 +1132,7 @@ discretize_family <- function(family = Normal, breaks,
   values = seq_len(length(breaks) - 1L), right = TRUE)
 {
   family <- complete_family(family)
+  family$score <- family$hessian <- family$update <- NULL
   if(!is.numeric(breaks) || length(breaks) < 2L || anyNA(breaks) ||
       is.unsorted(breaks, strictly = TRUE) ||
       breaks[1L] != -Inf || breaks[length(breaks)] != Inf) {
@@ -1314,7 +1155,7 @@ discretize_family <- function(family = Normal, breaks,
     )
   }
   fam <- .modifier_family(
-    family, paste0("Discretized(", family$family[1L], ")"), "discrete"
+    family, paste0("Discretized(", if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")"), "discrete"
   )
   fam$pdf <- function(par, y, log = FALSE, ...) {
     n <- max(length(y), .modifier_rows(par))
@@ -1398,11 +1239,10 @@ discretize_family <- function(family = Normal, breaks,
     center <- as.numeric(probability %*% values)
     as.numeric(probability %*% values^2 - center^2)
   }
-  fam$score <- fam$hessian <- fam$update <- NULL
   fam$map2par <- family$map2par
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y)
+  fam$valid_response <- function(y)
     all(is.na(y) | y %in% values)
   fam$rqres <- function(par, y, ...) {
     lower.cdf <- fam$cdf_left(par, y)
@@ -1418,6 +1258,7 @@ discretize_family <- function(family = Normal, breaks,
 round_family <- function(family = Normal, digits = 0L)
 {
   family <- complete_family(family)
+  family$score <- family$hessian <- family$update <- NULL
   if(!identical(tolower(family$type[1L]), "continuous"))
     stop("round_family() currently requires a continuous base family",
       call. = FALSE)
@@ -1435,7 +1276,7 @@ round_family <- function(family = Normal, digits = 0L)
   }
 
   fam <- .modifier_family(
-    family, paste0("Rounded(", family$family[1L], ")"), "discrete"
+    family, paste0("Rounded(", if (is.null(family$gamlss.dist)) family$family[1L] else family$gamlss.dist[1L], ")"), "discrete"
   )
   fam$pdf <- function(par, y, log = FALSE, ...) {
     n <- max(length(y), .modifier_rows(par))
@@ -1466,11 +1307,10 @@ round_family <- function(family = Normal, digits = 0L)
   }
   fam$random <- function(par, n, ...)
     round(.modifier_call_random(family, par, n, ...), digits)
-  fam$score <- fam$hessian <- fam$update <- NULL
   fam$map2par <- family$map2par
   fam$log_likelihood <- function(par, y, ...)
     sum(fam$pdf(par = par, y = y, log = TRUE, ...), na.rm = TRUE)
-  fam$valid.response <- function(y) all(on.grid(y))
+  fam$valid_response <- function(y) all(on.grid(y))
   fam$rqres <- function(par, y, ...) {
     lower.cdf <- fam$cdf_left(par, y)
     upper.cdf <- fam$cdf(par, y)

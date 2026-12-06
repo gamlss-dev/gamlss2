@@ -86,7 +86,7 @@ A `"gamlss2.family"` object is a list with the following components:
 
 - `variance`: The variance function of the distribution (if it exists).
 
-- `valid.response`: A function that checks the validity of the response range.
+- `valid_response`: A function that checks the validity of the response range.
 
 The first four components (`family`, `names`, `links`, and `d`) are mandatory for
 setting up a `"gamlss2.family"` object. The remaining components are optional.
@@ -168,7 +168,7 @@ Normal <- function(...) {
     },
     
     ## valid response check
-    "valid.response" = function(x) {
+    "valid_response" = function(x) {
       if(is.factor(x) | is.character(x))
         stop("The response should be numeric!")
       return(TRUE)
@@ -199,9 +199,9 @@ Mikis: we need an example how different link can  be used here.
 The `scores()`, `hess()`, and `loglik()` functions define the first and second
 derivatives and the log-likelihood of the distribution, respectively. These
 derivatives are crucial for model fitting. The `initialize()` and
-`valid.response()` functions also play important roles in model fitting:
+`valid_response()` functions also play important roles in model fitting:
 `initialize()` specifies how the initial values for the parameters are determined,
-and `valid.response()` defines the valid range for the response variable $y$.
+and `valid_response()` defines the valid range for the response variable $y$.
 
 The `d()`, `p()`, `q()`, and `r()` functions define the probability density
 function (PDF), cumulative distribution function (CDF), quantile function

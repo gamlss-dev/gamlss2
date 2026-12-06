@@ -450,7 +450,7 @@ m_norm  904.5419 13.192164</code></pre>
 <span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(m_round, m_both)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             AIC        df
-m_both  5368.313  7.294337
+m_both  5368.313  7.294177
 m_round 5509.784 13.136685</code></pre>
 </div>
 </div>
@@ -468,17 +468,17 @@ m_round 5509.784 13.136685</code></pre>
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nd<span class="sc">$</span>dist)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                                               1 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.729, sigma = 0.4778)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.728, sigma = 0.4779)" 
                                                                2 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.717, sigma = 0.4778)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.717, sigma = 0.4779)" 
                                                                3 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.706, sigma = 0.4778)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.705, sigma = 0.4779)" 
                                                                4 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.694, sigma = 0.4778)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.694, sigma = 0.4779)" 
                                                                5 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.683, sigma = 0.4778)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.682, sigma = 0.4779)" 
                                                                6 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.671, sigma = 0.4778)" </code></pre>
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.671, sigma = 0.4779)" </code></pre>
 </div>
 </div>
 <p>These curves hold longitude and latitude at their sample medians. The points include all locations, so they show the full range of recorded magnitudes across sites.</p>
@@ -539,12 +539,12 @@ m_round 5509.784 13.136685</code></pre>
 <span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(m_group, <span class="at">type =</span> <span class="st">"parameter"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        mu    sigma
-1 243.4396 348.3441
-2 428.5231 348.3441
-3 187.7854 348.3441
-4 466.9083 348.3441
-5 506.0518 348.3441
-6 506.0518 348.3441</code></pre>
+1 243.4291 348.3439
+2 428.5290 348.3439
+3 187.7960 348.3439
+4 466.9178 348.3439
+5 506.0655 348.3439
+6 506.0655 348.3439</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(m_group, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">mag =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>))),</span>
@@ -609,13 +609,13 @@ FALSE  TRUE
 <span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(m_cens, <span class="at">type =</span> <span class="st">"parameter"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        mu    sigma
-1  2.55037 7.153849
-2  2.55037 7.153849
-3 12.81853 8.597622
-4 12.81853 8.597622
-5 16.26009 9.140947
-6 19.71643 9.718608</code></pre>
+<pre><code>         mu    sigma
+1  2.550782 7.153769
+2  2.550782 7.153769
+3 12.818528 8.597540
+4 12.818528 8.597540
+5 16.259966 9.140866
+6 19.716200 9.718527</code></pre>
 </div>
 </div>
 <p>The fitted quantiles show how the conditional distribution changes with speed. Because the recorded response cannot exceed 80, upper quantiles flatten at the censoring limit when enough fitted probability lies above it.</p>
@@ -650,10 +650,10 @@ FALSE  TRUE
 <span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  speed probability_at_limit
-1    10         1.920973e-08
-2    15         2.665647e-03
-3    20         1.356868e-01
-4    25         4.611001e-01</code></pre>
+1    10         1.920188e-08
+2    15         2.665332e-03
+3    20         1.356874e-01
+4    25         4.611141e-01</code></pre>
 </div>
 </div>
 <p>Here we use the parent normal parameters because the event is reaching or exceeding the limit before censoring. For the recorded distribution <code>d</code>, <code>1 - cdf(d, 80)</code> would instead be the probability of exceeding 80 after censoring, which is zero.</p>

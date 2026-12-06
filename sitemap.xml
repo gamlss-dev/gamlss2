@@ -2,286 +2,286 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/vignettes/topmodels.html</loc>
-    <lastmod>2026-12-06T17:37:27.734Z</lastmod>
+    <lastmod>2026-12-06T20:41:32.516Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/vignettes/specials.html</loc>
-    <lastmod>2026-12-06T17:37:27.733Z</lastmod>
+    <lastmod>2026-12-06T20:41:32.516Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/vignettes/bayesian.html</loc>
-    <lastmod>2026-12-06T17:37:27.733Z</lastmod>
+    <lastmod>2026-12-06T20:41:32.515Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/vignettes/families.html</loc>
-    <lastmod>2026-12-06T17:37:27.733Z</lastmod>
+    <lastmod>2026-12-06T20:41:32.515Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/CITATION.html</loc>
-    <lastmod>2026-12-06T17:36:51.763Z</lastmod>
+    <lastmod>2026-12-06T20:41:10.032Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/LICENSE.html</loc>
-    <lastmod>2026-12-06T17:36:51.610Z</lastmod>
+    <lastmod>2026-12-06T20:41:09.903Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/plots.html</loc>
-    <lastmod>2026-12-06T17:37:19.327Z</lastmod>
+    <lastmod>2026-12-06T20:41:27.205Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/make.link2.html</loc>
-    <lastmod>2026-12-06T17:37:11.466Z</lastmod>
+    <lastmod>2026-12-06T20:41:22.873Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/stepwise.html</loc>
-    <lastmod>2026-12-06T17:37:25.601Z</lastmod>
+    <lastmod>2026-12-06T20:41:31.403Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/si.html</loc>
-    <lastmod>2026-12-06T17:37:23.065Z</lastmod>
+    <lastmod>2026-12-06T20:41:29.798Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/new_formula.html</loc>
-    <lastmod>2026-12-06T17:37:16.962Z</lastmod>
+    <lastmod>2026-12-06T20:41:25.970Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/fake_formula.html</loc>
-    <lastmod>2026-12-06T17:37:01.237Z</lastmod>
+    <lastmod>2026-12-06T20:41:16.603Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/marginal_predict.html</loc>
-    <lastmod>2026-12-06T17:37:11.937Z</lastmod>
+    <lastmod>2026-12-06T20:41:23.054Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/misc.html</loc>
-    <lastmod>2026-12-06T17:37:13.461Z</lastmod>
+    <lastmod>2026-12-06T20:41:23.970Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/RS_CG.html</loc>
-    <lastmod>2026-12-06T17:37:22.022Z</lastmod>
+    <lastmod>2026-12-06T20:41:28.981Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/quantiles.html</loc>
-    <lastmod>2026-12-06T17:37:20.828Z</lastmod>
+    <lastmod>2026-12-06T20:41:28.135Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/predict.gamlss2.html</loc>
-    <lastmod>2026-12-06T17:37:19.388Z</lastmod>
+    <lastmod>2026-12-06T20:41:27.262Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/OL.html</loc>
-    <lastmod>2026-12-06T17:37:17.417Z</lastmod>
+    <lastmod>2026-12-06T20:41:26.140Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/vcov.gamlss2.html</loc>
-    <lastmod>2026-12-06T17:37:26.565Z</lastmod>
+    <lastmod>2026-12-06T20:41:31.791Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/Kumaraswamy.html</loc>
-    <lastmod>2026-12-06T17:37:08.429Z</lastmod>
+    <lastmod>2026-12-06T20:41:21.358Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/OP.html</loc>
-    <lastmod>2026-12-06T17:37:17.869Z</lastmod>
+    <lastmod>2026-12-06T20:41:26.311Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/cf.html</loc>
-    <lastmod>2026-12-06T17:36:55.720Z</lastmod>
+    <lastmod>2026-12-06T20:41:12.804Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/find_family.html</loc>
-    <lastmod>2026-12-06T17:37:03.279Z</lastmod>
+    <lastmod>2026-12-06T20:41:18.213Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/mcmc.html</loc>
-    <lastmod>2026-12-06T17:37:13.004Z</lastmod>
+    <lastmod>2026-12-06T20:41:23.805Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/im.html</loc>
-    <lastmod>2026-12-06T17:37:06.424Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.949Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/select_gamlss2.html</loc>
-    <lastmod>2026-12-06T17:37:22.087Z</lastmod>
+    <lastmod>2026-12-06T20:41:29.036Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/fk.html</loc>
-    <lastmod>2026-12-06T17:37:03.740Z</lastmod>
+    <lastmod>2026-12-06T20:41:18.393Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/mixture_family.html</loc>
-    <lastmod>2026-12-06T17:37:13.525Z</lastmod>
+    <lastmod>2026-12-06T20:41:24.029Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/pb.html</loc>
-    <lastmod>2026-12-06T17:37:18.866Z</lastmod>
+    <lastmod>2026-12-06T20:41:27.022Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/GAMLSS2_distribution.html</loc>
-    <lastmod>2026-12-06T17:37:05.170Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.269Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/ms.html</loc>
-    <lastmod>2026-12-06T17:37:16.044Z</lastmod>
+    <lastmod>2026-12-06T20:41:25.623Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/ALD.html</loc>
-    <lastmod>2026-12-06T17:36:51.909Z</lastmod>
+    <lastmod>2026-12-06T20:41:10.391Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/JR.html</loc>
-    <lastmod>2026-12-06T17:37:07.398Z</lastmod>
+    <lastmod>2026-12-06T20:41:20.646Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/softplus.html</loc>
-    <lastmod>2026-12-06T17:37:24.020Z</lastmod>
+    <lastmod>2026-12-06T20:41:30.433Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/lo.html</loc>
-    <lastmod>2026-12-06T17:37:10.560Z</lastmod>
+    <lastmod>2026-12-06T20:41:22.530Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/HarzTraffic.html</loc>
-    <lastmod>2026-12-06T17:37:06.367Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.896Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/MN.html</loc>
-    <lastmod>2026-12-06T17:37:14.595Z</lastmod>
+    <lastmod>2026-12-06T20:41:24.732Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/SpirometryUS.html</loc>
-    <lastmod>2026-12-06T17:37:25.540Z</lastmod>
+    <lastmod>2026-12-06T20:41:31.347Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/tree.html</loc>
-    <lastmod>2026-12-06T17:37:26.049Z</lastmod>
+    <lastmod>2026-12-06T20:41:31.571Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/random.html</loc>
-    <lastmod>2026-12-06T17:37:20.883Z</lastmod>
+    <lastmod>2026-12-06T20:41:28.184Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/gamlss2-package.html</loc>
-    <lastmod>2026-12-06T17:37:05.315Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.407Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/BS.html</loc>
-    <lastmod>2026-12-06T17:36:54.247Z</lastmod>
+    <lastmod>2026-12-06T20:41:11.905Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/cv_gamlss2.html</loc>
-    <lastmod>2026-12-06T17:36:57.359Z</lastmod>
+    <lastmod>2026-12-06T20:41:13.775Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/gamlss2_start.html</loc>
-    <lastmod>2026-12-06T17:37:05.266Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.364Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/gamlss2_smoothing.html</loc>
-    <lastmod>2026-12-06T17:37:05.223Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.321Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/user.html</loc>
-    <lastmod>2026-12-06T17:37:26.504Z</lastmod>
+    <lastmod>2026-12-06T20:41:31.741Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/ct.html</loc>
-    <lastmod>2026-12-06T17:36:56.885Z</lastmod>
+    <lastmod>2026-12-06T20:41:13.580Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/elm.html</loc>
-    <lastmod>2026-12-06T17:37:00.271Z</lastmod>
+    <lastmod>2026-12-06T20:41:15.882Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/la.html</loc>
-    <lastmod>2026-12-06T17:37:09.632Z</lastmod>
+    <lastmod>2026-12-06T20:41:22.168Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/special_terms.html</loc>
-    <lastmod>2026-12-06T17:37:24.502Z</lastmod>
+    <lastmod>2026-12-06T20:41:30.628Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/bamlss2.html</loc>
-    <lastmod>2026-12-06T17:36:53.170Z</lastmod>
+    <lastmod>2026-12-06T20:41:11.131Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/family.distribution.html</loc>
-    <lastmod>2026-12-06T17:37:02.311Z</lastmod>
+    <lastmod>2026-12-06T20:41:17.408Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/lin.html</loc>
-    <lastmod>2026-12-06T17:37:10.105Z</lastmod>
+    <lastmod>2026-12-06T20:41:22.353Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/gamlss2.html</loc>
-    <lastmod>2026-12-06T17:37:05.450Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.535Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/gnet.html</loc>
-    <lastmod>2026-12-06T17:37:05.914Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.720Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/gamlss2.family.html</loc>
-    <lastmod>2026-12-06T17:37:05.382Z</lastmod>
+    <lastmod>2026-12-06T20:41:19.471Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/logLik.gamlss2.html</loc>
-    <lastmod>2026-12-06T17:37:11.019Z</lastmod>
+    <lastmod>2026-12-06T20:41:22.705Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/residuals.gamlss2.html</loc>
-    <lastmod>2026-12-06T17:37:20.949Z</lastmod>
+    <lastmod>2026-12-06T20:41:28.243Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/deviance.gamlss2.html</loc>
-    <lastmod>2026-12-06T17:36:58.346Z</lastmod>
+    <lastmod>2026-12-06T20:41:14.377Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/n.html</loc>
-    <lastmod>2026-12-06T17:37:16.513Z</lastmod>
+    <lastmod>2026-12-06T20:41:25.804Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/calibration.html</loc>
-    <lastmod>2026-12-06T17:36:54.721Z</lastmod>
+    <lastmod>2026-12-06T20:41:12.098Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/modelstats.html</loc>
-    <lastmod>2026-12-06T17:37:15.047Z</lastmod>
+    <lastmod>2026-12-06T20:41:24.904Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/prodist.gamlss2.html</loc>
-    <lastmod>2026-12-06T17:37:19.843Z</lastmod>
+    <lastmod>2026-12-06T20:41:27.437Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/discretize_family.html</loc>
-    <lastmod>2026-12-06T17:36:59.322Z</lastmod>
+    <lastmod>2026-12-06T20:41:14.968Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/family_extensions.html</loc>
-    <lastmod>2026-12-06T17:37:02.252Z</lastmod>
+    <lastmod>2026-12-06T20:41:17.349Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/man/gamlss2_control.html</loc>
-    <lastmod>2026-12-06T17:37:04.198Z</lastmod>
+    <lastmod>2026-12-06T20:41:18.566Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/NEWS.html</loc>
-    <lastmod>2026-12-06T17:36:51.597Z</lastmod>
+    <lastmod>2026-12-06T20:41:09.891Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/index.html</loc>
-    <lastmod>2026-12-06T17:36:51.630Z</lastmod>
+    <lastmod>2026-12-06T20:41:09.921Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/vignettes/prediction.html</loc>
-    <lastmod>2026-12-06T17:37:27.733Z</lastmod>
+    <lastmod>2026-12-06T20:41:32.515Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/vignettes/firststeps.html</loc>
-    <lastmod>2026-12-06T17:37:27.733Z</lastmod>
+    <lastmod>2026-12-06T20:41:32.515Z</lastmod>
   </url>
   <url>
     <loc>https://gamlss-dev.github.io/gamlss2/vignettes/family_extensions.html</loc>
-    <lastmod>2026-12-06T17:37:27.733Z</lastmod>
+    <lastmod>2026-12-06T20:41:32.515Z</lastmod>
   </url>
 </urlset>

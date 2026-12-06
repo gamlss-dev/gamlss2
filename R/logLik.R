@@ -10,6 +10,13 @@
     } else {
       model.response(model.frame(object, keepresponse = TRUE))
     }
+    if(inherits(y, "factor")) {
+      if(nlevels(y) == 2L) {
+        y <- as.integer(y) - 1L
+      } else {
+        y <- as.integer(y)
+      }
+    }
     ll <- family(object)$log_likelihood(par = par, y = y)
     nobs <- length(y)
   }
@@ -122,6 +129,13 @@ deviance.gamlss2 <- function(object, ..., newdata = NULL, sum = TRUE)
     model.response(model.frame(object, data = newdata, keepresponse = TRUE))
   } else {
     model.response(model.frame(object, keepresponse = TRUE))
+  }
+  if(inherits(y, "factor")) {
+    if(nlevels(y) == 2L) {
+      y <- as.integer(y) - 1L
+    } else {
+      y <- as.integer(y)
+    }
   }
   dev <- -2 * family(object)$pdf(par = par, y = y, log = TRUE)
   

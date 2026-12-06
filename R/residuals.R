@@ -33,6 +33,14 @@ residuals.gamlss2 <- function(object,
       }
     }
 
+    if(inherits(object$y, "factor")) {
+      if(nlevels(object$y) == 2L) {
+        object$y <- as.integer(object$y) - 1L
+      } else {
+        object$y <- as.integer(object$y)
+      }
+    }
+
     if(is.null(object$y))
       stop("response variable is missing, cannot compute residuals!")
 

@@ -1408,6 +1408,14 @@ mcmc <- function(object, n.iter = 1200, burnin = 200, thin = 1,
       }
     }
 
+    if(inherits(object$y, "factor")) {
+      if(nlevels(object$y) == 2L) {
+        object$y <- as.integer(object$y) - 1L
+      } else {
+        object$y <- as.integer(object$y)
+      }
+    }
+
     if(is.null(object$x)) {
       object$x <- model.matrix(object, data = mf)
     }

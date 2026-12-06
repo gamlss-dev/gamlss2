@@ -155,6 +155,14 @@ vcov.gamlss2 <- function(object,
         y <- tryCatch(stats::model.response(mf), error = function(e) NULL)
     }
 
+    if(inherits(y, "factor")) {
+      if(nlevels(y) == 2L) {
+        y <- as.integer(y) - 1L
+      } else {
+        y <- as.integer(y)
+      }
+    }
+
     if(is.null(y))
       .stop(paste0(
         "the response is not available. Models fitted with 'light = TRUE' ",

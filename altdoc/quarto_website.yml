@@ -153,6 +153,8 @@ website:
               file: man/mixture_family.qmd
             - text: OL / ologit
               file: man/OL.qmd
+            - text: OP / oprobit
+              file: man/OP.qmd
         - section: Link functions
           contents:
             - text: make.link2

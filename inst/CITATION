@@ -1,3 +1,28 @@
+bibentry("Article",
+  title = "Distributional Regression Using Generalized Additive Models for Location, Scale and Shape",
+  journal = "Nature Reviews Methods Primers",
+  year = "2026",
+  volume = "6",
+  number = "1",
+  pages = "49",
+  doi = "10.1038/s43586-026-00498-z",
+  author = c(
+    person("Julian", "Merder", email = "julian.merder@envs.au.dk", comment = c(ORCID = "0000-0002-5958-7016")),
+    person("Robert A.", "Rigby", email = "r.rigby@gre.ac.uk", comment = c(ORCID = "0000-0003-3853-1707")),
+    person("Andreas", "Mayr", email = "andreas.mayr@uni-marburg.de", comment = c(ORCID = "0000-0001-7106-9732")),
+    person("Gillian Z.", "Heller", email = "gillian.heller@sydney.edu.au", comment = c(ORCID = "0000-0003-1270-1499")),
+    person("Thomas", "Kneib", email = "tkneib@uni-goettingen.de", comment = c(ORCID = "0000-0003-3390-0972")),
+    person("Nikolaus", "Umlauf", email = "Nikolaus.Umlauf@uibk.ac.at", comment = c(ORCID = "0000-0003-2160-9803")),
+    person("Fernanda", "De Bastiani", email = "fernanda.bastiani@ufpe.br", comment = c(ORCID = "0000-0001-8532-639X")),
+    person("Reto", "Stauffer", email = "Reto.Stauffer@uibk.ac.at", comment = c(ORCID = "0000-0002-3798-5507")),
+    person("Jonathan D.", "Tonkin", email = "jonathan.tonkin@canterbury.ac.nz", comment = c(ORCID = "0000-0002-6053-291X")),
+    person("Nikos", "Logothetis"),
+    person("Achim", "Zeileis", email = "Achim.Zeileis@R-project.org", comment = c(ORCID = "0000-0003-0918-3766")),
+    person("Dimitrios M.", "Stasinopoulos", email = "d.stasinopoulos@gre.ac.uk", comment = c(ORCID = "0000-0003-2407-5704"))
+  ),
+  header = "To cite gamlss2 in publications use:"
+)
+
 bibentry("InProceedings",
   title = "gamlss2: The Next Generation of Distributional Regression",
   booktitle = "Proceedings of the 39th International Workshop on Statistical Modelling",
@@ -7,12 +32,12 @@ bibentry("InProceedings",
   pages = "312--317",
   author = c(
     person("Nikolaus", "Umlauf", email = "Nikolaus.Umlauf@uibk.ac.at", comment = c(ORCID = "0000-0003-2160-9803")),
-    person("Mikis", "Stasinopoulos", email = "d.stasinopoulos@gre.ac.uk", comment = c(ORCID = "0000-0003-2407-5704")),
+    person("Dimitrios M.", "Stasinopoulos", email = "d.stasinopoulos@gre.ac.uk", comment = c(ORCID = "0000-0003-2407-5704")),
     person("Fernanda", "De Bastiani", email = "fernanda.bastiani@ufpe.br", comment = c(ORCID = "0000-0001-8532-639X")),
-    person("Gillian", "Heller", email = "gillian.heller@sydney.edu.au", comment = c(ORCID = "0000-0003-1270-1499")),
+    person("Gillian Z.", "Heller", email = "gillian.heller@sydney.edu.au", comment = c(ORCID = "0000-0003-1270-1499")),
     person("Thomas", "Kneib", email = "tkneib@uni-goettingen.de", comment = c(ORCID = "0000-0003-3390-0972")),
     person("Andreas", "Mayr", email = "andreas.mayr@uni-marburg.de", comment = c(ORCID = "0000-0001-7106-9732")),
-    person("Robert", "Rigby", email = "r.rigby@gre.ac.uk", comment = c(ORCID = "0000-0003-3853-1707")),
+    person("Robert A.", "Rigby", email = "r.rigby@gre.ac.uk", comment = c(ORCID = "0000-0003-3853-1707")),
     person("Reto", "Stauffer", email = "Reto.Stauffer@uibk.ac.at", comment = c(ORCID = "0000-0002-3798-5507")),
     person("Achim", "Zeileis", email = "Achim.Zeileis@R-project.org", comment = c(ORCID = "0000-0003-0918-3766"))
   ),
@@ -22,7 +47,7 @@ bibentry("InProceedings",
     person("Shirin", "Moghaddam"),
     person("Kevin", "Burke")
   ),
-  header = "To cite gamlss2 in publications use:"
+  header = "For a description of the gamlss2 package cite:"
 )
 
 bibentry("Article",
@@ -33,8 +58,9 @@ bibentry("Article",
   year = "2005",
   doi = "10.1111/j.1467-9876.2005.00510.x",
   author = c(
-    person(c("Robert", "A."), "Rigby", email = "r.rigby@gre.ac.uk", comment = c(ORCID = "0000-0003-3853-1707")),
-    person(c("D.", "Mikis"), "Stasinopoulos", email = "d.stasinopoulos@gre.ac.uk", comment = c(ORCID = "0000-0003-2407-5704"))
+    person("Robert A.", "Rigby", email = "r.rigby@gre.ac.uk", comment = c(ORCID = "0000-0003-3853-1707")),
+    person("Dimitrios M.", "Stasinopoulos", email = "d.stasinopoulos@gre.ac.uk", comment = c(ORCID = "0000-0003-2407-5704"))
   ),
   header = "For the underlying methods cite:"
 )
+

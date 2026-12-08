@@ -22,5 +22,5 @@
 ^tests$
 ^.*\.Rproj$
 ^\.Rproj\.user$
-^vignettes$
+^vignettes(/|$)
 ^LICENSE$

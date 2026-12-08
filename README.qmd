@@ -15,17 +15,19 @@ knitr::opts_chunk$set(fig.path = "figures/")
 
 ## Overview
 
-`gamlss2` is a fresh implementation of distributional regression methods using
-generalized additive models for location, scale, and shape (GAMLSS).
-Compared to its predecessor, [`gamlss`](https://CRAN.R-project.org/package=gamlss),
-the key emphasis is on efficiency and modularity, facilitating the creation of advanced
-families, terms, and models. These enhancements enable more response distributions
-(possibly with more than four parameters) as well as the seamless integration of various
-modeling approaches, including gradient boosting, Bayesian estimation, regression trees,
-and forests, thus fostering a more versatile and powerful modeling environment.
+`gamlss2` provides infrastructure for generalized additive models for location,
+scale, and shape (GAMLSS) and for distributional regression more generally.
+Each parameter of the response distribution can have its own additive predictor.
+For an overview of the methods, see [Merder et al. (2026)](https://doi.org/10.1038/s43586-026-00498-z).
 
-In terms of infrastructure, all model terms from the base R
-[`mgcv`](https://CRAN.R-project.org/package=mgcv) package are supported.
+`gamlss2` reimplements the classic [`gamlss`](https://CRAN.R-project.org/package=gamlss)
+package by [Stasinopoulos and Rigby (2007)](https://doi.org/10.18637/jss.v023.i07)
+with an emphasis on efficiency. Its modular design makes it easier to add model
+terms, define distribution families with more than four parameters, and integrate
+modeling approaches such as gradient boosting, Bayesian estimation, regression
+trees, and forests.
+
+The package supports all model terms from [`mgcv`](https://CRAN.R-project.org/package=mgcv).
 Distribution families can be defined directly but are best set up based on
 [`distributions3`](https://zeileis.github.io/distributions3/) probability distribution objects
 (including a convenience interface to the classic `gamlss.dist` families).

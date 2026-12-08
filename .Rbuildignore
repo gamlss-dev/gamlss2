@@ -8,6 +8,9 @@
 ^inst/OpenTopics\.qmd$
 ^inst/README_files$
 ^inst/vignettes0$
+^inst/extra/SGT\.png$
+^inst/random\.R$
+^inst/todos\.md$
 ^token$
 ^figures$
 ^logo$

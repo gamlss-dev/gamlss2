@@ -21,5 +21,4 @@ BugReports: https://github.com/gamlss-dev/gamlss2/issues
 Depends: R (>= 4.1.0), mgcv, distributions3 (>= 0.3.1)
 Imports: Formula, methods
 Suggests: colorspace, future, future.apply, gamlss, gamlss.dist, glmnet, lattice, Matrix, MASS, nlme, nnet, partykit, quarto, rpart, scoringRules, sf, survival, VGAM
-VignetteBuilder: quarto
 Config/roxygen2/version: 8.0.0

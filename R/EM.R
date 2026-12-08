@@ -150,7 +150,7 @@ EM <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
     }
 
     is_fixed <- function(parameter) {
-      isTRUE(as.logical(fixed[[parameter]]))
+      is.numeric(fixed[[parameter]]) || isTRUE(fixed[[parameter]])
     }
 
     for(parameter in family$names) {

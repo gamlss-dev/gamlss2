@@ -1,46 +1,34 @@
-## Function to compute multivariate normal samples
-## given the maximum likelihood estimator.
-sampling <- function(object, R = 100, antithetic = TRUE, ...)
+## Gaussian coefficient simulation from the full covariance.
+sampling <- function(object, R = 100, antithetic = TRUE, ...,
+  unconditional = FALSE, sandwich = FALSE)
 {
-  V <- vcov(object, ...)
-
-  Cv <- tryCatch(
-    chol(V),
-    error = function(e) NULL
-  )
-
-  if(is.null(Cv)) {
-    V <- as.matrix(Matrix::nearPD(V)$mat)
-    Cv <- chol(V)
+  dots <- list(...)
+  method <- dots$method %||% "joint"
+  method <- match.arg(method, c("joint", "working", "numeric"))
+  full <- isTRUE(dots$full)
+  info <- vcov_information(object, method = method,
+    unconditional = unconditional, sandwich = sandwich,
+    .details = sandwich)
+  if(sandwich && length(info$details$rho)) {
+    se <- sqrt(diag(info$details$smoothing))
+    if(any(!is.finite(se)) ||
+        any(2 * qnorm(0.975) * se > log(100)))
+      stop(paste0("RS sandwich Gaussian draws are unreliable: a 95% ",
+        "log-smoothing-parameter interval spans more than a factor of ",
+        "100. The local covariance does not determine predictive tail ",
+        "probabilities for this fit; full RS refits are needed to ",
+        "estimate such bands."), call. = FALSE)
   }
-
-  cb <- coef(object, dropall = FALSE, ...)
-  p <- length(cb)
-
-  ## Antithetic sampling gives exact symmetry around zero
-  ## if R is even. If R is odd, add one extra draw and drop later.
-  if(antithetic) {
-    R0 <- ceiling(R / 2)
-    Z <- matrix(rnorm(R0 * p), nrow = p, ncol = R0)
-    Z <- cbind(Z, -Z)
-    Z <- Z[, seq_len(R), drop = FALSE]
-  } else {
-    Z <- matrix(rnorm(R * p), nrow = p, ncol = R)
-  }
-
-  ## Transform standard normal draws.
-  sc <- t(Cv) %*% Z
-
-  ## Force exact zero column means coefficient-wise.
-  sc <- sweep(sc, 1L, rowMeans(sc), "-")
-
-  ## Add coefficient vector.
-  sc <- sweep(sc, 1L, cb, "+")
-
-  sc <- t(sc)
-  colnames(sc) <- names(cb)
-
-  sc
+  draws <- vcov_draws(info, R, antithetic = antithetic, center = TRUE)
+  blocks <- info$blocks
+  linear <- unlist(lapply(blocks, function(z) {
+    k <- which(vapply(z, function(x) identical(x$type, "linear"), logical(1L)))
+    if(!length(k)) integer() else z[[k[1L]]]$index
+  }), use.names = FALSE)
+  keep <- if(full) seq_len(info$dimension) else linear
+  answer <- t(draws[keep, , drop = FALSE])
+  colnames(answer) <- names(info$coefficients)[keep]
+  answer
 }
 
 ## Evaluate the likelihood used by the sampler.
@@ -119,31 +107,59 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
 
   ## Starting values [same in RS()].
   cstart <- NULL
+  if(!missing(start) && (is.list(start) || is.numeric(start)) && !length(start) &&
+      !inherits(start, "coef.gamlss2"))
+    start <- NULL
+  lp_start <- rep(FALSE, length(np))
+  names(lp_start) <- np
   if(!missing(start)) {
     if(!inherits(start, "coef.gamlss2")) {
       if(!is.null(start)) {
-        if(inherits(start, "list")) {
+        if(inherits(start, c("gamlss2", "distribution"))) {
+          start <- start2eta(start, family)
+        } else if(inherits(start, "list")) {
           if("fake_formula" %in% names(start)) {
-            start <- fitted(start)
+            start <- fitted(start, type = "parameter")
           } else {
-            if(length(start[[1L]]) > 1L)
-              start <- as.data.frame(start)
+            start <- start[!vapply(start, is.null, logical(1L))]
+            if(!length(start)) start <- NULL
+            if(any(lengths(start) > 1L)) {
+              if(any(!lengths(start) %in% c(1L, n)))
+                stop("starting values have wrong number of observations!")
+              start <- as.data.frame(start, check.names = FALSE)
+            }
           }
         }
+        if(!is.null(start) && !is.numeric(start) &&
+            !inherits(start, c("list", "data.frame", "matrix")))
+          stop("unsupported starting-value format!")
         if(inherits(start, c("data.frame", "matrix"))) {
-          start <- as.data.frame(start)
+          if(is.matrix(start) && is.null(colnames(start))) {
+            if(ncol(start) > length(np))
+              stop("too many starting-value parameters!")
+            colnames(start) <- np[seq_len(ncol(start))]
+          }
+          start <- as.data.frame(start, check.names = FALSE)
           if(nrow(start) != n)
             stop("starting values have wrong number of observations!")
+          if(any(!names(start) %in% np) || anyDuplicated(names(start)))
+            stop("unknown or duplicated starting-value parameter!")
           for(j in np) {
             if(!is.null(start[[j]])) {
+              lp_start[j] <- TRUE
               etastart[[j]] <- start[[j]]
             }
           }
         }
-        if(inherits(start, c("list", "numeric"))) {
+        if(inherits(start, "list") || is.numeric(start)) {
           start <- as.list(start)
-          if(is.null(names(start)))
-            names(start) <- rep(np, length.out = length(start))
+          if(is.null(names(start))) {
+            if(length(start) > length(np))
+              stop("too many starting-value parameters!")
+            names(start) <- np[seq_along(start)]
+          }
+          if(any(!names(start) %in% np) || anyDuplicated(names(start)))
+            stop("unknown or duplicated starting-value parameter!")
           for(j in np) {
             if(!is.null(start[[j]])) {
               if(is.na(start[[j]]["(Intercept)"])) {
@@ -156,7 +172,7 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
         }
       }
     } else {
-      cstart <- unlist(start)
+      cstart <- unlist(start2coef(start, family, xterms, sterms))
     }
   }
 
@@ -189,6 +205,24 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
     if(is.null(control$fixed[[j]]))
       control$fixed[[j]] <- FALSE
   }
+
+  scalar_start <- !lp_start &
+    np %in% names(if(missing(start)) NULL else start) & is.null(cstart)
+  for(j in np[scalar_start]) {
+    if(!"(Intercept)" %in% xterms[[j]]) {
+      lp_start[j] <- TRUE
+      if(!is.null(offsets[[j]]))
+        etastart[[j]] <- etastart[[j]] + offsets[[j]]
+    }
+  }
+  start_fixed <- fixed2eta(etastart, if(missing(start)) NULL else start,
+    cstart, lp_start, family, control$fixed, xterms, sterms, specials)
+  etastart <- start_fixed$eta
+  cstart <- start_fixed$coefficients
+  lp_start <- start_fixed$which
+  pstart <- eta2coef(etastart, lp_start, x, specials, xterms, sterms, offsets)
+  if(length(pstart))
+    cstart <- c(cstart, pstart)
 
   ## Initialize fitted values for each model term.
   fit <- sfit <- eta <- nes <- samples <- list()
@@ -291,6 +325,13 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
       etastart[[j]] <- eta[[j]]
   }
 
+  for(j in names(start_fixed$fixed)) {
+    target <- start_fixed$fixed[[j]]
+    if(any(!is.finite(eta[[j]])) ||
+        max(abs(eta[[j]] - target)) > sqrt(.Machine$double.eps) * (1 + max(abs(target))))
+      stop(paste0("fixed parameter '", j, "' is incompatible with its model terms and offsets!"))
+  }
+
   ## Null deviance.
   dev0 <- -2 * mcmc_log_likelihood(family,
     family$map2par(etastart), y, weights)
@@ -313,7 +354,7 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
 
       fn_ll <- function(par) {
         for(j in np) {
-          if(control$fixed[[j]])
+          if(is_fixed(control$fixed[[j]]))
             par[j] <- beta[j]
           ieta[[j]] <- rep(par[j], n)
           if(!is.null(offsets)) {
@@ -388,7 +429,7 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
     do_save <- (isave <= length(iterthin) && iter == iterthin[isave])
     for(j in np) {
       ## Check if paramater is fixed.
-      if(control$fixed[[j]]) {
+      if(is_fixed(control$fixed[[j]])) {
         if(do_save) {
           if(!is.null(samples[[j]]$p))
             samples[[j]]$p[isave, ] <- c(fit[[j]]$coefficients, 1)

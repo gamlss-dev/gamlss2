@@ -7,42 +7,39 @@
 
 ## Overview
 
-The `gamlss2` is a fresh implementation of generalized additive models
-for location, scale, and shape (GAMLSS) as well as other flexible
-distributional regression models. Compared to its predecessor,
-[`gamlss`](https://CRAN.R-project.org/package=gamlss), the key emphasis
-is on improving estimation speed and incorporating more flexible
-infrastructure. These enhancements enable the seamless integration of
-various algorithms into GAMLSS, including gradient boosting, Bayesian
-estimation, regression trees, and forests, fostering a more versatile
-and powerful modeling environment.
+`gamlss2` provides infrastructure for generalized additive models for
+location, scale, and shape (GAMLSS) and for distributional regression
+more generally. Each parameter of the response distribution can have its
+own additive predictor. For an overview of the methods, see [Merder et
+al. (2026)](https://doi.org/10.1038/s43586-026-00498-z).
 
-Moreover, the package expands its compatibility by supporting all model
-terms from the base R [`mgcv`](https://CRAN.R-project.org/package=mgcv)
-package. Additionally, the `gamlss2` package introduces the capability
-to accommodate more than four parameter families. Essentially, this
-means that users can now specify any type of model using this new
-infrastructure, making the package highly flexible and accommodating to
-a wide range of modeling requirements.
+`gamlss2` reimplements the classic
+[`gamlss`](https://CRAN.R-project.org/package=gamlss) package by
+[Stasinopoulos and Rigby (2007)](https://doi.org/10.18637/jss.v023.i07)
+with an emphasis on efficiency. Its modular design makes it easier to
+add model terms, define distribution families with more than four
+parameters, and integrate modeling approaches such as gradient boosting,
+Bayesian estimation, regression trees, and forests.
 
-- The main model function is
+The package supports all model terms from
+[`mgcv`](https://CRAN.R-project.org/package=mgcv). Distribution families
+can be defined directly but are best set up based on
+[`distributions3`](https://zeileis.github.io/distributions3/)
+probability distribution objects (including a convenience interface to
+the classic `gamlss.dist` families).
+
+- Main model function:
   [`gamlss2()`](https://gamlss-dev.github.io/gamlss2/man/gamlss2.html).
-- The default optimizer functions is
+- Default optimizer:
   [`RS()`](https://gamlss-dev.github.io/gamlss2/man/RS_CG.html).
   Optimizer functions can be exchanged.
 - Most important methods: `summary()`,
   [`plot()`](https://gamlss-dev.github.io/gamlss2/man/plots.html),
   [`predict()`](https://gamlss-dev.github.io/gamlss2/man/predict.gamlss2.html).
-- Easy development of new family objects, see
+- Family creation:
   [`?gamlss2,family`](https://gamlss-dev.github.io/gamlss2/man/gamlss2.family.html).
-- User-specific “special” terms are possible, see
+- User-defined model terms:
   [`?special_terms`](https://gamlss-dev.github.io/gamlss2/man/special_terms.html).
-
-For examples, please visit the manual pages.
-
-``` r
-help(package = "gamlss2")
-```
 
 ## Installation
 

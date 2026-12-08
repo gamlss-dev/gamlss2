@@ -70,7 +70,7 @@ vcov.gamlss2 <- function(object,
       z <- z[[pos]]
     else
       return(FALSE)
-    return(length(z) == 1L && !is.na(z) && as.logical(z))
+    return(length(z) == 1L && !is.na(z) && is_fixed(z))
   }
 
   .get_named <- function(x, name, pos = NULL)
@@ -1995,7 +1995,7 @@ vcov_parameter_fixed <- function(object, name)
     position <- match(name, object$family$names)
     fixed <- if(length(fixed) >= position) fixed[[position]] else FALSE
   }
-  length(fixed) == 1L && !is.na(fixed) && isTRUE(as.logical(fixed))
+  length(fixed) == 1L && !is.na(fixed) && is_fixed(fixed)
 }
 
 ## Compute linear inference once after the optimizer has finished. Within a

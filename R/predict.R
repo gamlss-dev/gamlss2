@@ -507,26 +507,34 @@ grep2 <- function (pattern, x, ...)
 
 ## Extract fitted values.
 fitted.gamlss2 <- function(object, newdata = NULL,
-  type = c("parameter", "link"), parameter = NULL, ...)
+  type = c("distribution", "parameter", "link"), parameter = NULL, ...)
 {
+  dots <- list(...)
+  if(is.null(parameter)) parameter <- dots[["model"]]
+  if(is.null(parameter)) parameter <- dots[["what"]]
+  if(missing(type) && !is.null(parameter))
+    type <- "parameter"
   type <- match.arg(type)
+
+  if(type == "distribution" && !is.null(parameter)) {
+    warning('for type = "distribution", parameter must not be specified; using all parameters.')
+    parameter <- NULL
+  }
 
   if(is.null(newdata) & !is.null(object$fitted.values)) {
     fit <- object$fitted.values
   } else {
-    fit <- predict(object, newdata = newdata, type = "link")
+    fit <- predict(object, newdata = newdata, type = "link", drop = FALSE)
   }
 
-  if(type == "parameter")
+  if(type != "link")
     fit <- family(object)$map2par(fit)
 
-  if(is.null(parameter)) {
-    parameter <- list(...)[["model"]]
-    if(is.null(parameter))
-      parameter <- list(...)[["what"]]
-    if(is.null(parameter))
-      parameter <- object$family$names
-  }
+  if(type == "distribution")
+    return(as_distribution(fit, family(object)))
+
+  if(is.null(parameter))
+    parameter <- object$family$names
   if(!is.character(parameter))
     parameter <- object$family$names[parameter]
   parameter <- object$family$names[pmatch(parameter, object$family$names)]

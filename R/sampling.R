@@ -124,7 +124,7 @@ BS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
       if(!is.null(start)) {
         if(inherits(start, "list")) {
           if("fake_formula" %in% names(start)) {
-            start <- fitted(start)
+            start <- fitted(start, type = "parameter")
           } else {
             if(length(start[[1L]]) > 1L)
               start <- as.data.frame(start)

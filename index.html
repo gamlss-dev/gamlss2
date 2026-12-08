@@ -229,24 +229,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>gamlss2: Infrastructure for Flexible Distributional Regression</h1>
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>The <code>gamlss2</code> is a fresh implementation of generalized additive models for location, scale, and shape (GAMLSS) as well as other flexible distributional regression models. Compared to its predecessor, <a href="https://CRAN.R-project.org/package=gamlss"><code>gamlss</code></a>, the key emphasis is on improving estimation speed and incorporating more flexible infrastructure. These enhancements enable the seamless integration of various algorithms into GAMLSS, including gradient boosting, Bayesian estimation, regression trees, and forests, fostering a more versatile and powerful modeling environment.</p>
-<p>Moreover, the package expands its compatibility by supporting all model terms from the base R <a href="https://CRAN.R-project.org/package=mgcv"><code>mgcv</code></a> package. Additionally, the <code>gamlss2</code> package introduces the capability to accommodate more than four parameter families. Essentially, this means that users can now specify any type of model using this new infrastructure, making the package highly flexible and accommodating to a wide range of modeling requirements.</p>
+<p><code>gamlss2</code> provides infrastructure for generalized additive models for location, scale, and shape (GAMLSS) and for distributional regression more generally. Each parameter of the response distribution can have its own additive predictor. For an overview of the methods, see <a href="https://doi.org/10.1038/s43586-026-00498-z">Merder et al.&nbsp;(2026)</a>.</p>
+<p><code>gamlss2</code> reimplements the classic <a href="https://CRAN.R-project.org/package=gamlss"><code>gamlss</code></a> package by <a href="https://doi.org/10.18637/jss.v023.i07">Stasinopoulos and Rigby (2007)</a> with an emphasis on efficiency. Its modular design makes it easier to add model terms, define distribution families with more than four parameters, and integrate modeling approaches such as gradient boosting, Bayesian estimation, regression trees, and forests.</p>
+<p>The package supports all model terms from <a href="https://CRAN.R-project.org/package=mgcv"><code>mgcv</code></a>. Distribution families can be defined directly but are best set up based on <a href="https://zeileis.github.io/distributions3/"><code>distributions3</code></a> probability distribution objects (including a convenience interface to the classic <code>gamlss.dist</code> families).</p>
 <ul>
-<li>The main model function is <a href="https://gamlss-dev.github.io/gamlss2/man/gamlss2.html"><code>gamlss2()</code></a>.</li>
-<li>The default optimizer functions is <a href="https://gamlss-dev.github.io/gamlss2/man/RS_CG.html"><code>RS()</code></a>. Optimizer functions can be exchanged.</li>
+<li>Main model function: <a href="https://gamlss-dev.github.io/gamlss2/man/gamlss2.html"><code>gamlss2()</code></a>.</li>
+<li>Default optimizer: <a href="https://gamlss-dev.github.io/gamlss2/man/RS_CG.html"><code>RS()</code></a>. Optimizer functions can be exchanged.</li>
 <li>Most important methods: <code>summary()</code>, <a href="https://gamlss-dev.github.io/gamlss2/man/plots.html"><code>plot()</code></a>, <a href="https://gamlss-dev.github.io/gamlss2/man/predict.gamlss2.html"><code>predict()</code></a>.</li>
-<li>Easy development of new family objects, see <a href="https://gamlss-dev.github.io/gamlss2/man/gamlss2.family.html"><code>?gamlss2,family</code></a>.</li>
-<li>User-specific “special” terms are possible, see <a href="https://gamlss-dev.github.io/gamlss2/man/special_terms.html"><code>?special_terms</code></a>.</li>
+<li>Family creation: <a href="https://gamlss-dev.github.io/gamlss2/man/gamlss2.family.html"><code>?gamlss2,family</code></a>.</li>
+<li>User-defined model terms: <a href="https://gamlss-dev.github.io/gamlss2/man/special_terms.html"><code>?special_terms</code></a>.</li>
 </ul>
-<p>For examples, please visit the manual pages.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(<span class="at">package =</span> <span class="st">"gamlss2"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
 <p>The development version of <code>gamlss2</code> can be installed via</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"gamlss2"</span>,</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://gamlss-dev.R-universe.dev"</span>,</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"https://cloud.R-project.org"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"gamlss2"</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://gamlss-dev.R-universe.dev"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"https://cloud.R-project.org"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="license" class="level2">
 <h2 class="anchored" data-anchor-id="license">License</h2>

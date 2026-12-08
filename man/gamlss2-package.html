@@ -585,7 +585,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#gamlss-modeling-with-advanced-flexible-infrastructures" id="toc-gamlss-modeling-with-advanced-flexible-infrastructures" class="nav-link active" data-scroll-target="#gamlss-modeling-with-advanced-flexible-infrastructures">GAMLSS Modeling with Advanced Flexible Infrastructures</a>
+  <li><a href="#flexible-distributional-regression-using-generalized-additive-models-for-location-scale-and-shape" id="toc-flexible-distributional-regression-using-generalized-additive-models-for-location-scale-and-shape" class="nav-link active" data-scroll-target="#flexible-distributional-regression-using-generalized-additive-models-for-location-scale-and-shape">Flexible Distributional Regression Using Generalized Additive Models for Location, Scale, and Shape</a>
   <ul class="collapse">
   <li><a href="#description" id="toc-description" class="nav-link" data-scroll-target="#description">Description</a></li>
   <li><a href="#details" id="toc-details" class="nav-link" data-scroll-target="#details">Details</a></li>
@@ -602,15 +602,16 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<section id="gamlss-modeling-with-advanced-flexible-infrastructures" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="gamlss-modeling-with-advanced-flexible-infrastructures">GAMLSS Modeling with Advanced Flexible Infrastructures</h2>
+<section id="flexible-distributional-regression-using-generalized-additive-models-for-location-scale-and-shape" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="flexible-distributional-regression-using-generalized-additive-models-for-location-scale-and-shape">Flexible Distributional Regression Using Generalized Additive Models for Location, Scale, and Shape</h2>
 <section id="description" class="level3">
 <h3 class="anchored" data-anchor-id="description">Description</h3>
-<p>Next generation infrastructure for generalized additive models for location, scale, and shape (GAMLSS) and distributional regression more generally. The package provides a fresh reimplementation of the classic ‘gamlss’ package while being more modular and facilitating the creation of advanced terms and models.</p>
+<p>Next generation infrastructure for generalized additive models for location, scale, and shape (GAMLSS) and distributional regression more generally. The package provides a fresh reimplementation of the classic <span class="pkg">gamlss</span> package while being more modular and facilitating the creation of advanced terms and models.</p>
 </section>
 <section id="details" class="level3">
 <h3 class="anchored" data-anchor-id="details">Details</h3>
-<p><span class="pkg">gamlss2</span> fits an additive predictor for each parameter of a response distribution, using linear terms, smooth terms from <span class="pkg">mgcv</span>, and user-defined model terms (see <code>specials</code>). Response distributions are specified through <code>gamlss2.family</code> objects, including families with more than four parameters. Fitting algorithms can be selected through <code>gamlss2_control</code>. Fitted models provide methods for summaries, prediction, plotting, and diagnostics. Predictions can be returned as <span class="pkg">distributions3</span> objects for evaluating fitted distributions (see <code>predict.gamlss2</code>).</p>
+<p><span class="pkg">gamlss2</span> is a fresh implementation of distributional regression methods using generalized additive models for location, scale, and shape (GAMLSS, Rigby and Stasinopoulos 2005), first implemented in the classic <span class="pkg">gamlss</span> package (Stasinopoulos and Rigby 2007). See Merder et al.&nbsp;(2026) for an overview of the methods implemented and Umlauf et al.&nbsp;(2025) for a brief introduction to the package.</p>
+<p>The principal function is <code>gamlss2</code>. It fits separate additive predictors for each parameter of a response distribution. Distribution families can be defined directly but are best set up based on <span class="pkg">distributions3</span> probability distribution objects (including a convenience interface to the classic <span class="pkg">gamlss.dist</span> families). The additive predictors can include linear terms, smooth terms from <span class="pkg">mgcv</span>, and user-defined model terms (see <code>specials</code>). Fitting algorithms can be selected through <code>gamlss2_control</code>. Many standard methods for fitted model objects are provided, including <code>summary</code>, <code>predict</code>, <code>plot</code>, and other diagnostics. Predictions are provided as full probability <span class="pkg">distributions3</span> objects by default (see <code>predict.gamlss2</code>), from which probabilities, quantiles, moments, and other quantities can be computed.</p>
 </section>
 <section id="authors" class="level3">
 <h3 class="anchored" data-anchor-id="authors">Author(s)</h3>
@@ -619,10 +620,10 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="references" class="level3">
 <h3 class="anchored" data-anchor-id="references">References</h3>
-<p>To cite gamlss2 in publications use:</p>
-<p>Umlauf N, Stasinopoulos M, De Bastiani F, Heller G, Kneib T, Mayr A, Rigby R, Stauffer R, Zeileis A (2025). “gamlss2: The Next Generation of Distributional Regression”. In O’Sullivan D, Sweeney J, Moghaddam S, Burke K (eds.), <em>Proceedings of the 39th International Workshop on Statistical Modelling</em>, 312–317. Department of Mathematics and Statistics, University of Limerick, Limerick, Ireland. <a href="https://iwsm2025.ie/wp-content/uploads/2025/07/IWSM2025_Limerick_Proceedings.pdf">https://iwsm2025.ie/wp-content/uploads/2025/07/IWSM2025_Limerick_Proceedings.pdf</a></p>
-<p>For the underlying methods cite:</p>
-<p>Rigby RA, Stasinopoulos DM (2005). “Generalized Additive Models for Location, Scale and Shape (with Discussion)”. <em>Journal of the Royal Statistical Society, Series C (Applied Statistics)</em>, <b>54</b>(3), 507–554. <a href="https://doi.org/10.1111/j.1467-9876.2005.00510.x">doi:10.1111/j.1467-9876.2005.00510.x</a></p>
+<p>Merder J, Rigby R, Mayr A, Heller G, Kneib T, Umlauf N, De Bastiani F, Stauffer R, Tonkin J, Logothetis N, Zeileis A, Stasinopoulos DM (2026). “Distributional Regression Using Generalized Additive Models for Location, Scale and Shape.” <em>Nature Reviews Methods Primers</em>, <b>6</b>(1), 49. <a href="https://doi.org/10.1038/s43586-026-00498-z">doi:10.1038/s43586-026-00498-z</a></p>
+<p>Rigby RA, Stasinopoulos DM (2005). “Generalized Additive Models for Location, Scale and Shape (with Discussion).” <em>Journal of the Royal Statistical Society, Series C (Applied Statistics)</em>, <b>54</b>(3), 507–554. <a href="https://doi.org/10.1111/j.1467-9876.2005.00510.x">doi:10.1111/j.1467-9876.2005.00510.x</a></p>
+<p>Stasinopoulos DM, Rigby RA (2007). “Generalized Additive Models for Location Scale and Shape (GAMLSS) in R.” <em>Journal of Statistical Software</em>, <b>23</b>(7), 1–46. <a href="https://doi.org/10.18637/jss.v023.i07">doi:10.18637/jss.v023.i07</a></p>
+<p>Umlauf N, Stasinopoulos DM, De Bastiani F, Heller G, Kneib T, Mayr A, Rigby R, Stauffer R, Zeileis A (2025). “gamlss2: The Next Generation of Distributional Regression”. In O’Sullivan D, Sweeney J, Moghaddam S, Burke K (eds.). <em>Proceedings of the 39th International Workshop on Statistical Modelling</em>, 312–317. Department of Mathematics and Statistics, University of Limerick, Limerick, Ireland. <a href="https://iwsm2025.ie/wp-content/uploads/2025/07/IWSM2025_Limerick_Proceedings.pdf">https://iwsm2025.ie/wp-content/uploads/2025/07/IWSM2025_Limerick_Proceedings.pdf</a></p>
 </section>
 <section id="see-also" class="level3">
 <h3 class="anchored" data-anchor-id="see-also">See Also</h3>

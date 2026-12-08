@@ -214,5 +214,4 @@ place the predictors for all distribution parameters in a single formula.
 To add uncertainty intervals to a prediction, continue with
 [Prediction and Uncertainty](prediction.html). To compare two traffic models
 using calibration plots and scoring rules, see
-[Forecasting and Assessment](topmodels.html). The [Overview](gamlss2.html)
-links to the articles on Bayesian fitting, families, and special model terms.
+[Forecasting and Assessment](topmodels.html).

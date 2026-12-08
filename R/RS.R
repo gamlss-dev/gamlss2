@@ -45,23 +45,43 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
   cstart <- NULL
   if(missing(start))
     start <- NULL
+  if((is.list(start) || is.numeric(start)) && !length(start) &&
+      !inherits(start, "coef.gamlss2"))
+    start <- NULL
   lp_start <- rep(FALSE, length(np))
   names(lp_start) <- np
   if(!is.null(start)) {
     if(!inherits(start, "coef.gamlss2")) {
       if(!is.null(start)) {
-        if(inherits(start, c("gamlss2", "list"))) {
+        if(inherits(start, c("gamlss2", "distribution"))) {
+          start <- start2eta(start, family)
+        } else if(inherits(start, "list")) {
           if("fake_formula" %in% names(start)) {
             start <- fitted(start, type = "parameter")
           } else {
-            if(length(start[[1L]]) > 1L)
-              start <- as.data.frame(start)
+            start <- start[!vapply(start, is.null, logical(1L))]
+            if(!length(start)) start <- NULL
+            if(any(lengths(start) > 1L)) {
+              if(any(!lengths(start) %in% c(1L, n)))
+                stop("starting values have wrong number of observations!")
+              start <- as.data.frame(start, check.names = FALSE)
+            }
           }
         }
+        if(!is.null(start) && !is.numeric(start) &&
+            !inherits(start, c("list", "data.frame", "matrix")))
+          stop("unsupported starting-value format!")
         if(inherits(start, c("data.frame", "matrix"))) {
-          start <- as.data.frame(start)
+          if(is.matrix(start) && is.null(colnames(start))) {
+            if(ncol(start) > length(np))
+              stop("too many starting-value parameters!")
+            colnames(start) <- np[seq_len(ncol(start))]
+          }
+          start <- as.data.frame(start, check.names = FALSE)
           if(nrow(start) != n)
             stop("starting values have wrong number of observations!")
+          if(any(!names(start) %in% np) || anyDuplicated(names(start)))
+            stop("unknown or duplicated starting-value parameter!")
           for(j in np) {
             if(!is.null(start[[j]])) {
               lp_start[j] <- TRUE
@@ -69,10 +89,15 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
             }
           }
         }
-        if(inherits(start, c("list", "numeric"))) {
+        if(inherits(start, "list") || is.numeric(start)) {
           start <- as.list(start)
-          if(is.null(names(start)))
-            names(start) <- rep(np, length.out = length(start))
+          if(is.null(names(start))) {
+            if(length(start) > length(np))
+              stop("too many starting-value parameters!")
+            names(start) <- np[seq_along(start)]
+          }
+          if(any(!names(start) %in% np) || anyDuplicated(names(start)))
+            stop("unknown or duplicated starting-value parameter!")
           for(j in np) {
             if(!is.null(start[[j]])) {
               if(is.na(start[[j]]["(Intercept)"])) {
@@ -85,7 +110,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
         }
       }
     } else {
-      cstart <- unlist(start)
+      cstart <- unlist(start2coef(start, family, xterms, sterms))
     }
   }
 
@@ -187,6 +212,23 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
     else
       offsets <- as.data.frame(offsets)
   }
+
+  scalar_start <- !lp_start & np %in% names(start) & is.null(cstart)
+  for(j in np[scalar_start]) {
+    if(!"(Intercept)" %in% xterms[[j]]) {
+      lp_start[j] <- TRUE
+      if(!is.null(offsets[[j]]))
+        etastart[[j]] <- etastart[[j]] + offsets[[j]]
+    }
+  }
+  start_fixed <- fixed2eta(etastart, start, cstart, lp_start, family,
+    control$fixed, xterms, sterms, specials)
+  etastart <- start_fixed$eta
+  cstart <- start_fixed$coefficients
+  lp_start <- start_fixed$which
+  pstart <- eta2coef(etastart, lp_start, x, specials, xterms, sterms, offsets)
+  if(length(pstart))
+    cstart <- c(cstart, pstart)
   
   ## Initialize fitted values for each model term.
   fit <- sfit <- eta <- nes <- list()
@@ -257,25 +299,15 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
       if(!is.null(offsets[[j]]))
         eta[[j]] <- eta[[j]] + offsets[[j]]
     }
-    if(nes[[j]])
+    if(nes[[j]] || scalar_start[j])
       etastart[[j]] <- eta[[j]]
   }
 
-  if(!is.null(control$fixed)) {
-    for(j in np) {
-      ## A logical fixed flag freezes matching coefficient starts; explicit
-      ## numeric fixed values and missing starts retain the existing fallback.
-      if(isTRUE(control$fixed[[j]]) && !is.null(cstart) && nes[[j]])
-        next
-      if(control$fixed[[j]] &&
-          (inherits(start, "coef.gamlss2") || is.null(start[[j]]))) {
-        link <- make.link2(family$links[[j]])
-        fit[[j]]$coefficients["(Intercept)"] <- link$linkfun(control$fixed[[j]])
-        eta[[j]] <- rep(fit[[j]]$coefficients["(Intercept)"], n)
-        fit[[j]]$fitted.values <- eta[[j]]
-        etastart[[j]] <- eta[[j]]
-      }
-    }
+  for(j in names(start_fixed$fixed)) {
+    target <- start_fixed$fixed[[j]]
+    if(any(!is.finite(eta[[j]])) ||
+        max(abs(eta[[j]] - target)) > sqrt(.Machine$double.eps) * (1 + max(abs(target))))
+      stop(paste0("fixed parameter '", j, "' is incompatible with its model terms and offsets!"))
   }
 
   ## Null deviance.
@@ -304,7 +336,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
 
       fn_ll <- function(par) {
         for(j in np) {
-          if(control$fixed[[j]])
+          if(is_fixed(control$fixed[[j]]))
             par[j] <- beta[j]
           ieta[[j]] <- rep(par[j], n)
           if(!is.null(offsets)) {
@@ -536,7 +568,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
 
   set_all_steps <- function(alpha) {
     for(j in np)
-      if(!control$fixed[[j]])
+      if(!is_fixed(control$fixed[[j]]))
         set_step(j, alpha)
   }
 
@@ -590,7 +622,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
 
       for(j in np) {
         ## Check if paramater is fixed.
-        if(control$fixed[[j]])
+        if(is_fixed(control$fixed[[j]]))
           next
 
         ## Outer loop working response and weights.
@@ -848,7 +880,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
         if(accepted$step < 1) {
           if(accepted$accepted) {
             for(j in np) {
-              if(control$fixed[[j]])
+              if(is_fixed(control$fixed[[j]]))
                 next
               state <- blend_parameter(fit_sweep[[j]], fit[[j]],
                 sfit_sweep[[j]], sfit[[j]], accepted$step)
@@ -1079,6 +1111,133 @@ CG <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
 {
   control$CG <- TRUE
   RS(x, y, specials, family, offsets, weights, start, xterms, sterms, control)
+}
+
+start2eta <- function(start, family)
+{
+  if(inherits(start, "gamlss2"))
+    start <- fitted(start)
+  start <- unclass(start)
+  parameter <- intersect(family$names, names(start))
+  if(!length(parameter))
+    stop("starting distribution has no matching parameters!")
+  start <- as.data.frame(start[parameter], check.names = FALSE)
+  for(j in parameter)
+    start[[j]] <- make.link2(family$links[[j]])$linkfun(start[[j]])
+  return(start)
+}
+
+start2coef <- function(start, family, xterms, sterms)
+{
+  start <- unlist(start)
+  if(length(start) && !is.numeric(start))
+    stop("coefficient starts must be numeric!")
+  if(length(start) && (is.null(names(start)) || anyNA(names(start)) ||
+      anyDuplicated(names(start))))
+    stop("coefficient starts require unique, non-missing names!")
+  if(length(family$names) == 1L) {
+    j <- family$names[1L]
+    nm <- names(start)
+    linear <- nm %in% xterms[[j]]
+    nm[linear] <- paste0(j, ".p.", nm[linear])
+    for(k in sterms[[j]]) {
+      smooth <- startsWith(nm, paste0(k, "."))
+      nm[smooth] <- paste0(j, ".s.", nm[smooth])
+    }
+    names(start) <- nm
+  } else if(length(start) && !any(vapply(family$names, function(j) {
+    any(startsWith(names(start), paste0(j, ".p."))) ||
+      any(startsWith(names(start), paste0(j, ".s.")))
+  }, logical(1L)))) {
+    stop("ambiguous coefficient starts; use 'dropall = FALSE'!")
+  }
+  class(start) <- "coef.gamlss2"
+  return(start)
+}
+
+eta2coef <- function(eta, which, x, specials, xterms, sterms, offsets)
+{
+  coefficients <- NULL
+  for(j in names(which)[which]) {
+    if(any(!vapply(sterms[[j]], function(k) {
+      inherits(specials[[k]], c("mgcv.smooth", "mcmc")) &&
+        !is.null(specials[[k]]$X)
+    }, logical(1L))))
+      next
+    X <- x[, xterms[[j]], drop = FALSE]
+    nm <- if(ncol(X)) paste0(j, ".p.", xterms[[j]]) else character(0L)
+    for(k in sterms[[j]]) {
+      Xs <- specials[[k]]$X
+      if(!is.null(specials[[k]]$binning))
+        Xs <- Xs[specials[[k]]$binning$match.index, , drop = FALSE]
+      X <- cbind(X, Xs)
+      nm <- c(nm, paste0(j, ".s.", k, ".", seq_len(ncol(Xs))))
+    }
+    if(!ncol(X))
+      next
+    y <- eta[[j]]
+    if(!is.null(offsets[[j]]))
+      y <- y - offsets[[j]]
+    k <- match(paste0(j, ".p.(Intercept)"), nm, 0L)
+    if(k > 0L && all(y == y[1L])) {
+      b <- rep(0, ncol(X))
+      b[k] <- y[1L]
+    } else {
+      fit <- lm.wfit(X, y, rep(1, nrow(X)))
+      b <- fit$coefficients
+      b[is.na(b)] <- 0
+    }
+    names(b) <- nm
+    coefficients <- c(coefficients, b)
+  }
+  return(coefficients)
+}
+
+is_fixed <- function(x)
+{
+  is.numeric(x) || isTRUE(x)
+}
+
+fixed2eta <- function(eta, start, coefficients, which, family, fixed,
+  xterms, sterms, specials)
+{
+  if(any(!names(fixed) %in% family$names) || anyDuplicated(names(fixed)))
+    stop("unknown fixed parameter or duplicated fixed parameter!")
+  target <- list()
+  for(j in family$names) {
+    value <- fixed[[j]]
+    if(length(value) != 1L || (!is.logical(value) && !is.numeric(value)) ||
+        is.na(value) || !is.finite(value))
+      stop("fixed values must be finite numeric values or logical flags!")
+    if(!is_fixed(value))
+      next
+    if(isTRUE(value)) {
+      supplied <- if(is.null(coefficients)) {
+        j %in% names(start)
+      } else {
+        any(paste0(j, ".p.", xterms[[j]]) %in% names(coefficients))
+      }
+      for(k in sterms[[j]]) {
+        nc <- ncol(specials[[k]]$X)
+        if(length(nc) && nc > 0L &&
+            all(paste0(j, ".s.", k, ".", seq_len(nc)) %in% names(coefficients)))
+          supplied <- TRUE
+      }
+      if(supplied)
+        next
+    }
+    value <- make.link2(family$links[[j]])$linkfun(value)
+    if(length(value) != 1L || !is.finite(value))
+      stop(paste0("invalid fixed value for parameter '", j, "'!"))
+    eta[[j]] <- target[[j]] <- rep(value, length(eta[[j]]))
+    which[j] <- TRUE
+    if(length(coefficients))
+      coefficients <- coefficients[
+        !startsWith(names(coefficients), paste0(j, ".p.")) &
+        !startsWith(names(coefficients), paste0(j, ".s."))]
+  }
+  return(list("eta" = eta, "coefficients" = coefficients,
+    "which" = which, "fixed" = target))
 }
 
 ## Function to initialize predictors.

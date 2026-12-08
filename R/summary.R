@@ -532,7 +532,7 @@ confint.gamlss2 <- function(object, parm, level = 0.95, ...)
 
 confint.bamlss2 <- function(object, parm, level = 0.95, ...)
 {
-  nc <- names(coef(object, full = FALSE, drop = TRUE))
+  nc <- names(coef(object, full = FALSE, drop = TRUE, dropall = FALSE))
   nc <- nc[!grepl(".p.alpha", nc, fixed = TRUE)]
   if(!length(nc))
     stop("no coefficients!")
@@ -546,8 +546,13 @@ confint.bamlss2 <- function(object, parm, level = 0.95, ...)
 
 coef.bamlss2 <- function(object, ..., FUN = mean) {
   co <- coef.gamlss2(object, ...)
-  nc <- names(co)
-  nc <- nc[!grepl(".p.alpha", nc, fixed = TRUE)]
+  dots <- list(...)
+  dots$drop <- TRUE
+  dots$dropall <- FALSE
+  nc <- names(do.call(coef.gamlss2, c(list(object = object), dots)))
+  keep <- !grepl(".p.alpha", nc, fixed = TRUE)
+  output_names <- if(is.list(co)) names(unlist(co)) else names(co)
+  nc <- nc[keep]
   if(!length(nc))
     return(numeric(0L))
 
@@ -569,8 +574,16 @@ coef.bamlss2 <- function(object, ..., FUN = mean) {
     samps[, is_lambda] <- 1 / samps[, is_lambda]
   colnames(samps) <- nc
   res <- apply(samps, 2, FUN = FUN)
-  if(is.null(dim(res)))
+  if(is.null(dim(res))) {
+    if(is.list(co)) {
+      res <- utils::relist(res, unclass(co))
+    } else {
+      names(res) <- output_names[keep]
+    }
     class(res) <- "coef.gamlss2"
+  } else {
+    colnames(res) <- output_names[keep]
+  }
   return(res)
 }
 

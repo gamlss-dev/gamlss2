@@ -3,7 +3,7 @@
 \alias{gamlss2.formula}
 \alias{gamlss2.list}
 
-\title{Generalized Additive Models for Location Scale and Shape}
+\title{Generalized Additive Models for Location, Scale, and Shape}
 
 \description{
   The function \code{gamlss2()} fits generalized additive models for location,
@@ -57,15 +57,21 @@ gamlss2(formula, \dots)
 }
 
 \details{
-  The function \code{gamlss2()} is the main entry point for fitting distributional
-  regression models in \pkg{gamlss2}.
+  \code{gamlss2} is a fresh implementation of distributional regression
+  methods using generalized additive models for location, scale, and
+  shape (GAMLSS, Rigby and Stasinopoulos 2005), first implemented in
+  the classic \pkg{gamlss} package (Stasinopoulos and Rigby 2007). See
+  Merder et al. (2026) for an overview of the methods implemented
+  and Umlauf et al. (2025) for a brief introduction to the package.
+
   \itemize{
-    \item By default, estimation is carried out with the \code{\link{RS}} algorithm.
+    \item By default, estimation in \code{gamlss2} is carried out with the \code{\link{RS}} algorithm.
       The optimizer can be changed through \code{\link{gamlss2_control}}. A family
       object may also provide its own optimizer.
     \item The returned object depends on the chosen optimizer. In the standard case,
-      this is an object of class \code{"gamlss2"}, for which summary, plotting,
-      prediction, and extractor methods are available.
+      this is an object of class \code{"gamlss2"}, for which standard methods are
+      available including \code{summary}, \code{predict}, \code{plot}, and other
+      extractors.
   }
 } 
 
@@ -89,8 +95,32 @@ gamlss2(formula, \dots)
 
   Component availability depends on the optimizer and storage controls,
   including \code{light}; see \code{\link{gamlss2_control}}. Other optimizers may
-  add components or classes. Standard extractor methods are available;
-  \code{fitted(object)} returns distribution parameters by default.
+  add components or classes. Standard extractor methods are available, with
+  \code{predict} returning the full fitted \pkg{distributions3} objects by default.
+}
+
+\references{
+Merder J, Rigby R, Mayr A, Heller G, Kneib T, Umlauf N, De Bastiani F, Stauffer R, Tonkin J, Logothetis N, Zeileis A, Stasinopoulos DM (2026).
+  \dQuote{Distributional Regression Using Generalized Additive Models for Location, Scale and Shape.}
+  \emph{Nature Reviews Methods Primers}, \bold{6}(1), 49.
+  \doi{10.1038/s43586-026-00498-z}
+
+Rigby RA, Stasinopoulos DM (2005).
+  \dQuote{Generalized Additive Models for Location, Scale and Shape (with Discussion).}
+  \emph{Journal of the Royal Statistical Society, Series C (Applied Statistics)}, \bold{54}(3), 507--554.
+  \doi{10.1111/j.1467-9876.2005.00510.x}
+
+Stasinopoulos DM, Rigby RA (2007).
+  \dQuote{Generalized Additive Models for Location Scale and Shape (GAMLSS) in R.}
+  \emph{Journal of Statistical Software}, \bold{23}(7), 1--46.
+  \doi{10.18637/jss.v023.i07}
+
+Umlauf N, Stasinopoulos DM, De Bastiani F, Heller G, Kneib T, Mayr A, Rigby R, Stauffer R, Zeileis A (2025).
+  \dQuote{gamlss2: The Next Generation of Distributional Regression}.
+  In O'Sullivan D, Sweeney J, Moghaddam S, Burke K (eds.).
+  \emph{Proceedings of the 39th International Workshop on Statistical Modelling}, 312--317.
+  Department of Mathematics and Statistics, University of Limerick, Limerick, Ireland.
+  \url{https://iwsm2025.ie/wp-content/uploads/2025/07/IWSM2025_Limerick_Proceedings.pdf}
 }
 
 \seealso{
@@ -99,16 +129,16 @@ gamlss2(formula, \dots)
 }
 
 \examples{
-## air quality data
+## example 1: air quality data
 air <- subset(airquality, !is.na(Ozone))
 
 ## positive skewed response
 hist(air$Ozone)
 
-## specify a distributional model
+## specify a distributional model formula
 f <- Ozone ~ s(Temp) + s(Wind) | s(Temp)
 
-## estimate model
+## estimate a Gamma regression model
 m1 <- gamlss2(f, data = air, family = Gamma)
 
 ## model summary
@@ -120,51 +150,45 @@ plot(m1, which = "effects")
 ## plot diagnostics
 plot(m1, which = "resid")
 
-## predict distribution parameters
-par <- predict(m1, parameter = c("mu", "sigma"))
-print(head(par))
-
-## create new data:
-## vary temperature while holding wind constant
-nd <- with(air, data.frame(
+## new data: vary temperature while holding wind constant
+nd1 <- with(air, data.frame(
   Temp = seq(min(Temp), max(Temp), length.out = 100),
   Wind = median(Wind)
 ))
 
-## fitted conditional quantiles
-nd$dist <- predict(m1, newdata = nd)
-nd$q <- quantile(nd$dist, c(0.05, 0.5, 0.95))
-head(nd, 3)
+## predict Gamma distribution objects
+nd1$Dist <- predict(m1, newdata = nd1)
 
-## visualize
-plot(Ozone ~ Temp, data = air, pch = 19,
+## extract 5%, 50%, and 95% quantiles
+nd1$Q <- quantile(nd1$Dist, c(0.05, 0.5, 0.95))
+
+## extract exceedance probabilities P(Ozone > 90)
+nd1$Prob <- cdf(nd1$Dist, 90, lower.tail = FALSE)
+
+## inspect predictions
+head(nd1, 3)
+
+## visualization of quantiles
+plot(Ozone ~ Temp, data = air,
+  pch = 19,
   col = rgb(0.1, 0.1, 0.1, alpha = 0.3),
   xlab = "Temperature (degrees F)",
   ylab = "Ozone (ppb)")
-matlines(nd$Temp, nd$q,
+matlines(nd1$Temp, nd1$Q,
   lwd = 2,
   lty = c(2, 1, 2),
   col = 4)
 
-## exceedance probabilities
-nd5 <- with(air, data.frame(
-  Temp = seq(min(Temp), max(Temp), length.out = 5),
-  Wind = min(Wind)
-))
-
-## use distributions3 methods
-d <- predict(m1, newdata = nd5)
-nd5$Probs <- 1 - cdf(d, 90)
-
-barplot(
-  nd5$Probs,
-  names.arg = round(nd5$Temp),
+## visualization of exceedance probabilities
+plot(Prob ~ Temp, data = nd1,
+  type = "l",
+  lwd = 2,
+  col = 4,
   xlab = "Temperature (degrees F)",
-  ylab = "Pr(Ozone > 90 ppb)",
-  ylim = c(0, 1)
-)
+  ylab = "P(Ozone > 90)")
 
-## count response example using HarzTraffic data
+
+## example 2: HarzTraffic count data
 data("HarzTraffic", package = "gamlss2")
 
 ## seasonal count model for motorcycles
@@ -174,25 +198,48 @@ m2 <- gamlss2(
   family = NegativeBinomial
 )
 
-## summary
+## model summary
 summary(m2)
 
-## effect plots
-plot(m2)
+## plot parameter-specific effects
+plot(m2, which = "effects")
 
-## residual diagnostics
+## plot diagnostics
 plot(m2, which = "resid")
 
-## quantiles over the day of the year
-nd <- data.frame(yday = 1:365)
-d <- predict(m2, newdata = nd)
-pq <- quantile(d, probs = c(0.05, 0.5, 0.95))
+## new data: all days of the year
+nd2 <- data.frame(yday = 1:365)
 
-## visualize fitted quantiles
-plot(bikes ~ yday, data = HarzTraffic, pch = 19,
-  col = gray(0.1, alpha = 0.3))
-matlines(nd$yday, pq, lty = c(2, 1, 2),
-  lwd = 2, col = 4)
+## predict NegativeBinomial distribution objects
+nd2$dist <- predict(m2, newdata = nd2)
+
+## extract 5%, 50%, and 95% quantiles
+nd2$q <- quantile(nd2$dist, c(0.05, 0.5, 0.95))
+
+## extract exceedance probabilities P(motorcycles > 500)
+nd2$prob <- cdf(nd2$dist, 500, lower.tail = FALSE)
+
+## inspect predictions
+head(nd2, 3)
+
+## visualization of quantiles
+plot(bikes ~ yday, data = HarzTraffic,
+  pch = 19,
+  col = gray(0.1, alpha = 0.3),
+  xlab = "Day of the year",
+  ylab = "Number of motorcycles")
+matlines(nd2$yday, nd2$q,
+  lwd = 2,
+  lty = c(2, 1, 2),
+  col = 4)
+
+## visualization of exceedance probabilities
+plot(prob ~ yday, data = nd2,
+  type = "l",
+  lwd = 2,
+  col = 4,
+  xlab = "Day of the year",
+  ylab = "P(motorcycles > 90)")
 }
 
 \keyword{models}

@@ -15,22 +15,32 @@
     \item a named numeric vector or list giving one starting value per
       distribution parameter, such as \code{mu}, \code{sigma}, \code{nu}, or
       \code{tau};
-    \item a data frame or matrix with one column per distribution parameter and
-      one row per observation, providing starting values for the full additive
+    \item a data frame, matrix, or list with one column or element per distribution
+      parameter and one value per observation, providing starts for the full additive
       predictors on the link scale;
+    \item a distribution object returned by \code{fitted()}, with one
+      distribution per observation; its parameters are converted to the link
+      scale;
     \item a fitted \code{"gamlss2"} object, in which case \code{fitted()}
       values are used as starting values for all distribution parameters;
     \item a \code{coef.gamlss2} object, allowing coefficient-wise
       initialization of linear and smooth terms.
   }
 
+  Observation-specific starts are projected onto the linear and smooth model
+  terms when these are coefficient-linear, accounting for offsets.
+
   Parameters can be fixed during estimation using the \code{fixed} control
   argument. This is useful, for example, when shape parameters should remain
   constant while the remaining parameters are estimated.
+  A named list can specify numeric parameter values, including zero, which
+  override supplied starting values; logical \code{TRUE} retains supplied starts.
 
   Starting values from a previous fit can reduce optimizer iterations.
   For coefficient-wise initialization, \code{coef(object, full = TRUE)} includes
   smooth coefficients; \code{lambdas = TRUE} also includes smoothing parameters.
+  When selecting coefficients for one parameter of a multi-parameter model,
+  use \code{dropall = FALSE} to retain the parameter names.
   Compare iteration counts using the same model, observations, and controls.
 }
 
@@ -48,9 +58,8 @@ ctrl <- gamlss2_control(maxit = 100, eps = 1e-7)
 m1 <- gamlss2(f, data = air, family = Gamma,
   start = c(mu = 200, sigma = 0.1), control = ctrl)
 
-## reuse fitted additive predictors on the link scale
 m2 <- gamlss2(f, data = air, family = Gamma,
-  start = fitted(m1, type = "link"), control = ctrl)
+  start = fitted(m1), control = ctrl)
 
 ## coef() without full = TRUE initializes only the linear coefficients
 m3 <- gamlss2(f, data = air, family = Gamma,

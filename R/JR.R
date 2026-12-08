@@ -3,7 +3,7 @@
   control)
 {
   vcov_regular_family(family, setdiff(family$names,
-    names(Filter(isTRUE, control$fixed))))
+    names(Filter(is_fixed, control$fixed))))
 
   ## Only ordinary quadratic smooth penalties have a joint REML criterion.
   if(isTRUE(control$ridge) || isTRUE(control$termselect))
@@ -43,20 +43,8 @@
   inner.control$eps <- if(is.null(control$jr.eps)) 1e-09 else control$jr.eps
   inner.control$maxit <- if(is.null(control$jr.maxit)) 100L else control$jr.maxit
 
-  ## coef() abbreviates names for one-parameter models by default.
-  if(inherits(start, "coef.gamlss2") && length(family$names) == 1L) {
-    j <- family$names[1L]
-    nm <- names(start)
-    if(length(nm) && !any(startsWith(nm, paste0(j, ".")))) {
-      linear <- nm %in% xterms[[j]]
-      nm[linear] <- paste0(j, ".p.", nm[linear])
-      for(k in sterms[[j]]) {
-        smooth <- startsWith(nm, paste0(k, "."))
-        nm[smooth] <- paste0(j, ".s.", nm[smooth])
-      }
-      names(start) <- nm
-    }
-  }
+  if(inherits(start, "coef.gamlss2"))
+    start <- start2coef(start, family, xterms, sterms)
 
   ## Reuse a complete fit when supplied. Otherwise use local REML to
   ## initialize the outer search.
@@ -622,7 +610,7 @@ JR <- function(x, y, specials, family, offsets, weights, start, xterms,
     (identical(kind, "GA") && identical(links, c("log", "log"))) ||
     (identical(kind, "PO") && identical(links, "log"))
   if(isTRUE(control$ridge) || isTRUE(control$termselect) ||
-      any(vapply(control$fixed, isTRUE, logical(1L))))
+      any(vapply(control$fixed, is_fixed, logical(1L))))
     stop("JR requires ordinary estimable coefficients and quadratic smooth penalties.")
   if(!is.function(family$map2par) || !is.function(family$pdf))
     stop("JR requires a family density and predictor-to-parameter map.")
@@ -657,6 +645,8 @@ JR <- function(x, y, specials, family, offsets, weights, start, xterms,
     control$jr.maxit
   fit0 <- control$.jr.initial.fit
   initial <- if(is.null(fit0)) "local" else "fitted"
+  if(inherits(start, "coef.gamlss2"))
+    start <- start2coef(start, family, xterms, sterms)
   if(is.null(fit0) && inherits(start, "coef.gamlss2")) {
     supplied <- unlist(start)
     np <- family$names

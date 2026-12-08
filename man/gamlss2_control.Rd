@@ -29,7 +29,8 @@ gamlss2_control(optimizer = RS, trace = TRUE,
   \item{x}{Logical, indicating whether the model matrix should be included
     as a component of the returned object.}
   \item{y}{Logical, should the response be included as a component of the returned object.}
-  \item{fixed}{Named logical vector indicating which parameters should be fixed during estimation.
+  \item{fixed}{Named logical vector indicating which parameters should be fixed during estimation,
+    or a named list giving numeric parameter values that override starting values.
     See \code{\link{gamlss2_start}} for examples.}
   \item{\dots}{Further control parameters to be included in the return value, for example
     parameters used by the optimizer function \code{\link{RS}}.}

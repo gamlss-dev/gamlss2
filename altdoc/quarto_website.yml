@@ -35,6 +35,8 @@ website:
           file: vignettes/families.qmd
         - text: "Special Model Terms"
           file: vignettes/specials.qmd
+      - text: Workshops
+        file: workshops/index.qmd
       - text: News
         file: $ALTDOC_NEWS
       - text: Citation
@@ -44,6 +46,23 @@ website:
         href: $ALTDOC_PACKAGE_URL_GITHUB
         aria-label: $ALTDOC_PACKAGE_NAME GitHub
   sidebar:
+    - id: workshops
+      title: Workshops
+      style: floating
+      collapse-level: 1
+      contents:
+        - section: CMStatistics 2026
+          contents:
+            - text: Distributional Regression Intro
+              file: workshops/distributional-regression.qmd
+            - text: 2018 FIFA World Cup
+              file: workshopsfifa.qmd
+            - text: Response Family
+              file: workshops/response-family.qmd
+            - text: Special Model Term
+              file: workshops/special-model-term.qmd
+            - text: Severe Storms
+              file: workshops/storm-counts.qmd
     - id: documentation
       title: Documentation
       style: floating

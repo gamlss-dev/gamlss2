@@ -90,33 +90,6 @@ is_continuous.HyperbolicSecant <- function(d, ...) {
 is_discrete.HyperbolicSecant <- function(d, ...) {
   setNames(rep.int(FALSE, length(d)), names(d))
 }
-
-score.HyperbolicSecant <- function(d, x, which = NULL, drop = TRUE, ...) {
-  z <- pi * (x - d$mu) / (2 * d$sigma)
-  FUN <- function(par, d, x) switch(par,
-    mu = pi * tanh(z) / (2 * d$sigma),
-    sigma = (z * tanh(z) - 1) / d$sigma)
-  apply_deriv(d, x, FUN, get_deriv_names(c("mu", "sigma"), which), drop)
-}
-
-hessian.HyperbolicSecant <- function(d, x, which = NULL, drop = TRUE,
-  expected = FALSE, ...) {
-  if(expected && (missing(x) || is.null(x))) x <- 0
-  z <- pi * (x - d$mu) / (2 * d$sigma)
-  t <- tanh(z)
-  s <- 1 / cosh(z)^2
-  FUN <- if(expected) {
-    function(par, d, x) switch(par,
-      mu =, sigma = 0 * z - pi^2 / (8 * d$sigma^2), 0 * z)
-  } else {
-    function(par, d, x) switch(par,
-      mu = -pi^2 * s / (4 * d$sigma^2),
-      sigma = (1 - 2 * z * t - z^2 * s) / d$sigma^2,
-      -pi * (t + z * s) / (2 * d$sigma^2))
-  }
-  apply_deriv(d, x, FUN,
-    get_deriv_names(c("mu", "sigma"), which, expand = TRUE), drop)
-}
 ```
 
 Connect the distribution to `gamlss2` with identity and log links for location and scale. Derivatives are approximated numerically.

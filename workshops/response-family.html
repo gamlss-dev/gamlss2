@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-e16b0b5ccee5e7f6f02979b40c481119.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -177,7 +177,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     </ul>
   </li>
   <li class="nav-item">
-    <a class="nav-link" href="../workshops/index.qmd"> 
+    <a class="nav-link" href="../workshops/index.html"> 
 <span class="menu-text">Workshops</span></a>
   </li>  
   <li class="nav-item">
@@ -346,34 +346,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>is_discrete.HyperbolicSecant <span class="ot">&lt;-</span> <span class="cf">function</span>(d, ...) {</span>
 <span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">setNames</span>(<span class="fu">rep.int</span>(<span class="cn">FALSE</span>, <span class="fu">length</span>(d)), <span class="fu">names</span>(d))</span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>score.HyperbolicSecant <span class="ot">&lt;-</span> <span class="cf">function</span>(d, x, <span class="at">which =</span> <span class="cn">NULL</span>, <span class="at">drop =</span> <span class="cn">TRUE</span>, ...) {</span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> pi <span class="sc">*</span> (x <span class="sc">-</span> d<span class="sc">$</span>mu) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> d<span class="sc">$</span>sigma)</span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  FUN <span class="ot">&lt;-</span> <span class="cf">function</span>(par, d, x) <span class="cf">switch</span>(par,</span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">mu =</span> pi <span class="sc">*</span> <span class="fu">tanh</span>(z) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> d<span class="sc">$</span>sigma),</span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma =</span> (z <span class="sc">*</span> <span class="fu">tanh</span>(z) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> d<span class="sc">$</span>sigma)</span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">apply_deriv</span>(d, x, FUN, <span class="fu">get_deriv_names</span>(<span class="fu">c</span>(<span class="st">"mu"</span>, <span class="st">"sigma"</span>), which), drop)</span>
-<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>hessian.HyperbolicSecant <span class="ot">&lt;-</span> <span class="cf">function</span>(d, x, <span class="at">which =</span> <span class="cn">NULL</span>, <span class="at">drop =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>  <span class="at">expected =</span> <span class="cn">FALSE</span>, ...) {</span>
-<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(expected <span class="sc">&amp;&amp;</span> (<span class="fu">missing</span>(x) <span class="sc">||</span> <span class="fu">is.null</span>(x))) x <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> pi <span class="sc">*</span> (x <span class="sc">-</span> d<span class="sc">$</span>mu) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> d<span class="sc">$</span>sigma)</span>
-<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>  t <span class="ot">&lt;-</span> <span class="fu">tanh</span>(z)</span>
-<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">cosh</span>(z)<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>  FUN <span class="ot">&lt;-</span> <span class="cf">if</span>(expected) {</span>
-<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>    <span class="cf">function</span>(par, d, x) <span class="cf">switch</span>(par,</span>
-<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>      <span class="at">mu =</span>, <span class="at">sigma =</span> <span class="dv">0</span> <span class="sc">*</span> z <span class="sc">-</span> pi<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">8</span> <span class="sc">*</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>), <span class="dv">0</span> <span class="sc">*</span> z)</span>
-<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
-<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>    <span class="cf">function</span>(par, d, x) <span class="cf">switch</span>(par,</span>
-<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>      <span class="at">mu =</span> <span class="sc">-</span>pi<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> s <span class="sc">/</span> (<span class="dv">4</span> <span class="sc">*</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>),</span>
-<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>      <span class="at">sigma =</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> z <span class="sc">*</span> t <span class="sc">-</span> z<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> s) <span class="sc">/</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>,</span>
-<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>      <span class="sc">-</span>pi <span class="sc">*</span> (t <span class="sc">+</span> z <span class="sc">*</span> s) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> d<span class="sc">$</span>sigma<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>  <span class="fu">apply_deriv</span>(d, x, FUN,</span>
-<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>    <span class="fu">get_deriv_names</span>(<span class="fu">c</span>(<span class="st">"mu"</span>, <span class="st">"sigma"</span>), which, <span class="at">expand =</span> <span class="cn">TRUE</span>), drop)</span>
-<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Connect the distribution to <code>gamlss2</code> with identity and log links for location and scale. Derivatives are approximated numerically.</p>
 <div class="cell">

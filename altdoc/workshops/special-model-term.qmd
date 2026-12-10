@@ -1,0 +1,117 @@
+---
+title: "Implement a Special Model Term"
+format:
+  html:
+    html-math-method: mathjax
+    toc: true
+    number-sections: true
+    fig-width: 6
+    fig-height: 4.5
+    fig-align: center
+execute:
+  eval: false
+---
+
+Define a polynomial special term using the registered `user()` hook. Its class selects our fitting method through S3 dispatch.
+
+```{r}
+#| label: special-setup
+library("gamlss2")
+
+user <- function(x, degree = 2) {
+  variable <- deparse(substitute(x))
+  term <- list(
+    x = as.numeric(x),
+    variable = variable,
+    degree = degree,
+    term = variable,
+    label = sprintf("user(%s, degree = %s)", variable, degree)
+  )
+  class(term) <- c("special", "tutorial_poly")
+  term
+}
+```
+
+Fit the term to the current working response `z` with weights `w`. Center its contribution to separate it from the intercept.
+
+```{r}
+#| label: special-fit
+special_fit.tutorial_poly <- function(x, z, w, ...) {
+  X <- outer(x$x, seq_len(x$degree), `^`)
+  X <- cbind("(Intercept)" = 1, X)
+  fit <- lm.wfit(X, z, w)
+  XWX <- crossprod(X * w, X)
+  V <- chol2inv(chol(XWX))
+  center <- colMeans(X)
+  fitted_values <- drop(X %*% fit$coefficients)
+  shift <- drop(center %*% fit$coefficients)
+
+  rval <- list(
+    fitted.values = fitted_values - shift,
+    coefficients = fit$coefficients,
+    vcov = V,
+    center = center,
+    variable = x$variable,
+    degree = x$degree,
+    shift = shift,
+    edf = x$degree
+  )
+  class(rval) <- "tutorial_poly_fitted"
+  rval
+}
+```
+
+Predict using the same polynomial basis and training-data centering. Optionally return approximate pointwise confidence intervals for the term.
+
+```{r}
+#| label: special-predict
+special_predict.tutorial_poly_fitted <- function(
+    x, data, se.fit = FALSE, level = 0.95, ...) {
+  new_x <- data[[x$variable]]
+  X <- outer(new_x, seq_len(x$degree), `^`)
+  X <- cbind("(Intercept)" = 1, X)
+  X <- sweep(X, 2L, x$center, FUN = "-")
+  p <- drop(X %*% x$coefficients)
+  if(se.fit) {
+    se <- sqrt(pmax(0, rowSums((X %*% x$vcov) * X)))
+    critical <- qnorm(1 - (1 - level) / 2)
+    p <- data.frame(
+      fit = p,
+      lower = p - critical * se,
+      upper = p + critical * se
+    )
+  }
+  p
+}
+```
+
+Simulate a cubic signal and fit a Normal model with the custom term. The standard deviation is constant.
+
+```{r}
+#| label: special-simulation
+set.seed(6020)
+n <- 250
+x <- runif(n, -1, 1)
+mu <- 1 + 1.2 * x - 0.8 * x^2 + 0.5 * x^3
+y <- mu + rnorm(n, sd = 0.25)
+d <- data.frame(y = y, x = x)
+
+m <- gamlss2(
+  y ~ user(x, degree = 3),
+  data = d,
+  family = Normal
+)
+
+coef(m, full = TRUE)
+plot(m)
+```
+
+Predict the full fitted mean, including the intercept, on a grid.
+
+```{r}
+#| label: special-predictions
+nd <- data.frame(x = seq(-1, 1, length.out = 100))
+
+plot(x, y, xlab = "x", ylab = "Response")
+lines(nd$x, mean(predict(m, newdata = nd)), col = 4, lwd = 2)
+```

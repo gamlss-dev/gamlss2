@@ -1,0 +1,170 @@
+---
+title: "Modeling Goals in the 2018 FIFA World Cup"
+format:
+  html:
+    html-math-method: mathjax
+    toc: true
+    number-sections: true
+    fig-width: 6
+    fig-height: 4.5
+    fig-align: center
+execute:
+  eval: false
+---
+
+
+## Task
+
+Estimate and explore different Poisson models (with log link)
+for the goals scored by the two teams in all 64 matches of the 2018 FIFA World Cup.
+
+```{r}
+#| include: false
+library("gamlss2")
+library("topmodels")
+library("tinyplot")
+```
+
+
+## Data
+
+The data can be loaded from the `distributions3` package and split
+into the group stage matches as the learning data and the knockout
+stage matches for testing. Furthermore, a separate data set for just
+the final match (between France and Croatia) is set up for short illustrations.
+
+```{r data}
+data("FIFA2018", package = "distributions3")
+fifa_gr <- subset(FIFA2018, stage == "group")
+fifa_ko <- subset(FIFA2018, stage == "knockout")
+fin <- tail(FIFA2018, 2)
+tail(fifa_ko, 4)
+```
+
+
+## Poisson models
+
+Two Poisson models are compared for the FIFA data. First, a basic
+GLM for the number of goals explained by the teams' ability difference
+(derived from bookmakers odds).
+
+```{r glm}
+#| fig-height: 5
+#| fig-width: 5
+library("gamlss2")
+m1 <- gamlss2(goals ~ difference, data = fifa_gr, family = Poisson)
+m1
+plot(m1)
+summary(m1)
+```
+
+```{r gam}
+#| fig-height: 5
+#| fig-width: 10
+m2 <- gamlss2(goals ~ s(difference) + s(logability), data = fifa_gr,
+  family = Poisson)
+plot(m2)
+summary(m2)
+```
+
+## Predictions
+
+Predictions from `gamlss2` objects are full distributional fits, i.e.,
+in this case Poisson distributions (based on `distributions3` infrastructure).
+
+
+```{r predict}
+fin$dist1 <- predict(m1, newdata = fin)
+fin$dist2 <- predict(m2, newdata = fin)
+fin
+```
+
+From these distributions it is possible to compute probabilities, quantiles,
+moments, etc.
+
+```{r mean-pdf}
+mean(fin$dist1)
+p1 <- pdf(fin$dist1, 0:5)
+p1
+```
+
+The probabilities for goals from 0 up to 5 can be computed easily and visualized
+as follows:
+
+```{r pdf-barplot}
+#| fig-height: 5
+#| fig-width: 10
+library("tinyplot")
+tinyplot(t(p1), type = "barplot", facet = "by",
+  yaxl = "%", legend = FALSE, theme = "clean2")
+```
+
+Using the `procast()` function from the `topmodels` package it is also possible to
+compute these quantities directly from the model objects, i.e., without the need
+to store the intermediate distribution objects.
+
+```{r topmodels}
+library("topmodels")
+procast(m1, newdata = fin, type = "pdf", at = 0:5)
+procast(m1, newdata = fin, type = "mean")
+procast(m1, newdata = fin, type = "quantile", at = 0.8)
+```
+
+
+## Scoring rules for probabilistic models
+
+To assess the quality of the probabilistic forecasts from the two models
+the `proscore()` function from `topmodels` can be used. Among others, this
+provides the log-score (negative log-likelihood) and the continuous ranked
+probability score (CRPS) along with the mean absolute error (MAE) and
+mean squared error (MSE). All score are computed internally for each
+observation and by default averaged.
+
+Here, the simple GLM outperforms the more complex GAM on the knockout stage
+data.
+
+```{r proscore}
+proscore(m1, newdata = fifa_ko, type = c("logs", "crps", "mae", "mse"))
+proscore(m2, newdata = fifa_ko, type = c("logs", "crps", "mae", "mse"))
+```
+
+
+## Diagnostic graphics
+
+Finally, to explore the goodness of fit graphically, `topmodels` provides various
+diagnostic graphics: rootograms, probability integral transform (PIT) histograms,
+and quantile-quantile residual plots without and with detrending (the latter is
+also known as wormplots).
+
+Here, all graphics confirm that a Poisson model fits the data reasonably well.
+By default, the in-sample data is used but it would be possible to supply `newdata`
+for out-of-sample diagnostics.
+
+```{r graphics}
+#| fig-height: 5
+#| fig-width: 5
+#| layout-ncol: 2
+rootogram(m1)
+pithist(m1)
+qqrplot(m1)
+wormplot(m1)
+```
+
+To illustrate that the diagnostic graphics can reveal different types of inadequacies
+in the goodness of fit, we also fit a heteroscedastic normal model.
+
+```{r normal}
+m3 <- gamlss2(goals ~ s(difference) | s(difference), data = fifa_gr, family = Normal)
+```
+
+Not surprisingly, this does a rather poor job in fitting the discrete goal counts.
+
+```{r normal-graphics}
+#| fig-height: 5
+#| fig-width: 5
+#| layout-ncol: 2
+rootogram(m3)
+pithist(m3)
+qqrplot(m3)
+wormplot(m3)
+```

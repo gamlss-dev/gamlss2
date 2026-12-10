@@ -100,14 +100,14 @@ install.packages("WeatherGermany",
 
 ### Fit a distributional model
 
-Replicate the Poisson models from the PDF slides: [2018 FIFA World Cup](fifa.qmd)
+Replicate the Poisson models from the PDF slides: [2018 FIFA World Cup](fifa.html)
 
 Then fit and compare Gaussian and Gamma location-scale regression models
 for ozone levels using the `airquality` data. Assess the fitted models
 using information criteria and randomized quantile residuals, and
 visualize conditional quantiles and exceedance probabilities.
 
-**Materials:** [Distributional Regression Intro](distributional-regression.qmd)
+**Materials:** [Distributional Regression Intro](distributional-regression.html)
 
 ### Write a new family
 
@@ -115,14 +115,14 @@ Implement a custom probability distribution based on the hyperbolic-secant
 distribution using the `distributions3` package and integrate it into
 the `gamlss2` modeling framework.
 
-**Materials:** [Response Family](response-family.qmd)
+**Materials:** [Response Family](response-family.html)
 
 ### Implement a special model term
 
 Extend `gamlss2` by implementing a polynomial model term with custom
 estimation and prediction methods.
 
-**Materials:** [Special Model Term](special-model-term.qmd)
+**Materials:** [Special Model Term](special-model-term.html)
 
 ### Count regression for severe storms
 
@@ -130,4 +130,5 @@ Analyze meteorological data from Germany, compare count distributions,
 estimate a spatial climatology model, and visualize the risk of severe
 storms using spatial prediction.
 
-**Materials:** [Severe Storms](storm-counts.qmd)
+**Materials:** [Severe Storms](storm-counts.html)
+

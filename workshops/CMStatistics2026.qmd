@@ -11,5 +11,183 @@ format:
     sidebar: workshops
 ---
 
-We provide several materials here.
+On this page, we provide materials and software installation instructions
+for our workshop on flexible distributional regression using the R
+package **gamlss2**.
+
+The workshop combines methodological foundations, practical applications,
+and insights into the implementation and extension of distributional
+regression models in R.
+
+## Preparation
+
+Participants are encouraged to bring their own laptops and to install
+the required software packages prior to the workshop. Basic familiarity
+with R and regression modeling is recommended.
+
+### R and RStudio
+
+We recommend using a recent version of R and, optionally, RStudio as
+an integrated development environment (IDE). Both are freely available:
+
+- [R](https://www.R-project.org/): Statistical computing environment.
+- [RStudio Desktop](https://posit.co/download/rstudio-desktop/):
+  User-friendly development environment for R.
+
+### R packages
+
+The workshop primarily uses the following R packages:
+
+- [gamlss2](https://gamlss-dev.github.io/gamlss2/):
+  Flexible distributional regression using generalized additive models
+  for location, scale, and shape (GAMLSS).
+- [topmodels](https://zeileis.codeberg.page/topmodels/):
+  Tools for probabilistic forecasting, visualization, and model assessment.
+- [distributions3](https://zeileis.github.io/distributions3/):
+  Probability distributions as S3 objects in R.
+
+We will use the development versions of **gamlss2** and **topmodels**
+available from R-universe. To install these packages, please run the
+following commands in your R console:
+
+```{r}
+#| eval: false
+install.packages("gamlss2",
+  repos = c("https://gamlss-dev.R-universe.dev",
+            "https://cloud.R-project.org"))
+
+install.packages("topmodels",
+  repos = c("https://zeileis.R-universe.dev",
+            "https://cloud.R-project.org"))
+```
+
+Please also install the following packages from CRAN, which provide
+additional functionality for working with probability distributions,
+visualizing results, and analyzing spatial data:
+
+```{r}
+#| eval: false
+install.packages(
+  c("distributions3", "gamlss.dist", "ggplot2", "stars"),
+  repos = "https://cloud.R-project.org"
+)
+```
+
+For the practical exercise on spatial distributional regression,
+we additionally use the **WeatherGermany** package, which provides
+meteorological data from the German Weather Service
+([Deutscher Wetterdienst, DWD](https://www.dwd.de/)).
+
+```{r}
+#| eval: false
+install.packages("WeatherGermany",
+  repos = c("https://gamlss-dev.R-universe.dev",
+            "https://cloud.R-project.org"))
+```
+
+## Before the workshop
+
+Even if you have already installed `gamlss2` and `topmodels`, we recommend
+reinstalling them from the repositories above shortly before the workshop
+to ensure that you have the development versions used in the workshop.
+
+Please allow sufficient time for the installation, including the
+installation of package dependencies. In particular, spatial packages
+may require additional system libraries on some operating systems.
+
+### Checking the installation
+
+After installation, restart your R session and check whether the
+required packages can be loaded successfully:
+
+```{r}
+#| eval: false
+library("gamlss2")
+library("topmodels")
+library("distributions3")
+library("gamlss.dist")
+library("ggplot2")
+library("stars")
+library("WeatherGermany")
+```
+
+As a first example, fit a Gaussian location-scale regression model
+using the `airquality` data included in R:
+
+```{r}
+#| eval: false
+m <- gamlss2(Ozone ~ s(Temp) | s(Temp),
+  data = airquality, family = Normal)
+
+summary(m)
+plot(m)
+```
+
+In this model, both the conditional mean and the conditional standard
+deviation of ozone levels are modeled as smooth functions of temperature.
+
+If the model can be fitted and the results can be displayed, your basic
+setup is ready for the workshop.
+
+## Workshop slides
+
+These are the current workshop slides.
+
+The slides cover the following topics:
+
+- Motivation and scientific applications of distributional regression.
+- Generalized additive models for location, scale, and shape.
+- Model specification, distribution families, and structured additive
+  predictors.
+- Estimation algorithms and smoothing parameter selection.
+- Statistical inference and probabilistic prediction.
+- Software design and extensibility of the `gamlss2` package.
+
+## Practical exercises
+
+The workshop includes several self-paced tutorials designed to illustrate
+both the application and the extensibility of `gamlss2`.
+
+### Tutorial 1: Fit a distributional model
+
+Fit and compare Gaussian and Gamma location-scale regression models
+for ozone levels using the `airquality` data. Assess the fitted models
+using information criteria and randomized quantile residuals, and
+visualize conditional quantiles and exceedance probabilities.
+
+### Tutorial 2: Write a new family
+
+Implement a custom probability distribution based on the hyperbolic-secant
+distribution using the `distributions3` package and integrate it into
+the `gamlss2` modeling framework.
+
+### Tutorial 3: Implement a special model term
+
+Extend `gamlss2` by implementing a polynomial model term with custom
+estimation and prediction methods.
+
+### Tutorial 4: Count regression for severe storms
+
+Analyze meteorological data from Germany, compare count distributions,
+estimate a spatial climatology model, and visualize the risk of severe
+storms using spatial prediction.
+
+The required data sets are available in the `WeatherGermany` package:
+
+```{r}
+#| eval: false
+data("storms", package = "WeatherGermany")
+data("ElevationGermany", package = "WeatherGermany")
+```
+
+## Further resources
+
+Additional documentation, worked examples, and tutorials are available
+on the respective package websites:
+
+- [gamlss2: Flexible Distributional Regression](https://gamlss-dev.github.io/gamlss2/)
+- [topmodels: Tools for Probabilistic Models](https://zeileis.codeberg.page/topmodels/)
+- [distributions3: Probability Distributions](https://zeileis.github.io/distributions3/)
+- [GAMLSS Development on R-universe](https://gamlss-dev.r-universe.dev/)
+- [Achim Zeileis on R-universe](https://zeileis.r-universe.dev/)
 

@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -47,7 +82,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -219,8 +254,31 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#preparation" id="toc-preparation" class="nav-link active" data-scroll-target="#preparation"><span class="header-section-number">1</span> Preparation</a>
+  <ul class="collapse">
+  <li><a href="#r-and-rstudio" id="toc-r-and-rstudio" class="nav-link" data-scroll-target="#r-and-rstudio"><span class="header-section-number">1.1</span> R and RStudio</a></li>
+  <li><a href="#r-packages" id="toc-r-packages" class="nav-link" data-scroll-target="#r-packages"><span class="header-section-number">1.2</span> R packages</a></li>
+  </ul></li>
+  <li><a href="#before-the-workshop" id="toc-before-the-workshop" class="nav-link" data-scroll-target="#before-the-workshop"><span class="header-section-number">2</span> Before the workshop</a>
+  <ul class="collapse">
+  <li><a href="#checking-the-installation" id="toc-checking-the-installation" class="nav-link" data-scroll-target="#checking-the-installation"><span class="header-section-number">2.1</span> Checking the installation</a></li>
+  </ul></li>
+  <li><a href="#workshop-slides" id="toc-workshop-slides" class="nav-link" data-scroll-target="#workshop-slides"><span class="header-section-number">3</span> Workshop slides</a></li>
+  <li><a href="#practical-exercises" id="toc-practical-exercises" class="nav-link" data-scroll-target="#practical-exercises"><span class="header-section-number">4</span> Practical exercises</a>
+  <ul class="collapse">
+  <li><a href="#tutorial-1-fit-a-distributional-model" id="toc-tutorial-1-fit-a-distributional-model" class="nav-link" data-scroll-target="#tutorial-1-fit-a-distributional-model"><span class="header-section-number">4.1</span> Tutorial 1: Fit a distributional model</a></li>
+  <li><a href="#tutorial-2-write-a-new-family" id="toc-tutorial-2-write-a-new-family" class="nav-link" data-scroll-target="#tutorial-2-write-a-new-family"><span class="header-section-number">4.2</span> Tutorial 2: Write a new family</a></li>
+  <li><a href="#tutorial-3-implement-a-special-model-term" id="toc-tutorial-3-implement-a-special-model-term" class="nav-link" data-scroll-target="#tutorial-3-implement-a-special-model-term"><span class="header-section-number">4.3</span> Tutorial 3: Implement a special model term</a></li>
+  <li><a href="#tutorial-4-count-regression-for-severe-storms" id="toc-tutorial-4-count-regression-for-severe-storms" class="nav-link" data-scroll-target="#tutorial-4-count-regression-for-severe-storms"><span class="header-section-number">4.4</span> Tutorial 4: Count regression for severe storms</a></li>
+  </ul></li>
+  <li><a href="#further-resources" id="toc-further-resources" class="nav-link" data-scroll-target="#further-resources"><span class="header-section-number">5</span> Further resources</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"><h1 class="title display-7">Workshop Materials</h1></header>
@@ -231,9 +289,131 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>We provide several materials here.</p>
+<p>On this page, we provide materials and software installation instructions for our workshop on flexible distributional regression using the R package <strong>gamlss2</strong>.</p>
+<p>The workshop combines methodological foundations, practical applications, and insights into the implementation and extension of distributional regression models in R.</p>
+<section id="preparation" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="preparation"><span class="header-section-number">1</span> Preparation</h2>
+<p>Participants are encouraged to bring their own laptops and to install the required software packages prior to the workshop. Basic familiarity with R and regression modeling is recommended.</p>
+<section id="r-and-rstudio" class="level3" data-number="1.1">
+<h3 data-number="1.1" class="anchored" data-anchor-id="r-and-rstudio"><span class="header-section-number">1.1</span> R and RStudio</h3>
+<p>We recommend using a recent version of R and, optionally, RStudio as an integrated development environment (IDE). Both are freely available:</p>
+<ul>
+<li><a href="https://www.R-project.org/">R</a>: Statistical computing environment.</li>
+<li><a href="https://posit.co/download/rstudio-desktop/">RStudio Desktop</a>: User-friendly development environment for R.</li>
+</ul>
+</section>
+<section id="r-packages" class="level3" data-number="1.2">
+<h3 data-number="1.2" class="anchored" data-anchor-id="r-packages"><span class="header-section-number">1.2</span> R packages</h3>
+<p>The workshop primarily uses the following R packages:</p>
+<ul>
+<li><a href="https://gamlss-dev.github.io/gamlss2/">gamlss2</a>: Flexible distributional regression using generalized additive models for location, scale, and shape (GAMLSS).</li>
+<li><a href="https://zeileis.codeberg.page/topmodels/">topmodels</a>: Tools for probabilistic forecasting, visualization, and model assessment.</li>
+<li><a href="https://zeileis.github.io/distributions3/">distributions3</a>: Probability distributions as S3 objects in R.</li>
+</ul>
+<p>We will use the development versions of <strong>gamlss2</strong> and <strong>topmodels</strong> available from R-universe. To install these packages, please run the following commands in your R console:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"gamlss2"</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://gamlss-dev.R-universe.dev"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"https://cloud.R-project.org"</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"topmodels"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://zeileis.R-universe.dev"</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">"https://cloud.R-project.org"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Please also install the following packages from CRAN, which provide additional functionality for working with probability distributions, visualizing results, and analyzing spatial data:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"distributions3"</span>, <span class="st">"gamlss.dist"</span>, <span class="st">"ggplot2"</span>, <span class="st">"stars"</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="st">"https://cloud.R-project.org"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>For the practical exercise on spatial distributional regression, we additionally use the <strong>WeatherGermany</strong> package, which provides meteorological data from the German Weather Service (<a href="https://www.dwd.de/">Deutscher Wetterdienst, DWD</a>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"WeatherGermany"</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://gamlss-dev.R-universe.dev"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"https://cloud.R-project.org"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="before-the-workshop" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="before-the-workshop"><span class="header-section-number">2</span> Before the workshop</h2>
+<p>Even if you have already installed <code>gamlss2</code> and <code>topmodels</code>, we recommend reinstalling them from the repositories above shortly before the workshop to ensure that you have the development versions used in the workshop.</p>
+<p>Please allow sufficient time for the installation, including the installation of package dependencies. In particular, spatial packages may require additional system libraries on some operating systems.</p>
+<section id="checking-the-installation" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="checking-the-installation"><span class="header-section-number">2.1</span> Checking the installation</h3>
+<p>After installation, restart your R session and check whether the required packages can be loaded successfully:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"gamlss2"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"topmodels"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"distributions3"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"gamlss.dist"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"ggplot2"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"stars"</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"WeatherGermany"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>As a first example, fit a Gaussian location-scale regression model using the <code>airquality</code> data included in R:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(Ozone <span class="sc">~</span> <span class="fu">s</span>(Temp) <span class="sc">|</span> <span class="fu">s</span>(Temp),</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> airquality, <span class="at">family =</span> Normal)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In this model, both the conditional mean and the conditional standard deviation of ozone levels are modeled as smooth functions of temperature.</p>
+<p>If the model can be fitted and the results can be displayed, your basic setup is ready for the workshop.</p>
+</section>
+</section>
+<section id="workshop-slides" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="workshop-slides"><span class="header-section-number">3</span> Workshop slides</h2>
+<p>These are the current workshop slides.</p>
+<p>The slides cover the following topics:</p>
+<ul>
+<li>Motivation and scientific applications of distributional regression.</li>
+<li>Generalized additive models for location, scale, and shape.</li>
+<li>Model specification, distribution families, and structured additive predictors.</li>
+<li>Estimation algorithms and smoothing parameter selection.</li>
+<li>Statistical inference and probabilistic prediction.</li>
+<li>Software design and extensibility of the <code>gamlss2</code> package.</li>
+</ul>
+</section>
+<section id="practical-exercises" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="practical-exercises"><span class="header-section-number">4</span> Practical exercises</h2>
+<p>The workshop includes several self-paced tutorials designed to illustrate both the application and the extensibility of <code>gamlss2</code>.</p>
+<section id="tutorial-1-fit-a-distributional-model" class="level3" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="tutorial-1-fit-a-distributional-model"><span class="header-section-number">4.1</span> Tutorial 1: Fit a distributional model</h3>
+<p>Fit and compare Gaussian and Gamma location-scale regression models for ozone levels using the <code>airquality</code> data. Assess the fitted models using information criteria and randomized quantile residuals, and visualize conditional quantiles and exceedance probabilities.</p>
+</section>
+<section id="tutorial-2-write-a-new-family" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="tutorial-2-write-a-new-family"><span class="header-section-number">4.2</span> Tutorial 2: Write a new family</h3>
+<p>Implement a custom probability distribution based on the hyperbolic-secant distribution using the <code>distributions3</code> package and integrate it into the <code>gamlss2</code> modeling framework.</p>
+</section>
+<section id="tutorial-3-implement-a-special-model-term" class="level3" data-number="4.3">
+<h3 data-number="4.3" class="anchored" data-anchor-id="tutorial-3-implement-a-special-model-term"><span class="header-section-number">4.3</span> Tutorial 3: Implement a special model term</h3>
+<p>Extend <code>gamlss2</code> by implementing a polynomial model term with custom estimation and prediction methods.</p>
+</section>
+<section id="tutorial-4-count-regression-for-severe-storms" class="level3" data-number="4.4">
+<h3 data-number="4.4" class="anchored" data-anchor-id="tutorial-4-count-regression-for-severe-storms"><span class="header-section-number">4.4</span> Tutorial 4: Count regression for severe storms</h3>
+<p>Analyze meteorological data from Germany, compare count distributions, estimate a spatial climatology model, and visualize the risk of severe storms using spatial prediction.</p>
+<p>The required data sets are available in the <code>WeatherGermany</code> package:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"storms"</span>, <span class="at">package =</span> <span class="st">"WeatherGermany"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"ElevationGermany"</span>, <span class="at">package =</span> <span class="st">"WeatherGermany"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="further-resources" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="further-resources"><span class="header-section-number">5</span> Further resources</h2>
+<p>Additional documentation, worked examples, and tutorials are available on the respective package websites:</p>
+<ul>
+<li><a href="https://gamlss-dev.github.io/gamlss2/">gamlss2: Flexible Distributional Regression</a></li>
+<li><a href="https://zeileis.codeberg.page/topmodels/">topmodels: Tools for Probabilistic Models</a></li>
+<li><a href="https://zeileis.github.io/distributions3/">distributions3: Probability Distributions</a></li>
+<li><a href="https://gamlss-dev.r-universe.dev/">GAMLSS Development on R-universe</a></li>
+<li><a href="https://zeileis.r-universe.dev/">Achim Zeileis on R-universe</a></li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

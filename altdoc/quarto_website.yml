@@ -36,9 +36,7 @@ website:
         - text: "Special Model Terms"
           file: vignettes/specials.qmd
       - text: Workshops
-        menu:
-        - text: CMStatistics 2026
-          file: workshops/CMStatistics2026.qmd
+        file: workshops/CMStatistics2026.qmd
       - text: News
         file: $ALTDOC_NEWS
       - text: Citation

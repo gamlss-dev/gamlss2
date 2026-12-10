@@ -56,7 +56,7 @@ website:
             - text: Distributional Regression Intro
               file: workshops/distributional-regression.qmd
             - text: 2018 FIFA World Cup
-              file: workshopsfifa.qmd
+              file: workshops/fifa.qmd
             - text: Response Family
               file: workshops/response-family.qmd
             - text: Special Model Term

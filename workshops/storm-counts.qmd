@@ -1,0 +1,107 @@
+---
+title: "Count Regression for Severe Storms"
+format:
+  html:
+    html-math-method: mathjax
+    toc: true
+    number-sections: true
+    fig-width: 6
+    fig-height: 4.5
+    fig-align: center
+execute:
+  eval: false
+---
+
+```{r}
+#| label: installation
+#| echo: false
+if(!require("stars")) {
+  install.packages("stars")
+}
+```
+
+Load annual severe-storm counts at German weather stations and the elevation grid. Exclude Zugspitze and inspect the count distribution.
+
+```{r}
+#| label: storms-setup
+library("gamlss2")
+library("gamlss.dist")
+library("topmodels")
+library("stars")
+library("sf")
+
+data("storms", package = "WeatherGermany")
+data("ElevationGermany", package = "WeatherGermany")
+
+d <- subset(storms, alt < 2900)
+
+tab <- prop.table(table(d$counts))
+barplot(tab * 100, xlab = "Number of storms", ylab = "Frequency (%)")
+```
+
+Screen discrete response families using intercept-only models, then fit a negative binomial type I (`NBI`) model.
+
+```{r}
+#| label: storms-family-search
+ff <- find_family(d$counts,
+  families = available_families(type = "discrete"))
+
+print(ff)
+
+m1 <- gamlss2(counts ~ 1, data = d, family = NBI)
+rootogram(m1)
+```
+
+Model mean and overdispersion using altitude and spatial effects. `| .` repeats the predictors for the second parameter. Compare default and BIC smoothing.
+
+```{r}
+#| label: storms-spatial-models
+f <- counts ~ s(alt) + s(lon, lat, k = 100) | .
+
+m2 <- gamlss2(f, data = d, family = NBI, maxit = 100)
+m3 <- gamlss2(f, data = d, family = NBI, maxit = 100, criterion = "bic")
+
+plot(c(m2, m3))
+```
+
+Check both models with rootograms and worm plots.
+
+```{r}
+#| label: storms-rootograms
+rootogram(m2)
+rootogram(m3)
+
+set.seed(1328)
+wormplot(m2, plot = "base")
+set.seed(1328)
+points(wormplot(m3, plot = FALSE), col = 2)
+legend("topleft", c("Default criterion", "BIC"),
+  col = c(1, 2), pch = 1, bty = "n")
+```
+
+Predict the annual probability of more than two severe storms on the elevation grid: $\Pr(Y > 2) = 1 - F(2)$.
+
+```{r}
+#| label: storms-grid-predictions
+nd <- as.data.frame(ElevationGermany)
+nd <- na.omit(nd)
+names(nd) <- c("lon", "lat", "alt")
+
+dist2 <- predict(m2, newdata = nd)
+dist3 <- predict(m3, newdata = nd)
+
+nd$prob2 <- 1 - cdf(dist2, 2)
+nd$prob3 <- 1 - cdf(dist3, 2)
+```
+
+Map the two sets of probabilities using a common color scale.
+
+```{r}
+#| label: storms-probability-maps
+nd_sf <- st_as_sf(nd,
+  coords = c("lon", "lat"),
+  crs = st_crs(ElevationGermany))
+
+plot(nd_sf[c("prob2", "prob3")],
+  main = c("Default criterion: Pr(Y > 2)", "BIC: Pr(Y > 2)"))
+```

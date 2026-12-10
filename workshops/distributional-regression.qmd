@@ -1,0 +1,90 @@
+---
+title: "Distributional Regression Intro"
+format:
+  html:
+    html-math-method: mathjax
+    toc: true
+    number-sections: true
+    fig-width: 6
+    fig-height: 4.5
+    fig-align: center
+execute:
+  eval: false
+---
+
+Model ozone concentrations using temperature and wind. Keep observations with complete measurements for these variables.
+
+```{r}
+#| label: ozone-setup
+library("gamlss2")
+library("topmodels")
+
+air <- subset(airquality, complete.cases(Ozone, Temp, Wind))
+```
+
+Fit Normal and Gamma models. The vertical bar separates the predictors for location and scale. Compare AIC and BIC; smaller values are preferred.
+
+```{r}
+#| label: ozone-models
+f <- Ozone ~ s(Temp) + s(Wind) | s(Temp)
+
+m_NO <- gamlss2(f, data = air, family = Normal)
+m_GA <- gamlss2(f, data = air, family = Gamma)
+
+model_comparison <- data.frame(
+  model = c("Normal", "Gamma"),
+  AIC = c(AIC(m_NO), AIC(m_GA)),
+  BIC = c(BIC(m_NO), BIC(m_GA))
+)
+print(model_comparison)
+```
+
+Check the Gamma model using quantile residuals, a rootogram, and a worm plot.
+
+```{r}
+#| label: ozone-residuals
+plot(m_GA, which = "resid")
+
+rootogram(m_GA)
+wormplot(m_GA)
+```
+
+Plot the conditional 5th, 50th, and 95th percentiles over temperature, holding wind at its median.
+
+```{r}
+#| label: ozone-quantiles
+nd <- data.frame(
+  Temp = seq(min(air$Temp), max(air$Temp), length.out = 100),
+  Wind = median(air$Wind)
+)
+nd$dist <- predict(m_GA, newdata = nd)
+nd$q <- quantile(
+  nd$dist, probs = c(0.05, 0.5, 0.95), elementwise = FALSE
+)
+
+plot(
+  Ozone ~ Temp,
+  data = air,
+  pch = 19,
+  col = gray(0.1, alpha = 0.3),
+  xlab = "Temperature (degrees F)",
+  ylab = "Ozone (ppb)"
+)
+matlines(
+  nd$Temp,
+  nd$q,
+  lwd = 2,
+  lty = c(2, 1, 2),
+  col = 4
+)
+```
+
+Calculate the probability of ozone exceeding 90 ppb at three temperatures under low-wind conditions.
+
+```{r}
+#| label: ozone-probabilities
+nd_hot <- data.frame(Temp = c(70, 80, 90), Wind = min(air$Wind))
+dist_hot <- predict(m_GA, newdata = nd_hot)
+pr_hot <- 1 - cdf(dist_hot, 90)
+print(data.frame(nd_hot, Pr_Ozone_above_90 = pr_hot))
+```

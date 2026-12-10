@@ -196,10 +196,17 @@ div.csl-indent {
   </li>  
     </ul>
   </li>
-  <li class="nav-item">
-    <a class="nav-link" href="../workshops/index.html"> 
-<span class="menu-text">Workshops</span></a>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-workshops" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Workshops</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-workshops">    
+        <li>
+    <a class="dropdown-item" href="../workshops/CMStatistics2026.html">
+ <span class="dropdown-text">CMStatistics 2026</span></a>
   </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="../NEWS.html"> 
 <span class="menu-text">News</span></a>
@@ -316,7 +323,7 @@ sigma.s(Temp) 3.3398 0.7811
 *--------
 n = 116 df =  13.8 res.df =  102.2
 Deviance = 930.6146 DIC = 958.2154 Null Dev. Red. = 1.79%
-AIC = 958.2154 elapsed =  6.09sec</code></pre>
+AIC = 958.2154 elapsed =  5.97sec</code></pre>
 </div>
 </div>
 <p>The sampler uses block Metropolis-Hastings updates for linear and smooth coefficients. Smooth terms are updated using penalized weighted least squares proposals, while smoothing variances are sampled by inverse Gamma or slice sampling. See <code>?BS</code> for details of the sampler.</p>

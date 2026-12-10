@@ -205,10 +205,17 @@ window.Quarto = {
   </li>  
     </ul>
   </li>
-  <li class="nav-item">
-    <a class="nav-link" href="../workshops/index.html"> 
-<span class="menu-text">Workshops</span></a>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-workshops" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Workshops</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-workshops">    
+        <li>
+    <a class="dropdown-item" href="../workshops/CMStatistics2026.html">
+ <span class="dropdown-text">CMStatistics 2026</span></a>
   </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="../NEWS.html"> 
 <span class="menu-text">News</span></a>
@@ -378,7 +385,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
 n = 50 df =  4.22 res.df =  45.78
 Deviance = 405.6622 Null Dev. Red. = 12.91%
-AIC = 414.0972 elapsed =  0.06sec</code></pre>
+AIC = 414.0972 elapsed =  0.05sec</code></pre>
 </div>
 </div>
 <p>By default, <code>predict()</code> performs the reverse operation: it extracts the fitted parameters and returns a vector of <code>distributions3</code> objects. The explicit <code>prodist()</code> interface is equivalent.</p>
@@ -425,9 +432,9 @@ AIC = 414.0972 elapsed =  0.06sec</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">random</span>(d, <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       r_1       r_2
-1 28.56666  29.93208
-2 79.09548  77.42474
-3 78.74097 134.63911</code></pre>
+1 12.46279  33.02557
+2 46.91843  47.58097
+3 69.03860 106.83930</code></pre>
 </div>
 </div>
 <p>This gives the complete workflow:</p>
@@ -632,7 +639,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
 n = 116 df =  11.5 res.df =  104.5
 Deviance = 929.2643 Null Dev. Red. = 14.2%
-AIC = 952.263 elapsed =  0.38sec</code></pre>
+AIC = 952.263 elapsed =  0.34sec</code></pre>
 </div>
 </div>
 <p>This pattern is useful when an existing distribution has the right likelihood but the wrong parameterization. <a href="prediction.html">Prediction and Uncertainty</a> uses the built-in <code>Gamma</code> distribution family with the same parameterization to construct intervals for means, quantiles, and future observations. A user-defined family can also be assembled directly as a <code>gamlss2.family</code>, as shown next.</p>

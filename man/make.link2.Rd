@@ -4,11 +4,9 @@
 \title{Create a Link for Families}
 
 \description{
-  This function is used with the \code{family} functions in \code{gamlss2()}.
-  Given the name of a link, it returns a link function, an inverse
-  link function, the derivative \eqn{d\mu/d\eta}, and a function for domain
-  checking. Note that \code{make.link2()} is slightly more flexible and also allows
-  functions as arguments.
+  Generator for the elements of a link, namely the link function, inverse link function,
+  the first and second derivative of the inverse link function, and a function for domain
+  checking.
 }
 
 \usage{
@@ -16,16 +14,20 @@ make.link2(link)
 }
 
 \arguments{
-  \item{link}{
-    A character string, see function \code{\link[stats]{make.link}}, or function.
-  }
+  \item{link}{link specification, typically a character string. In addition to the
+    links supported by \code{\link[stats]{make.link}}, there are \code{"loglog"}
+    (support: 0, 1), \code{"tanhalf"} (support: \eqn{-\pi}, \eqn{\pi}),
+    \code{"softplus"} (see \code{\link{softplus}}),
+    \code{"rhogit"} and \code{"sigmoid"} (both with support: -1, 1). Moreover,
+    \code{link} can be a function that returns a link object.}
 }
 
 \value{
-  A list of class \code{"link-gamlss2"} containing the following components:
+  A list of class \code{"link-gamlss2"} inheriting from \code{"link-glm"} with the following components:
   \item{linkfun}{Link function \code{function(mu)}.}
   \item{linkinv}{Inverse link function \code{function(eta)}.}
-  \item{mu.eta}{Derivative \code{function(eta)}: \eqn{d\mu/d\eta}.}
+  \item{mu.eta}{Derivative of the inverse link function \code{function(eta)}.}
+  \item{mu.eta2}{Secnd derivative of the inverse link function \code{function(eta)}.}
   \item{valideta}{Function \code{function(eta)} that returns \code{TRUE} if \code{eta} is in the domain of \code{linkinv}.}
   \item{name}{A character string representing the name of the link function.}
 }
@@ -36,9 +38,6 @@ make.link2(link)
 
 \examples{
 ## character specification
-utils::str(make.link2("logit"))
-
-## functions
-utils::str(make.link2(softplus))
+make.link2("loglog")
 }
 

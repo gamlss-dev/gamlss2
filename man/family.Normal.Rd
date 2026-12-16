@@ -55,7 +55,7 @@
 
   Let \eqn{\Phi}{Phi} denote the standard Normal cumulative distribution
   function. The distribution function and the quantile function for
-  \eqn{0 < p < 1} are
+  \eqn{0 \lt p \lt 1} are
 
   \deqn{F(y) = \Phi((y-\mu)/\sigma), \qquad Q(p) = \mu + \sigma \Phi^{-1}(p).}{F(y) = Phi((y - mu) / sigma),  Q(p) = mu + sigma * Phi^(-1)(p).}
 

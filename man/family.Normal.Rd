@@ -1,10 +1,11 @@
 \name{family.Normal}
 \alias{family-Normal}
+
 \title{Normal Distribution Family}
 
 \description{
-Create a Normal (Gaussian) family for \code{\link{gamlss2}} with separate
-predictors for the conditional mean and standard deviation.
+  Create a Normal (Gaussian) family for \code{\link{gamlss2}} with separate
+  predictors for the conditional mean and standard deviation.
 }
 
 \usage{
@@ -14,8 +15,8 @@ predictors for the conditional mean and standard deviation.
 \arguments{
   \item{object}{A \code{\link[distributions3]{Normal}} object. Use
     \code{Normal()} to model both parameters. To fix one parameter, supply
-    its value and set the parameter to be modeled to \code{NA_real_},
-    for example \code{Normal(mu = NA_real_, sigma = 1)}.}
+    its value and set the parameter to be modeled to \code{NA},
+    for example \code{Normal(mu = NA, sigma = 1)}.}
   \item{links}{A named vector or list with a link for each modeled
     parameter. Use \code{NULL} for the defaults in the parameter table.
     See \code{\link{make.link2}} for link specifications.}
@@ -29,11 +30,11 @@ predictors for the conditional mean and standard deviation.
 
 \details{
 \subsection{Applications}{
-Use the Normal family for continuous responses whose conditional
-distributions are approximately symmetric and bell-shaped with light
-tails. For example, the mean and variability of daily maximum temperature
-may change over the summer. In calibration studies, a scale predictor
-can describe differences in precision between instruments.
+  Use the Normal family for continuous responses whose conditional
+  distributions are approximately symmetric and bell-shaped with light
+  tails. For example, the mean and variability of daily maximum temperature
+  may change over the summer. In calibration studies, a scale predictor
+  can describe differences in precision between instruments.
 }
 
 \subsection{Parameters}{
@@ -48,56 +49,50 @@ can describe differences in precision between instruments.
 }
 
 \subsection{Distribution}{
-The Normal distribution has support on the whole real line and density
-\deqn{
-  f(y) = \frac{1}{\sigma\sqrt{2\pi}}
-    \exp\left(-\frac{(y-\mu)^2}{2\sigma^2}\right).
-}{
-  f(y) = exp(-(y - mu)^2 / (2 * sigma^2)) / (sigma * sqrt(2 * pi)).
-}
-Let \eqn{\Phi}{Phi} denote the standard Normal cumulative distribution
-function. The distribution function and the quantile function for
-\eqn{0 < p < 1} are
-\deqn{
-  F(y) = \Phi((y-\mu)/\sigma), \qquad
-  Q(p) = \mu + \sigma \Phi^{-1}(p).
-}{
-  F(y) = Phi((y - mu) / sigma),  Q(p) = mu + sigma * Phi^(-1)(p).
-}
-The mean, median, and mode equal \eqn{\mu}{mu}. The variance is
-\eqn{\sigma^2}{sigma^2}. Skewness and excess kurtosis are both zero.
+  The Normal distribution has support on the whole real line and density
+
+  \deqn{f(y) = \frac{1}{\sigma\sqrt{2\pi}}\exp\left(-\frac{(y-\mu)^2}{2\sigma^2}\right).}{f(y) = exp(-(y - mu)^2 / (2 * sigma^2)) / (sigma * sqrt(2 * pi)).}
+
+  Let \eqn{\Phi}{Phi} denote the standard Normal cumulative distribution
+  function. The distribution function and the quantile function for
+  \eqn{0 < p < 1} are
+
+  \deqn{F(y) = \Phi((y-\mu)/\sigma), \qquad Q(p) = \mu + \sigma \Phi^{-1}(p).}{F(y) = Phi((y - mu) / sigma),  Q(p) = mu + sigma * Phi^(-1)(p).}
+
+  The mean, median, and mode equal \eqn{\mu}{mu}. The variance is
+  \eqn{\sigma^2}{sigma^2}. Skewness and excess kurtosis are both zero.
 }
 
 \subsection{Regression}{
-With the default links, \code{y ~ s(x) | z} models the mean as a smooth
-function of \code{x} and the log standard deviation as a linear function
-of \code{z}.
-For a numeric \code{z} with coefficient \eqn{\beta}{beta}, a one-unit
-increase in \code{z} multiplies the standard deviation by
-\eqn{\exp(\beta)}{exp(beta)}. The formula \code{y ~ s(x)} estimates a
-common standard deviation.
+  With the default links, \code{y ~ s(x) | z} models the mean as a smooth
+  function of \code{x} and the log standard deviation as a linear function
+  of \code{z}.
+  For a numeric \code{z} with coefficient \eqn{\beta}{beta}, a one-unit
+  increase in \code{z} multiplies the standard deviation by
+  \eqn{\exp(\beta)}{exp(beta)}. The simple formula \code{y ~ s(x)} estimates a
+  common standard deviation.
 
-The default starting values are \eqn{(y_i + \bar{y})/2}{(y[i] + mean(y))/2}
-for \code{mu} and the sample standard deviation for \code{sigma}, with a
-positive fallback for degenerate samples. By default, fitting uses the
-analytic score from \pkg{distributions3} and a numerical Hessian.
+  The default starting values are \eqn{(y_i + \bar{y})/2}{(y[i] + mean(y))/2}
+  for \code{mu} and the sample standard deviation for \code{sigma}, with a
+  positive fallback for degenerate samples. By default, fitting uses the
+  analytic score from \pkg{distributions3} and a numerical Hessian.
 }
 }
 
 \value{
-A \code{\link{gamlss2.family}} object for use in \code{\link{gamlss2}}.
-For the default specification, \code{family = Normal} is shorthand for
-\code{family = family(Normal())}.
+  A \code{\link{gamlss2.family}} object for use in \code{\link{gamlss2}}.
+  For the default specification, \code{family = Normal} is shorthand for
+  \code{family = family(Normal())}.
 }
 
 \seealso{
-\code{\link[distributions3]{Normal}} for distribution objects and
-\code{\link[stats:Normal]{dnorm}} for base R functions.
-Related distributions include \code{\link[distributions3]{Logistic}}
-and \code{\link[distributions3]{LogNormal}}.
+  \code{\link[distributions3]{Normal}} for distribution objects and
+  \code{\link[stats:Normal]{dnorm}} for base R functions.
+  Related distributions include \code{\link[distributions3]{Logistic}}
+  and \code{\link[distributions3]{LogNormal}}.
 
-\code{\link{family.distribution}}, \code{\link{gamlss2}},
-\code{\link{predict.gamlss2}}.
+  \code{\link{family.distribution}}, \code{\link{gamlss2}},
+  \code{\link{predict.gamlss2}}.
 }
 
 \examples{

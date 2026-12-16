@@ -156,6 +156,8 @@ website:
               file: man/family_extensions.qmd
             - text: family.distribution
               file: man/family.distribution.qmd
+            - text: family.Normal
+              file: man/family.Normal.qmd
             - text: find_family
               file: man/find_family.qmd
             - text: gamlss2.family

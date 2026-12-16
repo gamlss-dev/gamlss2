@@ -764,14 +764,14 @@ A character string representing the name of the link function.
 <pre><code>$linkfun
 function (mu) 
 -log(-log(mu))
-&lt;bytecode: 0x56d473145498&gt;
-&lt;environment: 0x56d47314d3f0&gt;
+&lt;bytecode: 0x5a7ae817bf50&gt;
+&lt;environment: 0x5a7ae81825a8&gt;
 
 $linkinv
 function (eta) 
 pmax(pmin(exp(-exp(-eta)), 1 - .Machine$double.eps), .Machine$double.eps)
-&lt;bytecode: 0x56d473145230&gt;
-&lt;environment: 0x56d47314d3f0&gt;
+&lt;bytecode: 0x5a7ae817bce8&gt;
+&lt;environment: 0x5a7ae81825a8&gt;
 
 $mu.eta
 function (eta) 
@@ -779,20 +779,20 @@ function (eta)
     eta &lt;- pmin(eta, 700)
     pmax(exp(-eta - exp(-eta)), .Machine$double.eps)
 }
-&lt;bytecode: 0x56d4731488f0&gt;
-&lt;environment: 0x56d47314d3f0&gt;
+&lt;bytecode: 0x5a7ae817b578&gt;
+&lt;environment: 0x5a7ae81825a8&gt;
 
 $mu.eta2
 function (eta) 
 pmax(exp(-exp(-eta) - eta) * expm1(-eta), .Machine$double.eps)
-&lt;bytecode: 0x56d473148148&gt;
-&lt;environment: 0x56d47314d3f0&gt;
+&lt;bytecode: 0x5a7ae817ec00&gt;
+&lt;environment: 0x5a7ae81825a8&gt;
 
 $valideta
 function (eta) 
 TRUE
-&lt;bytecode: 0x56d473147a80&gt;
-&lt;environment: 0x56d47314d3f0&gt;
+&lt;bytecode: 0x5a7ae817e538&gt;
+&lt;environment: 0x5a7ae81825a8&gt;
 
 $name
 [1] "loglog"

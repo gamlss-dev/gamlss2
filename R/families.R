@@ -1,135 +1,99 @@
-## Second make.link function.
-make.link2 <- function(link)
-{
-  if(is.null(link))
-    link <- "identity"
-  if(is.function(link)) {
-    rval <- link()
-    if(!all(c("linkfun", "linkinv", "mu.eta", "valideta", "name") %in% names(rval)))
-      stop("link is spefified wrong!")
-  } else {
-    if(inherits(link, "link-glm")) {
-      class(link) <- c("link-gamlss2", "link-glm")
-      return(link)
+## enhanced make.link() function:
+## - add 2nd derivative of inverse link function (mu.eta2)
+## - add extra links
+make.link2 <- function(link) {
+  ## default link: identity
+  if (is.null(link)) link <- "identity"
+  
+  ## evaluate link-generating function
+  if (is.function(link)) link <- link()
+
+  ## process link names: either from stats::make.link or supported here
+  links_stats <- c("logit", "probit", "cauchit", "cloglog", "identity", "log", "sqrt", "1/mu^2", "inverse")
+  links_extra <- c("loglog", "tanhalf", "rhogit", "sigmoid", "softplus")
+  if (is.character(link)) {
+    ## assure a single known link
+    if (length(link) > 1L) {
+      warning("'link' has a length > 1, only the first element is used")
+      link <- link[1L]
     }
-    link0 <- link
-    if(link0 == "tanhalf"){
-      rval <- list(
-        "linkfun" = function (mu) {
-          tan(mu/2)},
-        "linkinv" = function(eta) {
-          2 * atan(eta)},
+    if (!(link %in% c(links_stats, links_extra))) stop("unknown link: ", link)
+
+    ## set up list of link elements
+    link <- switch(link,
+
+      "loglog" = list(
+        "linkfun" = function (mu) -log(-log(mu)),
+        "linkinv" = function(eta) pmax(pmin(exp(-exp(-eta)), 1 - .Machine$double.eps), .Machine$double.eps),
         "mu.eta" = function(eta) {
-          2 / (eta^2 + 1)},
-        "mu.eta2" = function(eta) {
-          (-4 * eta ) / (eta^2 + 1)^2},
+          eta <- pmin(eta, 700)
+          pmax(exp(-eta - exp(-eta)), .Machine$double.eps)
+        },
+        "mu.eta2" = function(eta) pmax(exp(-exp(-eta) - eta) * expm1(-eta), .Machine$double.eps),
+        "valideta" = function(eta) TRUE,
+        "name" = "loglog"
+      ),
+
+      "tanhalf" = list(
+        "linkfun" = function (mu) tan(mu/2),
+        "linkinv" = function(eta) 2 * atan(eta),
+        "mu.eta" = function(eta) 2 / (1 + eta^2),
+        "mu.eta2" = function(eta) (-4 * eta ) / (1 + eta^2)^2,
         "valideta" = function(eta) TRUE,
         "name" = "tanhalf"
-      )
-    } else {
-      mu.eta2 <- function(x) {
-        if(link0 == "identity") {
-          x$mu.eta2 <- function(eta) rep.int(0, length(eta))
-          return(x)
-        }
-        if(link0 == "log") {
-          x$mu.eta2 <- function(eta) exp(eta)
-          return(x)
-        }
-        if(link0 == "logit") {
-          x$mu.eta2 <- function(eta) {
-            eta <- exp(eta)
-            return(-eta * (eta - 1) / (eta + 1)^3)
-          }
-          return(x)
-        }
-        if(link0 == "probit") {
-          x$mu.eta2 <- function(eta) {
-            -eta * dnorm(eta, mean = 0, sd = 1)
-          }
-          return(x)
-        }
-        if(link0 == "inverse") {
-          x$mu.eta2 <- function(eta) {
-            2 / (eta^3)
-          }
-          return(x)
-        }
-        if(link0 == "1/mu^2") {
-          x$mu.eta2 <- function(eta) {
-            0.75 / eta^(2.5)
-          }
-          return(x)
-        }
-        if(link0 == "sqrt") {
-          x$mu.eta2 <- function(eta) { rep(2, length = length(eta)) }
-          return(x)
-        }
-        x$mu.eta2 <- function(eta) rep.int(0, length(eta))
-        ## warning(paste('higher derivatives of link "', link, '" not available!', sep = ''))
-        return(x)
-      }
+      ),
 
-      if(link %in% c("logit", "probit", "cauchit", "cloglog", "identity",
-                     "log", "sqrt", "1/mu^2", "inverse")) {
-        rval <- make.link(link)
-      } else {
-        rval <- switch(link,
-          "rhogit" = list(
-            "linkfun" = function(mu) { mu / sqrt(1 - mu^2) },
-            "linkinv" = function(eta) {
-                rval <- eta / sqrt(1 + eta^2)
-                rval <- (abs(rval) - .Machine$double.eps) * sign(rval)
-                rval
-            },
-            "mu.eta" = function(eta) { 1 / (1 + eta^2)^1.5 }
-          ),
-          "cloglog2" = list(
-            "linkfun" = function(mu) { log(-log(mu)) },
-            "linkinv" = function(eta) {
-              pmax(pmin(1 - expm1(-exp(eta)), .Machine$double.eps), .Machine$double.eps)
-            },
-            "mu.eta" = function(eta) {
-              eta <- pmin(eta, 700)
-              pmax(-exp(eta) * exp(-exp(eta)), .Machine$double.eps)
-            }
-          ),
-          "sigmoid" = list(
-            "linkfun" = function(mu) {
-              i <- mu <= -1
-              if(any(i))
-                mu[i] <- mu[i] <- -0.9999
-              i <- mu >= 1
-              if(any(i))
-                mu[i] <- mu[i] <- 0.9999 
-              -log(2/(mu + 1) - 1)
-            },
-            "linkinv" = function(eta) {
-              tanh(eta/2)
-            },
-            "mu.eta" = function(eta) {
-              0.5 / cosh(eta * 0.5)^2
-            },
-            "mu.eta2" = function(eta) {
-              eta2 <- eta * 0.5
-              -(0.5 * (2 * (sinh(eta2) * 0.5 * cosh(eta2)))/(cosh(eta2)^2)^2)
-            }
-          )
-        )
-      }
+      "rhogit" = list(
+        "linkfun" = function(mu) mu / sqrt(1 - mu^2),
+        "linkinv" = function(eta) (abs(eta / sqrt(1 + eta^2)) - .Machine$double.eps) * sign(eta),
+        "mu.eta" = function(eta) 1 / (1 + eta^2)^1.5,
+        "mu.eta2" = function(eta) -3 * eta / (1 + eta^2)^2.5,
+        "valideta" = function(eta) TRUE,
+        "name" = "rhogit"
+      ),
 
-      rval <- mu.eta2(rval)
-    }
-    rval$name <- link
+      "sigmoid" = list(
+        "linkfun" = function(mu) -log(pmax(2/pmax(mu + 1, .Machine$double.eps) - 1, .Machine$double.eps)),
+        "linkinv" = function(eta) tanh(eta/2),
+        "mu.eta" = function(eta) 0.5 * (1 - tanh(eta/2)^2),
+        "mu.eta2" = function(eta) -0.5 * tanh(eta/2) * (1 - tanh(eta/2)^2),
+        "valideta" = function(eta) TRUE,
+        "name" = "sigmoid"
+      ),
+
+      "softplus" = softplus(),
+
+      make.link(link)
+    )
+    class(link) <- "link-glm"
   }
 
-  if(is.null(rval$linkinv) | is.null(rval$linkfun))
-    rval <- gamlss.dist::make.link.gamlss(as.character(rval$name))
+  if (!inherits(link, "link-glm")) stop("unknown 'link' specification")
+  
+  ## try to add 2nd derivative of inverse link function
+  if (!("mu.eta2" %in% names(link)) && link$name %in% links_stats) {
+    link$mu.eta2 <- make_mu.eta2(link$name)
+  }
 
-  class(rval) <- c("link-gamlss2", "link-glm")
-
-  rval
+  class(link) <- unique(c("link-gamlss2", class(link)))
+  return(link)
 }
+
+## add 2nd derivative for stats::make.link()
+make_mu.eta2 <- function(link) switch(link,
+  "logit" = {
+    logit_link <- make.link("logit")
+    function(eta) logit_link$mu.eta(eta) * (1 - 2 * logit_link$linkinv(eta))
+  },
+  "probit" = function(eta) -eta * pmax(dnorm(eta), .Machine$double.eps),
+  "cauchit" = function(eta) -2 * pi * eta * pmax(dcauchy(eta)^2, .Machine$double.eps),
+  "cloglog" = function(eta) pmax((1 - exp(eta)) * exp(eta - exp(eta)), .Machine$double.eps),
+  "identity" = function(eta) rep.int(0, length(eta)),
+  "log" = function(eta) pmax(exp(eta), .Machine$double.eps),
+  "sqrt" = function(eta) rep.int(2, length(eta)),
+  "1/mu^2" = function(eta) 3/(4 * eta^2.5),
+  "inverse" = function(eta) 2/(eta^3)
+)
 
 ## Helper function.
 `c.link-gamlss2` <- function(...) {
@@ -2900,7 +2864,7 @@ softplus <- function(a = 1) {
     },
     linkinv = function(eta) pmax(0, eta) + log1p(exp(-abs(a * eta)))/a,
     mu.eta = function(eta) 1/(1 + exp(-a * eta)),
-    dmu.eta = function(eta) a * exp(-a * eta)/(1 + exp(-a * eta)),
+    mu.eta2 = function(eta) a * exp(-a * eta)/(1 + exp(-a * eta)),
     valideta = function(eta) TRUE,
     name = sprintf("softplus(%s)", format(a, digits = 3))
   )

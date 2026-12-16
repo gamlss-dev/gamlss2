@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -675,7 +675,7 @@ window.Quarto = {
 <h2 class="unnumbered anchored" data-anchor-id="create-a-link-for-families">Create a Link for Families</h2>
 <section id="description" class="level3">
 <h3 class="anchored" data-anchor-id="description">Description</h3>
-<p>This function is used with the <code>family</code> functions in <code>gamlss2()</code>. Given the name of a link, it returns a link function, an inverse link function, the derivative <span class="math inline">\(d\mu/d\eta\)</span>, and a function for domain checking. Note that <code>make.link2()</code> is slightly more flexible and also allows functions as arguments.</p>
+<p>Generator for the elements of a link, namely the link function, inverse link function, the first and second derivative of the inverse link function, and a function for domain checking.</p>
 </section>
 <section id="usage" class="level3">
 <h3 class="anchored" data-anchor-id="usage">Usage</h3>
@@ -690,14 +690,14 @@ window.Quarto = {
 <code id="link">link</code>
 </td>
 <td>
-<p>A character string, see function <code>make.link</code>, or function.</p>
+link specification, typically a character string. In addition to the links supported by <code>make.link</code>, there are <code>“loglog”</code> (support: 0, 1), <code>“tanhalf”</code> (support: <span class="math inline">\(-\pi\)</span>, <span class="math inline">\(\pi\)</span>), <code>“softplus”</code> (see <code>softplus</code>), <code>“rhogit”</code> and <code>“sigmoid”</code> (both with support: -1, 1). Moreover, <code>link</code> can be a function that returns a link object.
 </td>
 </tr>
 </tbody></table>
 </section>
 <section id="value" class="level3">
 <h3 class="anchored" data-anchor-id="value">Value</h3>
-<p>A list of class <code>“link-gamlss2”</code> containing the following components:</p>
+<p>A list of class <code>“link-gamlss2”</code> inheriting from <code>“link-glm”</code> with the following components:</p>
 <table role="presentation">
 <tbody><tr>
 <td style="white-space: collapse; font-family: monospace; vertical-align: top">
@@ -720,7 +720,15 @@ Inverse link function <code>function(eta)</code>.
 <code>mu.eta</code>
 </td>
 <td>
-Derivative <code>function(eta)</code>: <span class="math inline">\(d\mu/d\eta\)</span>.
+Derivative of the inverse link function <code>function(eta)</code>.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code>mu.eta2</code>
+</td>
+<td>
+Secnd derivative of the inverse link function <code>function(eta)</code>.
 </td>
 </tr>
 <tr>
@@ -751,28 +759,46 @@ A character string representing the name of the link function.
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"gamlss2"</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="do">## character specification</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">str</span>(<span class="fu">make.link2</span>(<span class="st">"logit"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">make.link2</span>(<span class="st">"loglog"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>List of 6
- $ linkfun :function (mu)  
- $ linkinv :function (eta)  
- $ mu.eta  :function (eta)  
- $ valideta:function (eta)  
- $ name    : chr "logit"
- $ mu.eta2 :function (eta)  
- - attr(*, "class")= chr [1:2] "link-gamlss2" "link-glm"</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="do">## functions</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">str</span>(<span class="fu">make.link2</span>(softplus))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>List of 6
- $ linkfun :function (mu)  
- $ linkinv :function (eta)  
- $ mu.eta  :function (eta)  
- $ dmu.eta :function (eta)  
- $ valideta:function (eta)  
- $ name    : chr "softplus(1)"
- - attr(*, "class")= chr [1:2] "link-gamlss2" "link-glm"</code></pre>
+<pre><code>$linkfun
+function (mu) 
+-log(-log(mu))
+&lt;bytecode: 0x56d473145498&gt;
+&lt;environment: 0x56d47314d3f0&gt;
+
+$linkinv
+function (eta) 
+pmax(pmin(exp(-exp(-eta)), 1 - .Machine$double.eps), .Machine$double.eps)
+&lt;bytecode: 0x56d473145230&gt;
+&lt;environment: 0x56d47314d3f0&gt;
+
+$mu.eta
+function (eta) 
+{
+    eta &lt;- pmin(eta, 700)
+    pmax(exp(-eta - exp(-eta)), .Machine$double.eps)
+}
+&lt;bytecode: 0x56d4731488f0&gt;
+&lt;environment: 0x56d47314d3f0&gt;
+
+$mu.eta2
+function (eta) 
+pmax(exp(-exp(-eta) - eta) * expm1(-eta), .Machine$double.eps)
+&lt;bytecode: 0x56d473148148&gt;
+&lt;environment: 0x56d47314d3f0&gt;
+
+$valideta
+function (eta) 
+TRUE
+&lt;bytecode: 0x56d473147a80&gt;
+&lt;environment: 0x56d47314d3f0&gt;
+
+$name
+[1] "loglog"
+
+attr(,"class")
+[1] "link-gamlss2" "link-glm"    </code></pre>
 </div>
 </div>
 

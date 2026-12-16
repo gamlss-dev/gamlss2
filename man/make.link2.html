@@ -489,12 +489,6 @@ window.Quarto = {
  <span class="menu-text">prodist.gamlss2</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../man/quantiles.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">quantiles</span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -525,6 +519,12 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../man/family.distribution.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">family.distribution</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/family.Normal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">family.Normal</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -764,14 +764,14 @@ A character string representing the name of the link function.
 <pre><code>$linkfun
 function (mu) 
 -log(-log(mu))
-&lt;bytecode: 0x64d3a5c48220&gt;
-&lt;environment: 0x64d3a5d107c0&gt;
+&lt;bytecode: 0x64f1769178e8&gt;
+&lt;environment: 0x64f17691d7d0&gt;
 
 $linkinv
 function (eta) 
 pmax(pmin(exp(-exp(-eta)), 1 - .Machine$double.eps), .Machine$double.eps)
-&lt;bytecode: 0x64d3a5c47fb8&gt;
-&lt;environment: 0x64d3a5d107c0&gt;
+&lt;bytecode: 0x64f17691b1d8&gt;
+&lt;environment: 0x64f17691d7d0&gt;
 
 $mu.eta
 function (eta) 
@@ -779,20 +779,20 @@ function (eta)
     eta &lt;- pmin(eta, 700)
     pmax(exp(-eta - exp(-eta)), .Machine$double.eps)
 }
-&lt;bytecode: 0x64d3a5c47848&gt;
-&lt;environment: 0x64d3a5d107c0&gt;
+&lt;bytecode: 0x64f17691aa68&gt;
+&lt;environment: 0x64f17691d7d0&gt;
 
 $mu.eta2
 function (eta) 
 pmax(exp(-exp(-eta) - eta) * expm1(-eta), .Machine$double.eps)
-&lt;bytecode: 0x64d3a5c4a140&gt;
-&lt;environment: 0x64d3a5d107c0&gt;
+&lt;bytecode: 0x64f17691a2c0&gt;
+&lt;environment: 0x64f17691d7d0&gt;
 
 $valideta
 function (eta) 
 TRUE
-&lt;bytecode: 0x64d3a5c499d0&gt;
-&lt;environment: 0x64d3a5d107c0&gt;
+&lt;bytecode: 0x64f176919bf8&gt;
+&lt;environment: 0x64f17691d7d0&gt;
 
 $name
 [1] "loglog"

@@ -144,8 +144,6 @@ website:
               file: man/marginal_predict.qmd
             - text: prodist.gamlss2
               file: man/prodist.gamlss2.qmd
-            - text: quantiles
-              file: man/quantiles.qmd
         - section: Families and distributions
           contents:
             - text: ALD / fit_ALD

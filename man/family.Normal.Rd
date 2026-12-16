@@ -39,12 +39,9 @@
 
 \subsection{Parameters}{
 \tabular{lllll}{
-  \strong{Parameter} \tab \strong{Symbol} \tab \strong{Interpretation}
-    \tab \strong{Range} \tab \strong{Default link} \cr
-  \code{mu} \tab \eqn{\mu}{mu} \tab Mean
-    \tab \eqn{(-\infty, \infty)}{(-Inf, Inf)} \tab identity \cr
-  \code{sigma} \tab \eqn{\sigma}{sigma} \tab Standard deviation
-    \tab \eqn{(0, \infty)}{(0, Inf)} \tab log
+\strong{Parameter} \tab \strong{Symbol} \tab \strong{Interpretation} \tab \strong{Range} \tab \strong{Default link} \cr
+\code{mu} \tab \eqn{\mu}{mu} \tab Mean \tab \eqn{(-\infty, \infty)}{(-Inf, Inf)} \tab identity \cr
+\code{sigma} \tab \eqn{\sigma}{sigma} \tab Standard deviation \tab \eqn{(0, \infty)}{(0, Inf)} \tab log
 }
 }
 

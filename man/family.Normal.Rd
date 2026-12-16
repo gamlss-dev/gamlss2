@@ -96,27 +96,57 @@
 }
 
 \examples{
-## Compare a change in mean with a change in standard deviation
+## compare a change in mean with a change in standard deviation
 x <- seq(-6, 6, length.out = 201)
 d <- Normal(mu = c(0, 2, 0), sigma = c(1, 1, 2))
-cols <- c("black", "steelblue", "darkorange3")
+cols <- c(1, 2, 4)
 matplot(x, t(distributions3::pdf(d, x)), type = "l",
   lty = 1:3, col = cols, lwd = 2, xlab = "x", ylab = "Density")
 legend("topleft", format(d), lty = 1:3, col = cols, lwd = 2, bty = "n")
 
 \dontrun{
-## Daily maximum temperature in New York, May to September 1973
+## daily maximum temperature in New York
 air <- transform(airquality, day_index = seq_along(Temp))
 
-## Fit a spline for the mean and a linear trend for log(sigma)
+## fit a spline for the mean and a linear trend for log(sigma)
 fam <- family(Normal())
 m <- gamlss2(Temp ~ s(day_index, k = 6) | ., data = air, family = fam)
 
-## Predict the distribution and 95th percentile (degrees F) at mid-month
+## predict the distribution and 95th percentile (degrees F)
 nd <- subset(air, Day == 15, select = c(Month, day_index))
-nd$distribution <- predict(m, newdata = nd)
-nd$q95 <- quantile(nd$distribution, 0.95)
+nd$dist <- predict(m, newdata = nd)
+nd$q95 <- quantile(nd$dist, 0.95)
 nd
+
+## exceedence probabilities
+nd$p85 <- 1 - cdf(nd$dist, 85)
+nd
+
+## random numbers
+set.seed(1328)
+y <- random(d, 1000)
+hist(y)
+
+## simulate data for regression
+d <- Normal(mu = sin(x / 2), sigma = exp(-1 + cos(x / 2)))
+set.seed(6020)
+y <- random(d, 1)
+
+## Normal family with expected Hessian
+fam <- family(Normal(), hessian = TRUE, expected = TRUE)
+
+## estimate model
+m <- gamlss2(y ~ s(x) | s(x), family = fam)
+
+## estimated quantiles
+dist <- predict(m)
+qu <- quantile(dist, probs = seq(0.01, 0.99, by = 0.01))
+
+plot(x, y)
+matlines(x, qu, col = adjustcolor(4, 0.3), lwd = 2, lty = 1)
+
+## add mean function
+lines(mean(dist) ~ x, col = 2, lwd = 3)
 }
 }
 

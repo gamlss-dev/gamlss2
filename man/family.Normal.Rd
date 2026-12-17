@@ -125,8 +125,10 @@ y <- random(d, 1000)
 hist(y)
 
 ## simulate data for regression
-d <- Normal(mu = sin(x / 2), sigma = exp(-1 + cos(x / 2)))
 set.seed(6020)
+n <- 300
+x <- sort(runif(n, -pi, pi))
+d <- Normal(mu = sin(x), sigma = exp(-1 + cos(x)))
 y <- random(d, 1)
 
 ## Normal family with expected Hessian
@@ -139,7 +141,7 @@ m <- gamlss2(y ~ s(x) | s(x), family = fam)
 dist <- predict(m)
 qu <- quantile(dist, probs = seq(0.01, 0.99, by = 0.01))
 
-plot(x, y)
+plot(x, y, ylim = range(y, qu))
 matlines(x, qu, col = adjustcolor(4, 0.3), lwd = 2, lty = 1)
 
 ## add mean function

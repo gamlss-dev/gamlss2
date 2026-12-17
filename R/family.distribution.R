@@ -245,8 +245,11 @@ initial_scale <- function(y, robust = FALSE) {
   max(.Machine$double.xmin, min(scale * magnitude, .Machine$double.xmax))
 }
 
-family.Normal <- function(object, links = NULL, initialize = NULL, ...) {
+family.Normal <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
   if (is.null(links)) links <- c(mu = "identity", sigma = "log")
+  if (regression && length(object) == 1L) {
+    return(family(object, hessian = TRUE, expected = TRUE, regression = FALSE))
+  }
 
   if (is.null(initialize)) initialize <- list(
     mu = function(y, ...) y/2 + mean(y)/2,

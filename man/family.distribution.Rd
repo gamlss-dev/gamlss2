@@ -3,7 +3,6 @@
 \alias{family.GAMLSS}
 \alias{family.gamlss.family}
 \alias{distributions3_family}
-\alias{family.Normal}
 \alias{family.Poisson}
 
 \title{Generate a 'gamlss2' Family from a 'distributions3' Object}
@@ -29,8 +28,6 @@ package).
 \method{family}{gamlss.family}(object, score = TRUE, hessian = FALSE, ...)
 
 \method{family}{GAMLSS}(object, ...)
-
-\method{family}{Normal}(object, links = NULL, initialize = NULL, ...)
 
 \method{family}{Poisson}(object, links = NULL, initialize = NULL, ...)
 

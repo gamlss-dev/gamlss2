@@ -1,5 +1,5 @@
 \name{family.Normal}
-\alias{family-Normal}
+\alias{family.Normal}
 
 \title{Normal Distribution Family}
 
@@ -9,14 +9,16 @@
 }
 
 \usage{
-\method{family}{Normal}(object, links = NULL, initialize = NULL, ...)
+\method{family}{Normal}(object, links = NULL, initialize = NULL, ...,
+  regression = TRUE)
 }
 
 \arguments{
   \item{object}{A \code{\link[distributions3]{Normal}} object. Use
     \code{Normal()} to model both parameters. To fix one parameter, supply
     its value and set the parameter to be modeled to \code{NA},
-    for example \code{Normal(mu = NA, sigma = 1)}.}
+    for example \code{Normal(mu = NA, sigma = 1)}. For a vector of
+    distributions, only the first element specifies the family.}
   \item{links}{A named vector or list with a link for each modeled
     parameter. Use \code{NULL} for the defaults in the parameter table.
     See \code{\link{make.link2}} for link specifications.}
@@ -26,6 +28,11 @@
     or \code{FALSE} to omit family-specific initialization.}
   \item{...}{Arguments passed to \code{\link{family.distribution}},
     including controls for the score, Hessian, and fitting updates.}
+  \item{regression}{Logical. For a single distribution such as
+    \code{Normal()}, \code{TRUE} uses the Normal regression defaults
+    and ignores \code{links}, \code{initialize}, and \code{...}.
+    Set \code{regression = FALSE} to customize these settings.
+    For other lengths of \code{object}, the supplied arguments always apply.}
 }
 
 \details{
@@ -38,10 +45,10 @@
 }
 
 \subsection{Parameters}{
-\tabular{lllll}{
-\strong{Parameter} \tab \strong{Symbol} \tab \strong{Interpretation} \tab \strong{Range} \tab \strong{Default link} \cr
-\code{mu} \tab \eqn{\mu}{mu} \tab Mean \tab \eqn{(-\infty, \infty)}{(-Inf, Inf)} \tab identity \cr
-\code{sigma} \tab \eqn{\sigma}{sigma} \tab Standard deviation \tab \eqn{(0, \infty)}{(0, Inf)} \tab log
+\tabular{llll}{
+Parameter \tab Interpretation \tab Range \tab Default link \cr
+\code{mu} (\eqn{\mu}{mu}) \tab Mean \tab \eqn{(-\infty, \infty)}{(-Inf, Inf)} \tab identity \cr
+\code{sigma} (\eqn{\sigma}{sigma}) \tab Standard deviation \tab \eqn{(0, \infty)}{(0, Inf)} \tab log
 }
 }
 
@@ -52,7 +59,7 @@
 
   Let \eqn{\Phi}{Phi} denote the standard Normal cumulative distribution
   function. The distribution function and the quantile function for
-  \eqn{0 \lt p \lt 1} are
+  \eqn{p \in (0, 1)}{0 < p < 1} are
 
   \deqn{F(y) = \Phi((y-\mu)/\sigma), \qquad Q(p) = \mu + \sigma \Phi^{-1}(p).}{F(y) = Phi((y - mu) / sigma),  Q(p) = mu + sigma * Phi^(-1)(p).}
 
@@ -66,13 +73,19 @@
   of \code{z}.
   For a numeric \code{z} with coefficient \eqn{\beta}{beta}, a one-unit
   increase in \code{z} multiplies the standard deviation by
-  \eqn{\exp(\beta)}{exp(beta)}. The simple formula \code{y ~ s(x)} estimates a
-  common standard deviation.
+  \eqn{\exp(\beta)}{exp(beta)}. The formula \code{y ~ s(x)} estimates a
+  common standard deviation, while \code{y ~ s(x) | .} fits separate
+  smooths of \code{x} for the mean and log standard deviation.
 
   The default starting values are \eqn{(y_i + \bar{y})/2}{(y[i] + mean(y))/2}
   for \code{mu} and the sample standard deviation for \code{sigma}, with a
-  positive fallback for degenerate samples. By default, fitting uses the
-  analytic score from \pkg{distributions3} and a numerical Hessian.
+  positive fallback for degenerate samples.
+
+  By default, \code{family(Normal())} uses the analytic score and expected
+  Hessian from \pkg{distributions3}. With \code{regression = FALSE},
+  the score remains analytic and the Hessian is numerical by default.
+  Set \code{hessian = TRUE} for the analytic observed Hessian or add
+  \code{expected = TRUE} for the expected Hessian.
 }
 }
 
@@ -105,9 +118,12 @@ legend("topleft", format(d), lty = 1:3, col = cols, lwd = 2, bty = "n")
 ## daily maximum temperature in New York
 air <- transform(airquality, day_index = seq_along(Temp))
 
-## fit a spline for the mean and a linear trend for log(sigma)
+## fit separate splines for the mean and log(sigma)
 fam <- family(Normal())
-m <- gamlss2(Temp ~ s(day_index, k = 6) | ., data = air, family = fam)
+m <- gamlss2(Temp ~ s(day_index) | ., data = air, family = fam)
+
+## plot effects
+plot(m)
 
 ## predict the distribution and 95th percentile (degrees F)
 nd <- subset(air, Day == 15, select = c(Month, day_index))
@@ -115,13 +131,13 @@ nd$dist <- predict(m, newdata = nd)
 nd$q95 <- quantile(nd$dist, 0.95)
 nd
 
-## exceedence probabilities
-nd$p85 <- 1 - cdf(nd$dist, 85)
+## probability of exceeding 85 degrees F
+nd$p85 <- cdf(nd$dist, 85, lower.tail = FALSE)
 nd
 
-## random numbers
+## sample from the standard Normal distribution
 set.seed(1328)
-y <- random(d, 1000)
+y <- random(Normal(), 1000)
 hist(y)
 
 ## simulate data for regression
@@ -131,8 +147,8 @@ x <- sort(runif(n, -pi, pi))
 d <- Normal(mu = sin(x), sigma = exp(-1 + cos(x)))
 y <- random(d, 1)
 
-## Normal family with expected Hessian
-fam <- family(Normal(), hessian = TRUE, expected = TRUE)
+## specify the default expected Hessian explicitly
+fam <- family(Normal(), regression = FALSE, hessian = TRUE, expected = TRUE)
 
 ## estimate model
 m <- gamlss2(y ~ s(x) | s(x), family = fam)

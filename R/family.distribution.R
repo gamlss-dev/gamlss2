@@ -245,18 +245,13 @@ initial_scale <- function(y, robust = FALSE) {
   max(.Machine$double.xmin, min(scale * magnitude, .Machine$double.xmax))
 }
 
-family.Normal <- function(object, links = NULL, initialize = NULL, ..., regression = TRUE) {
+family.Normal <- function(object, links = NULL, initialize = NULL, score = TRUE, hessian = TRUE, expected = TRUE, ...) {
   if (is.null(links)) links <- c(mu = "identity", sigma = "log")
-  if (regression && length(object) == 1L) {
-    return(family(object, hessian = TRUE, expected = TRUE, regression = FALSE))
-  }
-
   if (is.null(initialize)) initialize <- list(
     mu = function(y, ...) y/2 + mean(y)/2,
     sigma = function(y, ...) 0 * y + initial_scale(y))
   if (isFALSE(initialize)) initialize <- NULL
-
-  NextMethod(object, links = links, initialize = initialize, ...)
+  NextMethod(object, links = links, initialize = initialize, score = score, hessian = hessian, expected = expected, ...)
 }
 
 family.Poisson <- function(object, links = NULL, initialize = NULL, ...) {

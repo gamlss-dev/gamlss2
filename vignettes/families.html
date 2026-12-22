@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -320,7 +320,8 @@ window.Quarto = {
 <pre><code>Family: Normal(identity(mu), log(sigma)) 
 ---
 Derivative functions:
- ..$ score</code></pre>
+ ..$ score
+ ..$ hessian</code></pre>
 </div>
 </div>
 <p>The resulting object contains the family metadata as well as wrappers for <code>pdf()</code>, <code>cdf()</code>, <code>quantile()</code>, <code>random()</code>, the moments, and the log-likelihood. The distribution constructor is retained in <code>create_distribution</code>, which is used later when a fitted model is converted back to a <code>distributions3</code> object.</p>
@@ -332,8 +333,8 @@ Derivative functions:
  [7] "cdf"                 "random"              "quantile"           
 [10] "crps"                "mean"                "variance"           
 [13] "skewness"            "kurtosis"            "create_distribution"
-[16] "support"             "score"               "valid_response"     
-[19] "initialize"         </code></pre>
+[16] "support"             "score"               "hessian"            
+[19] "valid_response"      "initialize"         </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fam_Normal<span class="sc">$</span>names</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -364,21 +365,21 @@ Family: Normal(identity(mu), log(sigma))
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)      42.425      2.139   19.83   &lt;2e-16 ***
-sigma.(Intercept)    2.638      0.100   26.38   &lt;2e-16 ***
+mu.(Intercept)       42.65       2.12   20.11   &lt;2e-16 ***
+sigma.(Intercept)     2.62       0.10   26.20   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
-                  edf Ref.df   Chi.sq   p-value    
-mu.s(speed)    1.2175 1.4031 169.7450 &lt; 2.2e-16 ***
-sigma.s(speed) 1.0000 1.0000   7.7925  0.005247 ** 
+                  edf Ref.df  Chi.sq   p-value    
+mu.s(speed)    1.5141 1.8638 211.648 &lt; 2.2e-16 ***
+sigma.s(speed) 1.4852 1.8293  12.739  0.004025 ** 
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 50 df =  4.22 res.df =  45.78
-Deviance = 405.6622 Null Dev. Red. = 12.91%
-AIC = 414.0972 elapsed =  0.06sec</code></pre>
+n = 50 df =  5 res.df =  45
+Deviance = 403.8881 Null Dev. Red. = 13.29%
+AIC = 413.8867 elapsed =  0.11sec</code></pre>
 </div>
 </div>
 <p>By default, <code>predict()</code> performs the reverse operation: it extracts the fitted parameters and returns a vector of <code>distributions3</code> objects. The explicit <code>prodist()</code> interface is equivalent.</p>
@@ -387,10 +388,10 @@ AIC = 414.0972 elapsed =  0.06sec</code></pre>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">predict</span>(m, <span class="at">newdata =</span> nd)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>d</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                                  1                                   2 
-"Normal(mu = 23.07, sigma = 10.03)" "Normal(mu = 58.88, sigma = 18.55)" 
-                                  3 
-"Normal(mu = 96.16, sigma = 34.31)" </code></pre>
+<pre><code>                                   1                                    2 
+"Normal(mu = 22.84, sigma =  9.735)" "Normal(mu = 59.41, sigma = 18.241)" 
+                                   3 
+"Normal(mu = 99.77, sigma = 28.615)" </code></pre>
 </div>
 </div>
 <p>All ordinary <code>distributions3</code> methods can then be used. The <code>elementwise</code> argument controls whether a vector of probabilities is paired with the distribution vector or expanded to all distribution-probability combinations.</p>
@@ -398,36 +399,36 @@ AIC = 414.0972 elapsed =  0.06sec</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       1        2        3 
-23.06591 58.88142 96.16345 </code></pre>
+22.84484 59.40966 99.76627 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">variance</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        1         2         3 
- 100.6198  344.1271 1176.9385 </code></pre>
+ 94.76077 332.74493 818.80279 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cdf</span>(d, <span class="dv">50</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         1          2          3 
-0.99637459 0.31605261 0.08921306 </code></pre>
+0.99736114 0.30298180 0.04100125 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(d, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>), <span class="at">elementwise =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     q_0.1    q_0.5     q_0.9
-1 10.21074 23.06591  35.92109
-2 35.10779 58.88142  82.65505
-3 52.19786 96.16345 140.12905</code></pre>
+1 10.36956 22.84484  35.32012
+2 36.03249 59.40966  82.78682
+3 63.09501 99.76627 136.43752</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(d, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>), <span class="at">elementwise =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        1         2         3 
- 10.21074  58.88142 140.12905 </code></pre>
+ 10.36956  59.40966 136.43752 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">random</span>(d, <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>       r_1      r_2
-1 19.81667 36.48067
-2 43.41120 38.45406
-3 56.82833 60.47266</code></pre>
+<pre><code>       r_1       r_2
+1 34.24311  15.20924
+2 76.10028  70.19190
+3 71.62976 109.75851</code></pre>
 </div>
 </div>
 <p>This gives the complete workflow:</p>
@@ -475,7 +476,7 @@ AIC = 414.0972 elapsed =  0.06sec</code></pre>
 <span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(fam_Normal[<span class="fu">c</span>(<span class="st">"score"</span>, <span class="st">"hessian"</span>, <span class="st">"update"</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "score"   "hessian" NA       </code></pre>
+<pre><code>[1] "score"   "hessian" "update" </code></pre>
 </div>
 </div>
 <p>Analytical derivatives can improve speed and numerical stability. If they are not available, <code>gamlss2</code> approximates the required derivatives numerically. Cross-derivatives can be supplied by the underlying distribution when a second-order optimizer such as <code>CG</code> can benefit from them.</p>
@@ -497,8 +498,8 @@ AIC = 414.0972 elapsed =  0.06sec</code></pre>
 <span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(m, m_softplus)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                AIC       df
-m_softplus 414.0375 4.228413
-m          414.0972 4.217505</code></pre>
+m_softplus 413.8065 5.069187
+m          413.8867 4.999300</code></pre>
 </div>
 </div>
 </section>
@@ -617,22 +618,22 @@ Family: Gamma2(log(mu), log(sigma))
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.55382    0.04386   81.02   &lt;2e-16 ***
-sigma.(Intercept) -0.87025    0.06335  -13.74   &lt;2e-16 ***
+mu.(Intercept)     3.55052    0.04354   81.55   &lt;2e-16 ***
+sigma.(Intercept) -0.87905    0.06338  -13.87   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                  edf Ref.df  Chi.sq   p-value    
-mu.s(Temp)    4.4762 5.4458 387.949 &lt; 2.2e-16 ***
-mu.s(Wind)    1.0718 1.1404  33.078 &lt; 2.2e-16 ***
-sigma.s(Temp) 3.9513 4.9014  55.741 &lt; 2.2e-16 ***
+mu.s(Temp)    4.7613 5.7591 378.559 &lt; 2.2e-16 ***
+mu.s(Wind)    1.4033 1.7143  47.764 1.003e-05 ***
+sigma.s(Temp) 4.1129 5.0918  55.666 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 116 df =  11.5 res.df =  104.5
-Deviance = 929.2643 Null Dev. Red. = 14.2%
-AIC = 952.263 elapsed =  0.42sec</code></pre>
+n = 116 df =  12.28 res.df =  103.72
+Deviance = 927.0896 Null Dev. Red. = 14.4%
+AIC = 951.6447 elapsed =  0.47sec</code></pre>
 </div>
 </div>
 <p>This pattern is useful when an existing distribution has the right likelihood but the wrong parameterization. <a href="prediction.html">Prediction and Uncertainty</a> uses the built-in <code>Gamma</code> distribution family with the same parameterization to construct intervals for means, quantiles, and future observations. A user-defined family can also be assembled directly as a <code>gamlss2.family</code>, as shown next.</p>
@@ -683,21 +684,21 @@ Family: Normal(identity(mu), log(sigma))
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)      42.425      2.139   19.83   &lt;2e-16 ***
-sigma.(Intercept)    2.638      0.100   26.38   &lt;2e-16 ***
+mu.(Intercept)     42.6977     2.1156   20.18   &lt;2e-16 ***
+sigma.(Intercept)   2.6172     0.1007   26.00   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
-                  edf Ref.df   Chi.sq   p-value    
-mu.s(speed)    1.2175 1.4031 169.7452 &lt; 2.2e-16 ***
-sigma.s(speed) 1.0000 1.0000   7.7925  0.005247 ** 
+                  edf Ref.df  Chi.sq   p-value    
+mu.s(speed)    1.5604 1.9284 210.951 &lt; 2.2e-16 ***
+sigma.s(speed) 1.5381 1.8939  10.269  0.009014 ** 
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 50 df =  4.22 res.df =  45.78
-Deviance = 405.6622 Null Dev. Red. = 12.92%
-AIC = 414.0972 elapsed =  0.04sec</code></pre>
+n = 50 df =  5.1 res.df =  44.9
+Deviance = 403.6138 Null Dev. Red. = 13.36%
+AIC = 413.8108 elapsed =  0.05sec</code></pre>
 </div>
 </div>
 <p>For a manually defined family, the minimum required interface is <code>family</code>, <code>names</code>, <code>links</code>, and <code>pdf()</code>. Derivative callbacks have the following shape:</p>

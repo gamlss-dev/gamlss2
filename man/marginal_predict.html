@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -751,18 +751,16 @@ Further arguments passed to <code>predict.gamlss2</code>, such as <code>type</co
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> Gamma</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = 955.5719 eps = 0.131590     
-GAMLSS-RS iteration  2: Global Deviance = 947.5833 eps = 0.008360     
-GAMLSS-RS iteration  3: Global Deviance = 947.358 eps = 0.000237     
-GAMLSS-RS iteration  4: Global Deviance = 946.3136 eps = 0.001102     
-GAMLSS-RS iteration  5: Global Deviance = 945.2432 eps = 0.001131     
-GAMLSS-RS iteration  6: Global Deviance = 943.8286 eps = 0.001496     
-GAMLSS-RS iteration  7: Global Deviance = 942.2717 eps = 0.001649     
-GAMLSS-RS iteration  8: Global Deviance = 941.3593 eps = 0.000968     
-GAMLSS-RS iteration  9: Global Deviance = 942.2644 eps = 0.000961     
-GAMLSS-RS iteration 10: Global Deviance = 942.4317 eps = 0.000177     
-GAMLSS-RS iteration 11: Global Deviance = 942.3489 eps = 0.000087     
-GAMLSS-RS iteration 12: Global Deviance = 942.3481 eps = 0.000000     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 953.0737 eps = 0.133860     
+GAMLSS-RS iteration  2: Global Deviance = 931.5557 eps = 0.022577     
+GAMLSS-RS iteration  3: Global Deviance = 926.3492 eps = 0.005589     
+GAMLSS-RS iteration  4: Global Deviance = 925.7573 eps = 0.000639     
+GAMLSS-RS iteration  5: Global Deviance = 926.4226 eps = 0.000718     
+GAMLSS-RS iteration  6: Global Deviance = 927.1834 eps = 0.000821     
+GAMLSS-RS iteration  7: Global Deviance = 927.7593 eps = 0.000621     
+GAMLSS-RS iteration  8: Global Deviance = 927.9845 eps = 0.000242     
+GAMLSS-RS iteration  9: Global Deviance = 928.0116 eps = 0.000029     
+GAMLSS-RS iteration 10: Global Deviance = 928.0161 eps = 0.000004     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="do">## Conditional distributions for temperature and wind.</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mp <span class="ot">&lt;-</span> <span class="fu">marginal_predict</span>(</span>
@@ -774,12 +772,12 @@ GAMLSS-RS iteration 12: Global Deviance = 942.3481 eps = 0.000000     </code></p
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mp<span class="sc">$</span>Temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      Temp                                      fit
-1 57.00000 GammaR(mu = 14.81909, sigma = 0.7508260)
-2 57.81633 GammaR(mu = 15.20563, sigma = 0.7371085)
-3 58.63265 GammaR(mu = 15.60095, sigma = 0.7236307)
-4 59.44898 GammaR(mu = 16.00362, sigma = 0.7103923)
-5 60.26531 GammaR(mu = 16.41205, sigma = 0.6974216)
-6 61.08163 GammaR(mu = 16.82463, sigma = 0.6847639)</code></pre>
+1 57.00000 GammaR(mu = 14.61130, sigma = 0.9187739)
+2 57.81633 GammaR(mu = 15.15790, sigma = 0.8562434)
+3 58.63265 GammaR(mu = 15.72142, sigma = 0.7975471)
+4 59.44898 GammaR(mu = 16.29769, sigma = 0.7423264)
+5 60.26531 GammaR(mu = 16.88141, sigma = 0.6907813)
+6 61.08163 GammaR(mu = 17.46661, sigma = 0.6433515)</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(mp, <span class="st">"fixed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -812,14 +810,14 @@ $Wind
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>mp2<span class="sc">$</span>Temp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Temp     .fit
-1   60 22.07135
-2   65 25.51040
-3   70 28.91959
-4   75 35.43443
-5   80 50.48894
-6   85 72.81237
-7   90 93.03691
-8   95 99.43779</code></pre>
+1   60 20.41930
+2   65 24.51699
+3   70 26.10561
+4   75 29.94784
+5   80 45.57740
+6   85 69.94026
+7   90 92.93161
+8   95 92.57384</code></pre>
 </div>
 </div>
 

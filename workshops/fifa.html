@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -343,15 +343,15 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
 n = 96 df =  2 res.df =  94
 Deviance = 267.9242 Null Dev. Red. = 4.23%
-AIC = 271.9242 elapsed =  0.02sec</code></pre>
+AIC = 271.9242 elapsed =  0.03sec</code></pre>
 </div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(goals <span class="sc">~</span> <span class="fu">s</span>(difference) <span class="sc">+</span> <span class="fu">s</span>(logability), <span class="at">data =</span> fifa_gr,</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> Poisson)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = 260.5227 eps = 0.072608     
-GAMLSS-RS iteration  2: Global Deviance = 260.5244 eps = 0.000006     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 260.8672 eps = 0.071381     
+GAMLSS-RS iteration  2: Global Deviance = 260.8688 eps = 0.000006     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
@@ -371,20 +371,20 @@ Family: Poisson(log(lambda))
 *--------
 Coefficients:
                    Estimate Std. Error t value Pr(&gt;|t|)  
-lambda.(Intercept)  0.17118    0.09662   1.772   0.0798 .
+lambda.(Intercept)  0.17323    0.09646   1.796   0.0758 .
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
-                        edf Ref.df  Chi.sq   p-value    
-lambda.s(difference) 1.0000 1.0000 14.4987 0.0001409 ***
-lambda.s(logability) 2.6808 3.3275  6.1515 0.1433915    
+                        edf Ref.df  Chi.sq  p-value    
+lambda.s(difference) 1.0000 1.0000 14.5224 0.000139 ***
+lambda.s(logability) 2.5013 3.1057  5.6291 0.148402    
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 96 df =  4.68 res.df =  91.32
-Deviance = 260.5244 Null Dev. Red. = 6.88%
-AIC = 269.886 elapsed =  0.03sec</code></pre>
+n = 96 df =  4.5 res.df =  91.5
+Deviance = 260.8688 Null Dev. Red. = 6.76%
+AIC = 269.8714 elapsed =  0.03sec</code></pre>
 </div>
 </div>
 </section>
@@ -400,8 +400,8 @@ AIC = 269.886 elapsed =  0.03sec</code></pre>
 127     4  FRA    64 Final knockout  0.8865638  0.6289619
 128     2  CRO    64 Final knockout  0.2576019 -0.6289619
                           dist1                      dist2
-127 Poisson(lambda = 1.5475302) Poisson(lambda = 1.220778)
-128 Poisson(lambda = 0.9457349) Poisson(lambda = 1.171958)</code></pre>
+127 Poisson(lambda = 1.5475302) Poisson(lambda = 1.234964)
+128 Poisson(lambda = 0.9457349) Poisson(lambda = 1.153103)</code></pre>
 </div>
 </div>
 <p>From these distributions it is possible to compute probabilities, quantiles, moments, etc.</p>
@@ -468,8 +468,8 @@ AIC = 269.886 elapsed =  0.03sec</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">proscore</span>(m2, <span class="at">newdata =</span> fifa_ko, <span class="at">type =</span> <span class="fu">c</span>(<span class="st">"logs"</span>, <span class="st">"crps"</span>, <span class="st">"mae"</span>, <span class="st">"mse"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>      logs      crps      mae      mse
-1 1.441161 0.5694747 0.820519 1.148585</code></pre>
+<pre><code>      logs     crps       mae      mse
+1 1.436775 0.566487 0.8151799 1.136959</code></pre>
 </div>
 </div>
 </section>
@@ -504,7 +504,7 @@ AIC = 269.886 elapsed =  0.03sec</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(goals <span class="sc">~</span> <span class="fu">s</span>(difference) <span class="sc">|</span> <span class="fu">s</span>(difference), <span class="at">data =</span> fifa_gr, <span class="at">family =</span> Normal)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>GAMLSS-RS iteration  1: Global Deviance = 283.5231 eps = 0.066459     
-GAMLSS-RS iteration  2: Global Deviance = 283.4293 eps = 0.000330     
+GAMLSS-RS iteration  2: Global Deviance = 283.4294 eps = 0.000330     
 GAMLSS-RS iteration  3: Global Deviance = 283.4293 eps = 0.000000     </code></pre>
 </div>
 </div>

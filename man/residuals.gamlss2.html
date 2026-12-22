@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -787,10 +787,16 @@ Logical. Should graphical parameters be set automatically for multiple plots?
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="do">## fit heteroscedastic normal GAMLSS model</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(dist <span class="sc">~</span> <span class="fu">s</span>(speed) <span class="sc">|</span> <span class="fu">s</span>(speed), <span class="at">data =</span> cars, <span class="at">family =</span> Normal)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = 405.0351 eps = 0.130476     
-GAMLSS-RS iteration  2: Global Deviance = 405.6171 eps = 0.001437     
-GAMLSS-RS iteration  3: Global Deviance = 405.6598 eps = 0.000105     
-GAMLSS-RS iteration  4: Global Deviance = 405.6622 eps = 0.000005     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 407.3691 eps = 0.125465     
+GAMLSS-RS iteration  2: Global Deviance = 404.8946 eps = 0.006074     
+GAMLSS-RS iteration  3: Global Deviance = 404.3235 eps = 0.001410     
+GAMLSS-RS iteration  4: Global Deviance = 404.074 eps = 0.000617     
+GAMLSS-RS iteration  5: Global Deviance = 403.969 eps = 0.000259     
+GAMLSS-RS iteration  6: Global Deviance = 403.9242 eps = 0.000110     
+GAMLSS-RS iteration  7: Global Deviance = 403.9036 eps = 0.000051     
+GAMLSS-RS iteration  8: Global Deviance = 403.8941 eps = 0.000023     
+GAMLSS-RS iteration  9: Global Deviance = 403.8898 eps = 0.000010     
+GAMLSS-RS iteration 10: Global Deviance = 403.8881 eps = 0.000004     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="do">## plot estimated quantiles</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>dist <span class="ot">&lt;-</span> <span class="fu">predict</span>(m)</span>
@@ -808,8 +814,8 @@ GAMLSS-RS iteration  4: Global Deviance = 405.6622 eps = 0.000005     </code></p
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>rq <span class="ot">&lt;-</span> <span class="fu">residuals</span>(m)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(rq)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
--1.515907 -0.695312 -0.129905  0.009326  0.624737  3.343915 </code></pre>
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+-1.5026 -0.7636 -0.1666  0.0040  0.6193  3.2716 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(rq, <span class="st">"type"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -819,17 +825,17 @@ GAMLSS-RS iteration  4: Global Deviance = 405.6622 eps = 0.000005     </code></p
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>rr <span class="ot">&lt;-</span> <span class="fu">residuals</span>(m, <span class="at">type =</span> <span class="st">"response"</span>)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(rr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
--26.8814  -9.5356  -1.5664   0.5555   7.4498  46.2422 </code></pre>
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+-27.410  -9.533  -1.702   0.335   6.074  44.550 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="do">## residuals for new data</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>nd <span class="ot">&lt;-</span> cars[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, ]</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">residuals</span>(m, <span class="at">newdata =</span> nd)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          1           2           3           4           5           6 
--0.10448263  1.04886129 -1.05811017  1.09981322 -0.02461105 -1.02092560 
+-0.29499929  1.06632482 -1.20091140  1.17186461 -0.03652397 -1.06410783 
           7           8           9          10 
--0.50502863  0.29250349  1.09003560 -0.89347686 
+-0.49769734  0.32412074  1.14593881 -0.87358473 
 attr(,"type")
 [1] "quantile"
 attr(,"class")

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -252,22 +252,22 @@ Family: GammaR(log(mu), log(sigma))
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.53354         NA      NA       NA    
-sigma.(Intercept) -0.81091    0.06341  -12.79   &lt;2e-16 ***
+mu.(Intercept)     3.54316         NA      NA       NA    
+sigma.(Intercept) -0.87612    0.06404  -13.68   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                          edf Ref.df Chi.sq   p-value    
-mu.s(Wind)            2.2440 2.8543 38.749 &lt; 2.2e-16 ***
-mu.lo(~Temp,span=0.7) 5.5788     NA     NA        NA    
-sigma.s(Temp)         1.0000 1.0000 13.194 0.0002807 ***
+mu.s(Wind)            1.0168 1.0335 30.003 &lt; 2.2e-16 ***
+mu.lo(~Temp,span=0.7) 5.7928     NA     NA        NA    
+sigma.s(Temp)         4.0208 4.9230 50.642 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 116 df =  10.82 res.df =  105.18
-Deviance = 942.7686 Null Dev. Red. = 12.95%
-AIC = 964.4143 elapsed =  0.08sec</code></pre>
+n = 116 df =  12.83 res.df =  103.17
+Deviance = 927.8215 Null Dev. Red. = 14.33%
+AIC = 953.4825 elapsed =  0.21sec</code></pre>
 </div>
 </div>
 <p>Specials can occur in any distributional parameter formula. They are refitted from the current working response and weights at each backfitting iteration, then centered before being added to the additive predictor. Centering keeps the intercept and the special term identifiable.</p>
@@ -353,31 +353,31 @@ Family: GammaR(log(mu), log(sigma))
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.55853         NA      NA       NA    
-sigma.(Intercept) -0.79076    0.06468  -12.22   &lt;2e-16 ***
+mu.(Intercept)      3.5594         NA      NA       NA    
+sigma.(Intercept)  -0.8293     0.0639  -12.98   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                            edf Ref.df Chi.sq   p-value    
-mu.user(~Temp,span=0.7) 5.7626     NA     NA        NA    
-sigma.s(Temp)           2.5208 3.1302   32.7 &lt; 2.2e-16 ***
+mu.user(~Temp,span=0.7) 5.8014     NA     NA        NA    
+sigma.s(Temp)           4.3176 5.2816 53.237 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 116 df =  10.28 res.df =  105.72
-Deviance = 948.5206 Null Dev. Red. = 12.42%
-AIC = 969.0874 elapsed =  0.08sec</code></pre>
+n = 116 df =  12.12 res.df =  103.88
+Deviance = 939.4447 Null Dev. Red. = 13.26%
+AIC = 963.6826 elapsed =  0.13sec</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predict ozone distributions for the first five days in the data.</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(m, <span class="at">newdata =</span> air[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, , <span class="at">drop =</span> <span class="cn">FALSE</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                   1                                    2 
-"GammaR(mu = 18.35, sigma = 0.5593)" "GammaR(mu = 19.16, sigma = 0.5556)" 
+"GammaR(mu = 18.82, sigma = 0.4617)" "GammaR(mu = 18.98, sigma = 0.4827)" 
                                    3                                    4 
-"GammaR(mu = 20.60, sigma = 0.5612)" "GammaR(mu = 15.62, sigma = 0.6233)" 
+"GammaR(mu = 19.93, sigma = 0.4983)" "GammaR(mu = 16.25, sigma = 0.5929)" 
                                    6 
-"GammaR(mu = 18.17, sigma = 0.5663)" </code></pre>
+"GammaR(mu = 18.75, sigma = 0.4683)" </code></pre>
 </div>
 </div>
 </section>

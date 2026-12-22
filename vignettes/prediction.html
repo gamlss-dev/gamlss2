@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -268,9 +268,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>d</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                   1                                    2 
-"GammaR(mu = 18.30, sigma = 0.6091)" "GammaR(mu = 38.02, sigma = 0.4709)" 
+"GammaR(mu = 21.32, sigma = 0.4515)" "GammaR(mu = 38.95, sigma = 0.5002)" 
                                    3 
-"GammaR(mu = 74.56, sigma = 0.1874)" </code></pre>
+"GammaR(mu = 80.20, sigma = 0.1257)" </code></pre>
 </div>
 </div>
 <p>By default, <code>predict()</code> returns a vector of distributions using the <code>distributions3</code> interface, one per row of <code>weather</code>. We can immediately calculate means, quantiles, and probabilities.</p>
@@ -286,9 +286,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Temp Wind     mean   median      q90 prob_above_80
-1   65   10 18.29890 16.09235 33.23788  0.0003740971
-2   80   10 38.01846 35.24801 62.00286  0.0256223567
-3   90   10 74.56111 73.68969 92.93916  0.3291577974</code></pre>
+1   65   10 21.31813 19.88862 34.20444  5.283818e-05
+2   80   10 38.95165 35.75569 65.06743  3.666271e-02
+3   90   10 80.20281 79.78111 93.35866  4.913168e-01</code></pre>
 </div>
 </div>
 <p>The median divides each fitted distribution in half; the 90th percentile is exceeded with probability 0.1 under the fitted model. The last column gives the probability of ozone exceeding 80 ppb, an illustrative threshold. <code>elementwise = FALSE</code> evaluates both quantiles for every distribution: rows correspond to <code>weather</code>, columns to the requested probabilities.</p>
@@ -365,7 +365,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(m, <span class="at">newdata =</span> weather, <span class="at">parameter =</span> <span class="st">"sigma"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        1         2         3 
-0.6091164 0.4709207 0.1874456 </code></pre>
+0.4514576 0.5002004 0.1256531 </code></pre>
 </div>
 </div>
 <p>For <code>GammaR</code>, <code>mu</code> is the mean, so <code>parameter = "mu"</code>, <code>type = "response"</code>, and <code>mean(d)</code> agree. This is family-specific: <code>mu</code> need not be the response mean in other families. Omitting <code>newdata</code> gives predictions for the fitted data.</p>
@@ -384,12 +384,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">data.frame</span>(nd, <span class="at">fit =</span> ci<span class="sc">$</span>fit, <span class="at">lower =</span> ci<span class="sc">$</span>lower, <span class="at">upper =</span> ci<span class="sc">$</span>upper))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      Temp Wind      fit    lower    upper
-1 57.00000  9.7 14.81075 8.150935 26.91203
-2 57.40404  9.7 14.99220 8.496074 26.45530
-3 57.80808  9.7 15.17573 8.847780 26.02944
-4 58.21212  9.7 15.36119 9.204220 25.63672
-5 58.61616  9.7 15.54839 9.563405 25.27891
-6 59.02020  9.7 15.73713 9.923342 24.95704</code></pre>
+1 57.00000  9.7 12.63173 4.513667 35.35055
+2 57.40404  9.7 13.02652 5.051235 33.59382
+3 57.80808  9.7 13.43396 5.633699 32.03425
+4 58.21212  9.7 13.85477 6.255865 30.68396
+5 58.61616  9.7 14.28954 6.909690 29.55138
+6 59.02020  9.7 14.73870 7.584857 28.63985</code></pre>
 </div>
 </div>
 <p>The result contains <code>fit</code>, <code>se.fit</code>, <code>lower</code>, and <code>upper</code>. For this model, the bounds are calculated on the log-mean scale and transformed back, keeping them positive. Each interval describes uncertainty in the mean at one temperature. By default, the calculation holds the fitted smoothing parameters fixed.</p>
@@ -453,13 +453,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>pi <span class="ot">&lt;-</span> <span class="fu">quantile</span>(dn, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>), <span class="at">elementwise =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pi)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>   q_0.025  q_0.975
-1 1.159248 45.39353
-2 1.244694 45.40610
-3 1.334145 45.42142
-4 1.427653 45.43899
-5 1.525225 45.45841
-6 1.626822 45.47941</code></pre>
+<pre><code>    q_0.025  q_0.975
+1 0.1248390 52.17330
+2 0.1900289 51.51499
+3 0.2783945 50.88654
+4 0.3943432 50.28666
+5 0.5421436 49.71493
+6 0.7257160 49.17162</code></pre>
 </div>
 </div>
 <p>These prediction intervals treat the estimated model as fixed. Their coverage on new data depends on how well the model describes the response distribution.</p>
@@ -498,9 +498,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">lower =</span> bounds[, <span class="dv">1</span>], <span class="at">upper =</span> bounds[, <span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Temp Wind      q90    lower     upper
-1   65   10 33.23788 24.35553  45.77838
-2   80   10 62.00286 49.62417  78.61115
-3   90   10 92.93916 75.06590 117.06841</code></pre>
+1   65   10 34.20444 25.36734  47.06882
+2   80   10 65.06743 50.02485  85.37242
+3   90   10 93.35866 81.05600 108.32374</code></pre>
 </div>
 </div>
 <p>Rows of <code>q90</code> correspond to prediction locations and columns to coefficient draws. This calculation accounts for uncertainty in both <code>mu</code> and <code>sigma</code>, including their dependence. The bounds describe uncertainty in the 90th percentile; they are not a range containing 95% of future responses. The same approach works for an event probability, evaluated within each draw as <code>1 - cdf(d, 80)</code>.</p>
@@ -510,8 +510,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(draws, <span class="cf">function</span>(d) <span class="fu">random</span>(d[<span class="dv">2</span>], <span class="dv">100</span>)))</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(y, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    2.5%    97.5% 
-10.35568 83.66475 </code></pre>
+<pre><code>     2.5%     97.5% 
+ 9.559913 89.605462 </code></pre>
 </div>
 </div>
 <p>For Bayesian fits, <code>predict()</code> uses stored posterior draws. The same construction gives posterior predictive intervals; omit <code>unconditional = TRUE</code>. See <a href="bayesian.html">Bayesian GAMLSS</a> for posterior summaries and diagnostics.</p>
@@ -532,7 +532,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   n  coverage mean_width
-1 24 0.8333333   61.04457</code></pre>
+1 24 0.8333333   56.72036</code></pre>
 </div>
 </div>
 <p>Judge coverage alongside interval width: very wide intervals may cover well while offering little useful precision. This small test sample gives only a rough check. For forecasting later observations, use a time-ordered split instead of the random split used here. <a href="topmodels.html">Forecasting and Assessment</a> introduces calibration plots and scoring rules.</p>

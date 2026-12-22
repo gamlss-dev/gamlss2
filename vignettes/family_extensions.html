@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -421,8 +421,8 @@ mf_norm  1022.1121  2</code></pre>
 <span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(m_norm, m_trunc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             AIC        df
-m_trunc 701.4141  7.306881
-m_norm  904.5419 13.192164</code></pre>
+m_trunc 701.4390  7.348269
+m_norm  904.3037 13.477802</code></pre>
 </div>
 </div>
 <p>The truncated family also has lower AIC after including the smooth depth and spatial effects. Thus its marginal advantage was not simply a consequence of pooling events from different depths and locations.</p>
@@ -454,8 +454,8 @@ m_norm  904.5419 13.192164</code></pre>
 <span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(m_round, m_both)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             AIC        df
-m_both  5368.313  7.294177
-m_round 5509.784 13.136685</code></pre>
+m_both  5368.330  7.328458
+m_round 5509.481 13.473339</code></pre>
 </div>
 </div>
 <p>This second AIC comparison is valid because both models assign probability mass to the same one-decimal values. Neither rounded model should be compared by log-likelihood or AIC with <code>m_norm</code> or <code>m_trunc</code>: probability densities and probability masses are defined with respect to different measures and have different units.</p>
@@ -472,17 +472,17 @@ m_round 5509.784 13.136685</code></pre>
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nd<span class="sc">$</span>dist)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                                               1 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.728, sigma = 0.4779)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.729, sigma = 0.4777)" 
                                                                2 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.717, sigma = 0.4779)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.718, sigma = 0.4777)" 
                                                                3 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.705, sigma = 0.4779)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.706, sigma = 0.4777)" 
                                                                4 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.694, sigma = 0.4779)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.695, sigma = 0.4777)" 
                                                                5 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.682, sigma = 0.4779)" 
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.683, sigma = 0.4777)" 
                                                                6 
-"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.671, sigma = 0.4779)" </code></pre>
+"GAMLSS2 Rounded(Truncated(Normal))(mu = 4.671, sigma = 0.4777)" </code></pre>
 </div>
 </div>
 <p>These curves hold longitude and latitude at their sample medians. The points include all locations, so they show the full range of recorded magnitudes across sites.</p>
@@ -543,12 +543,12 @@ m_round 5509.784 13.136685</code></pre>
 <span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(m_group, <span class="at">type =</span> <span class="st">"parameter"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        mu    sigma
-1 243.4291 348.3439
-2 428.5290 348.3439
-3 187.7960 348.3439
-4 466.9178 348.3439
-5 506.0655 348.3439
-6 506.0655 348.3439</code></pre>
+1 242.2076 348.3129
+2 429.1749 348.3129
+3 188.9852 348.3129
+4 467.9539 348.3129
+5 507.5712 348.3129
+6 507.5712 348.3129</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(m_group, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">mag =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>))),</span>
@@ -613,13 +613,13 @@ FALSE  TRUE
 <span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(m_cens, <span class="at">type =</span> <span class="st">"parameter"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>         mu    sigma
-1  2.550782 7.153769
-2  2.550782 7.153769
-3 12.818528 8.597540
-4 12.818528 8.597540
-5 16.259966 9.140866
-6 19.716200 9.718527</code></pre>
+<pre><code>        mu    sigma
+1  4.52571 4.795150
+2  4.52571 4.795150
+3 13.34613 6.865431
+4 13.34613 6.865431
+5 16.38483 7.720332
+6 19.49832 8.663733</code></pre>
 </div>
 </div>
 <p>The fitted quantiles show how the conditional distribution changes with speed. Because the recorded response cannot exceed 80, upper quantiles flatten at the censoring limit when enough fitted probability lies above it.</p>
@@ -654,10 +654,10 @@ FALSE  TRUE
 <span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  speed probability_at_limit
-1    10         1.920188e-08
-2    15         2.665332e-03
-3    20         1.356874e-01
-4    25         4.611141e-01</code></pre>
+1    10         1.811058e-09
+2    15         5.605926e-03
+3    20         1.081343e-01
+4    25         5.307701e-01</code></pre>
 </div>
 </div>
 <p>Here we use the parent normal parameters because the event is reaching or exceeding the limit before censoring. For the recorded distribution <code>d</code>, <code>1 - cdf(d, 80)</code> would instead be the probability of exceeding 80 after censoring, which is zero.</p>
@@ -884,12 +884,12 @@ fits$Inflated 2452.863  2</code></pre>
 <span id="cb48-24"><a href="#cb48-24" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(m_01, <span class="at">type =</span> <span class="st">"parameter"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          mu     sigma       pi1        pi2
-1  0.9810900 0.7894840 0.1449276 0.06280193
-2  0.4028812 0.7041997 0.1449276 0.06280193
-3 -0.8496594 0.5038005 0.1449276 0.06280193
-4 -1.0952244 0.5663804 0.1449276 0.06280193
-5  0.3965439 0.7035422 0.1449276 0.06280193
-6 -0.2640023 0.4592911 0.1449276 0.06280193</code></pre>
+1  0.9866403 0.8040693 0.1449275 0.06280193
+2  0.4013678 0.9805885 0.1449275 0.06280193
+3 -0.8485793 0.3778325 0.1449275 0.06280193
+4 -1.0812524 0.6055443 0.1449275 0.06280193
+5  0.3948151 0.9807604 0.1449275 0.06280193
+6 -0.2566906 0.2385265 0.1449275 0.06280193</code></pre>
 </div>
 </div>
 <p>We can now inspect fitted quantiles across <code>x</code>. Because these describe the complete distribution, they include the endpoint masses as well as the continuous interior.</p>

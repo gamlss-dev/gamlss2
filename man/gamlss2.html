@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -874,18 +874,16 @@ The model frame, model matrix, and response, when retained.
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="do">## estimate a Gamma regression model</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(f, <span class="at">data =</span> air, <span class="at">family =</span> Gamma)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = 955.5719 eps = 0.131590     
-GAMLSS-RS iteration  2: Global Deviance = 947.5833 eps = 0.008360     
-GAMLSS-RS iteration  3: Global Deviance = 947.358 eps = 0.000237     
-GAMLSS-RS iteration  4: Global Deviance = 946.3136 eps = 0.001102     
-GAMLSS-RS iteration  5: Global Deviance = 945.2432 eps = 0.001131     
-GAMLSS-RS iteration  6: Global Deviance = 943.8286 eps = 0.001496     
-GAMLSS-RS iteration  7: Global Deviance = 942.2717 eps = 0.001649     
-GAMLSS-RS iteration  8: Global Deviance = 941.3593 eps = 0.000968     
-GAMLSS-RS iteration  9: Global Deviance = 942.2644 eps = 0.000961     
-GAMLSS-RS iteration 10: Global Deviance = 942.4317 eps = 0.000177     
-GAMLSS-RS iteration 11: Global Deviance = 942.3489 eps = 0.000087     
-GAMLSS-RS iteration 12: Global Deviance = 942.3481 eps = 0.000000     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 953.0737 eps = 0.133860     
+GAMLSS-RS iteration  2: Global Deviance = 931.5557 eps = 0.022577     
+GAMLSS-RS iteration  3: Global Deviance = 926.3492 eps = 0.005589     
+GAMLSS-RS iteration  4: Global Deviance = 925.7573 eps = 0.000639     
+GAMLSS-RS iteration  5: Global Deviance = 926.4226 eps = 0.000718     
+GAMLSS-RS iteration  6: Global Deviance = 927.1834 eps = 0.000821     
+GAMLSS-RS iteration  7: Global Deviance = 927.7593 eps = 0.000621     
+GAMLSS-RS iteration  8: Global Deviance = 927.9845 eps = 0.000242     
+GAMLSS-RS iteration  9: Global Deviance = 928.0116 eps = 0.000029     
+GAMLSS-RS iteration 10: Global Deviance = 928.0161 eps = 0.000004     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="do">## model summary</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -897,22 +895,22 @@ Family: GammaR(log(mu), log(sigma))
 *--------
 Coefficients:
                   Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)     3.54754    0.04536   78.21   &lt;2e-16 ***
-sigma.(Intercept) -0.81488    0.06426  -12.68   &lt;2e-16 ***
+mu.(Intercept)     3.55276    0.04416   80.45   &lt;2e-16 ***
+sigma.(Intercept) -0.87556    0.06401  -13.68   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                  edf Ref.df  Chi.sq   p-value    
-mu.s(Temp)    3.3827 4.2204 262.989 &lt; 2.2e-16 ***
-mu.s(Wind)    1.5689 1.9643  43.842 &lt; 2.2e-16 ***
-sigma.s(Temp) 1.8343 2.2937  22.928 2.445e-05 ***
+mu.s(Temp)    4.6797 5.6693 394.690 &lt; 2.2e-16 ***
+mu.s(Wind)    1.0000 1.0000  41.703 &lt; 2.2e-16 ***
+sigma.s(Temp) 3.9828 4.8763  51.667 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 116 df =  8.79 res.df =  107.21
-Deviance = 942.3481 Null Dev. Red. = 12.99%
-AIC = 959.9199 elapsed =  0.20sec</code></pre>
+n = 116 df =  11.66 res.df =  104.34
+Deviance = 928.0161 Null Dev. Red. = 14.32%
+AIC = 951.3411 elapsed =  0.22sec</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="do">## plot parameter-specific effects</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m1, <span class="at">which =</span> <span class="st">"effects"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -951,13 +949,13 @@ AIC = 959.9199 elapsed =  0.20sec</code></pre>
 <span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nd1, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      Temp Wind                                     Dist  Q.q_0.05   Q.q_0.5
-1 57.00000  9.7 GammaR(mu = 14.81909, sigma = 0.7508260)  2.244614 12.146463
-2 57.40404  9.7 GammaR(mu = 15.00924, sigma = 0.7440057)  2.332010 12.348940
-3 57.80808  9.7 GammaR(mu = 15.20168, sigma = 0.7372459)  2.421750 12.553740
-   Q.q_0.95         Prob
-1 36.527317 0.0001526692
-2 36.778100 0.0001551620
-3 37.030985 0.0001577589</code></pre>
+1 57.00000  9.7 GammaR(mu = 14.61130, sigma = 0.9187739)  1.104152 10.766365
+2 57.40404  9.7 GammaR(mu = 14.87953, sigma = 0.8873048)  1.294440 11.207424
+3 57.80808  9.7 GammaR(mu = 15.15228, sigma = 0.8568548)  1.503393 11.647499
+   Q.q_0.95        Prob
+1 41.249626 0.001084749
+2 41.008554 0.000914366
+3 40.775684 0.000764945</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="do">## visualization of quantiles</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Ozone <span class="sc">~</span> Temp, <span class="at">data =</span> air,</span>
@@ -1000,9 +998,10 @@ AIC = 959.9199 elapsed =  0.20sec</code></pre>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> NegativeBinomial</span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = 10159.0354 eps = 0.125501     
-GAMLSS-RS iteration  2: Global Deviance = 10152.6851 eps = 0.000625     
-GAMLSS-RS iteration  3: Global Deviance = 10152.671 eps = 0.000001     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = 10162.2247 eps = 0.125226     
+GAMLSS-RS iteration  2: Global Deviance = 10151.0534 eps = 0.001099     
+GAMLSS-RS iteration  3: Global Deviance = 10150.8547 eps = 0.000019     
+GAMLSS-RS iteration  4: Global Deviance = 10150.8168 eps = 0.000003     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="do">## model summary</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1015,21 +1014,21 @@ Family: NegativeBinomial(log(mu), log(size))
 *--------
 Coefficients:
                  Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)    4.00753    0.05172  77.482   &lt;2e-16 ***
-size.(Intercept) -0.46720    0.04871  -9.591   &lt;2e-16 ***
+mu.(Intercept)    3.99878    0.05145  77.722   &lt;2e-16 ***
+size.(Intercept) -0.46623    0.04886  -9.542   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
                 edf Ref.df Chi.sq   p-value    
-mu.s(yday)   6.3983 7.2845 4076.7 &lt; 2.2e-16 ***
-size.s(yday) 5.7745 6.8340  488.2 &lt; 2.2e-16 ***
+mu.s(yday)   7.2514 7.8174 4162.1 &lt; 2.2e-16 ***
+size.s(yday) 6.1563 7.1544  488.5 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 1057 df =  14.17 res.df =  1042.83
-Deviance = 10152.671 Null Dev. Red. = 12.6%
-AIC = 10181.0166 elapsed =  0.15sec</code></pre>
+n = 1057 df =  15.41 res.df =  1041.59
+Deviance = 10150.8168 Null Dev. Red. = 12.62%
+AIC = 10181.6321 elapsed =  0.15sec</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="do">## plot parameter-specific effects</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m2, <span class="at">which =</span> <span class="st">"effects"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1065,13 +1064,13 @@ AIC = 10181.0166 elapsed =  0.15sec</code></pre>
 <span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nd2, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  yday                                              dist q.q_0.05 q.q_0.5
-1    1 NegativeBinomial(mu = 1.238712, size = 0.1440028)        0       0
-2    2 NegativeBinomial(mu = 1.219420, size = 0.1449433)        0       0
-3    3 NegativeBinomial(mu = 1.202752, size = 0.1459561)        0       0
+1    1 NegativeBinomial(mu = 1.108853, size = 0.1421638)        0       0
+2    2 NegativeBinomial(mu = 1.091523, size = 0.1433145)        0       0
+3    3 NegativeBinomial(mu = 1.076731, size = 0.1445439)        0       0
   q.q_0.95         prob
-1        7 6.056447e-27
-2        7 1.867840e-27
-3        7 6.108949e-28</code></pre>
+1        6 2.649432e-29
+2        6 6.700453e-30
+3        6 1.816494e-30</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="do">## visualization of quantiles</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(bikes <span class="sc">~</span> yday, <span class="at">data =</span> HarzTraffic,</span>

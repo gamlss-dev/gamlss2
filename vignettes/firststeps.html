@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -98,10 +98,10 @@ div.csl-indent {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -363,21 +363,21 @@ Family: NegativeBinomial(log(mu), log(size))
 *--------
 Coefficients:
                  Estimate Std. Error t value Pr(&gt;|t|)    
-mu.(Intercept)    4.00458    0.05230  76.564   &lt;2e-16 ***
-size.(Intercept) -0.45679    0.04882  -9.357   &lt;2e-16 ***
+mu.(Intercept)    3.89924    0.04886  79.809  &lt; 2e-16 ***
+size.(Intercept) -0.39546    0.04992  -7.922 6.02e-15 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ---
 Smooth terms:
-                edf Ref.df  Chi.sq   p-value    
-mu.s(yday)   8.0403 9.9694 4138.91 &lt; 2.2e-16 ***
-size.s(yday) 6.3867 8.1083  478.47 &lt; 2.2e-16 ***
+                 edf  Ref.df  Chi.sq   p-value    
+mu.s(yday)   14.1999 16.0146 4708.78 &lt; 2.2e-16 ***
+size.s(yday)  6.1485  7.8100  419.06 &lt; 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 *--------
-n = 1057 df =  16.43 res.df =  1040.57
-Deviance = 10143.5402 Null Dev. Red. = 12.68%
-AIC = 10176.3941 elapsed =  0.20sec</code></pre>
+n = 1057 df =  22.35 res.df =  1034.65
+Deviance = 10108.5314 Null Dev. Red. = 12.98%
+AIC = 10153.2283 elapsed =  0.09sec</code></pre>
 </div>
 </div>
 <p>Use <code>plot()</code> to inspect the seasonal effect on each parameter’s log scale.</p>
@@ -423,17 +423,17 @@ AIC = 10176.3941 elapsed =  0.20sec</code></pre>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pf)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                            1 
-"NegativeBinomial(mu = 1.275, size = 0.1486)" 
+"NegativeBinomial(mu = 1.424, size = 0.1912)" 
                                             2 
-"NegativeBinomial(mu = 1.260, size = 0.1495)" 
+"NegativeBinomial(mu = 1.455, size = 0.1909)" 
                                             3 
-"NegativeBinomial(mu = 1.246, size = 0.1505)" 
+"NegativeBinomial(mu = 1.477, size = 0.1907)" 
                                             4 
-"NegativeBinomial(mu = 1.234, size = 0.1515)" 
+"NegativeBinomial(mu = 1.489, size = 0.1905)" 
                                             5 
-"NegativeBinomial(mu = 1.223, size = 0.1525)" 
+"NegativeBinomial(mu = 1.493, size = 0.1904)" 
                                             6 
-"NegativeBinomial(mu = 1.215, size = 0.1536)" </code></pre>
+"NegativeBinomial(mu = 1.489, size = 0.1903)" </code></pre>
 </div>
 </div>
 <p>Raw distribution parameters can be requested explicitly.</p>
@@ -442,12 +442,12 @@ AIC = 10176.3941 elapsed =  0.20sec</code></pre>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(parameters)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        mu      size
-1 1.275425 0.1486388
-2 1.259961 0.1495436
-3 1.246151 0.1504969
-4 1.233982 0.1514973
-5 1.223443 0.1525431
-6 1.214532 0.1536328</code></pre>
+1 1.423943 0.1912466
+2 1.455492 0.1909308
+3 1.477184 0.1906786
+4 1.489463 0.1904882
+5 1.492989 0.1903577
+6 1.488599 0.1902854</code></pre>
 </div>
 </div>
 <p>For example, the fitted probability of more than 500 motorcycles on a day is <span class="math inline">\(1 - F(500)\)</span>.</p>

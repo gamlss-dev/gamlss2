@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,10 +79,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-61fd81a49dcb98ef122ba37609f8067e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-363fd9ff24283e22cb108f406dc41d15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -783,9 +783,9 @@ Currently not used.
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="do">## estimate model using the Kumaraswamy family</span></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">gamlss2</span>(y <span class="sc">~</span> <span class="fu">s</span>(x), <span class="at">data =</span> d, <span class="at">family =</span> fam)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>GAMLSS-RS iteration  1: Global Deviance = -1485.7804 eps = 0.711273     
-GAMLSS-RS iteration  2: Global Deviance = -1485.8977 eps = 0.000078     
-GAMLSS-RS iteration  3: Global Deviance = -1485.9099 eps = 0.000008     </code></pre>
+<pre><code>GAMLSS-RS iteration  1: Global Deviance = -1485.227 eps = 0.710636     
+GAMLSS-RS iteration  2: Global Deviance = -1485.2622 eps = 0.000023     
+GAMLSS-RS iteration  3: Global Deviance = -1485.2718 eps = 0.000006     </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="do">## plot estimated effect</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -811,21 +811,21 @@ GAMLSS-RS iteration  3: Global Deviance = -1485.9099 eps = 0.000008     </code><
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(d, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          x         y                                            dist  q.q_0.05
-1 -3.135944 0.8805289 GAMLSS2 Kumaraswamy(a = 5.292900, b = 1.013652) 0.5663813
-2 -3.133709 0.9869435 GAMLSS2 Kumaraswamy(a = 5.283483, b = 1.013652) 0.5658077
-3 -3.129054 0.4574189 GAMLSS2 Kumaraswamy(a = 5.263932, b = 1.013652) 0.5646121
+1 -3.135944 0.8805289 GAMLSS2 Kumaraswamy(a = 5.261761, b = 1.014242) 0.5644181
+2 -3.133709 0.9869435 GAMLSS2 Kumaraswamy(a = 5.252382, b = 1.014242) 0.5638419
+3 -3.129054 0.4574189 GAMLSS2 Kumaraswamy(a = 5.232911, b = 1.014242) 0.5626411
     q.q_0.1  q.q_0.15   q.q_0.2  q.q_0.25   q.q_0.3  q.q_0.35   q.q_0.4
-1 0.6456725 0.6971268 0.7361192 0.7678744 0.7948482 0.8184049 0.8393869
-2 0.6451692 0.6966787 0.7357173 0.7675130 0.7945229 0.8181126 0.8391250
-3 0.6441200 0.6957441 0.7348792 0.7667591 0.7938445 0.8175029 0.8385785
+1 0.6439354 0.6955690 0.7347131 0.7666017 0.7936956 0.8173623 0.8384462
+2 0.6434295 0.6951182 0.7343087 0.7662380 0.7933682 0.8170680 0.8381824
+3 0.6423747 0.6941783 0.7334654 0.7654792 0.7926852 0.8164540 0.8376321
    q.q_0.45   q.q_0.5  q.q_0.55   q.q_0.6  q.q_0.65   q.q_0.7  q.q_0.75
-1 0.8583529 0.8756943 0.8916964 0.9065746 0.9204956 0.9335920 0.9459713
-2 0.8581192 0.8754871 0.8915142 0.9064161 0.9203597 0.9334777 0.9458777
-3 0.8576317 0.8750548 0.8911341 0.9060854 0.9200761 0.9332391 0.9456822
+1 0.8575077 0.8749392 0.8910269 0.9059868 0.9199864 0.9331586 0.9456115
+2 0.8572723 0.8747305 0.8908433 0.9058271 0.9198494 0.9330434 0.9455171
+3 0.8567813 0.8742950 0.8904603 0.9054938 0.9195635 0.9328028 0.9453200
     q.q_0.8  q.q_0.85   q.q_0.9  q.q_0.95
-1 0.9577228 0.9689232 0.9796417 0.9899500
-2 0.9576491 0.9688687 0.9796058 0.9899322
-3 0.9574952 0.9687549 0.9795308 0.9898950</code></pre>
+1 0.9574348 0.9687057 0.9794942 0.9898731
+2 0.9573604 0.9686507 0.9794579 0.9898551
+3 0.9572052 0.9685359 0.9793823 0.9898175</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="do">## plot</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(y <span class="sc">~</span> x, <span class="at">data =</span> d, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="fu">adjustcolor</span>(<span class="dv">1</span>, <span class="fl">0.3</span>))</span>

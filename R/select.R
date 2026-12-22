@@ -76,9 +76,14 @@ sRS <- function(x, y, specials, family, offsets, weights,
       specials <- specials[names(specials) %in% unlist(sterms)]
 
       for(j in names(specials)) {
-        if(inherits(specials[[j]], "mgcv.smooth")) {
-          specials[[j]]$S <- specials[[j]]$S[1:(length(specials[[j]]$S) - 1L)]
-        }
+        saved <- specials[[j]]$.selection
+        if(is.null(saved)) next
+        specials[[j]]$S[[length(specials[[j]]$S)]] <- NULL
+        specials[[j]]$rank <- saved$rank
+        specials[[j]]$null.space.dim <- saved$null
+        specials[[j]]$sp <- saved$sp
+        specials[[j]]$S.scale <- saved$scale
+        specials[[j]]$.selection <- NULL
       }
 
       if(trace[2L])
@@ -90,6 +95,8 @@ sRS <- function(x, y, specials, family, offsets, weights,
       m <- RS(x, y, specials, family, offsets, weights, start, xterms, sterms, control)
 
       m$selection <- list("formula" = xs2formula(xterms, sterms), "select" = TRUE)
+      m$specials <- specials
+      m$sterms <- sterms
     } else {
       if(control$criterion_refit != control$criterion) {
         control$trace <- trace[2L]

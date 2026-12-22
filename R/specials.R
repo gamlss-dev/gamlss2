@@ -96,8 +96,7 @@ special_terms <- function(x, data, binning = FALSE, digits = Inf, ...)
         select <- isTRUE(dots$select)
 
         sj <- mgcv::smoothCon(sj, data = if(binj) dj else data, knots = knots,
-          absorb.cons = absorb.cons, scale.penalty = scale.penalty,
-          null.space.penalty = select)
+          absorb.cons = absorb.cons, scale.penalty = scale.penalty)
 
         for(i in seq_along(sj)) {
           ## Some smooths (notably t2) use different constraints for fitting
@@ -113,9 +112,8 @@ special_terms <- function(x, data, binning = FALSE, digits = Inf, ...)
             sj[[i]]$binning <- bn
             sj[[i]]$sparse_index <- calc_sparse_index(sj[[i]]$X)
           }
-          if(select) {
-            sj[[i]]$S[[length(sj[[i]]$S)]] <- sj[[i]]$S[[length(sj[[i]]$S)]] + diag(1/sqrt(ncol(sj[[i]]$X)), ncol(sj[[i]]$X))
-          }
+          if(select && length(sj[[i]][["S"]]) && !isTRUE(sj[[i]]$fixed))
+            sj[[i]] <- smooth_selection_penalty(sj[[i]])
         }
         sjn <- sapply(sj, function(x) x$label)
         if(changed) {
@@ -153,6 +151,27 @@ special_terms <- function(x, data, binning = FALSE, digits = Inf, ...)
   }
 
   return(sterms)
+}
+
+smooth_selection_penalty <- function(x)
+{
+  p <- ncol(x$X)
+  dim.null <- x$null.space.dim
+  if(isTRUE(dim.null == 0))
+    return(x)
+  ev <- eigen(Reduce("+", x$S), symmetric = TRUE)
+  null <- ev$values <= max(ev$values) * .Machine$double.eps^0.66
+  if(!any(null))
+    return(x)
+  x$.selection <- list(rank = x$rank, null = dim.null, sp = x$sp,
+    scale = x$S.scale)
+  x$S[[length(x$S) + 1L]] <- tcrossprod(ev$vectors[, null, drop = FALSE]) +
+    diag(1 / sqrt(p), p)
+  x$rank <- c(x$rank, p)
+  x$null.space.dim <- 0L
+  x$S.scale <- c(x$S.scale, 1)
+  if(!is.null(x$sp)) x$sp <- c(x$sp, -1)
+  x
 }
 
 ## Calculate index matrix of non-zero elements.
@@ -376,6 +395,7 @@ smooth.construct_score <- function(rss, edf, n, K, criterion)
     "gaic" = list(value = rss + K * edf, rss = 1, edf = K),
     "aicc" = {
       den <- n - edf - 1
+      if(den <= 0) return(list(value = Inf, rss = 0, edf = 0))
       list(value = rss + 2 * edf + 2 * edf * (edf + 1) / den,
         rss = 1, edf = 2 +
           2 * ((2 * edf + 1) * den + edf * (edf + 1)) / den^2)
@@ -553,9 +573,6 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
     cache$bins <- if(control$binning) x$binning else NULL
     cache$sparse_index <- if(control$binning) x$sparse_index else NULL
   }
-  ridge <- if(isTRUE(control$.jr.mode)) 0 else 1e-05
-  S <- diag(ridge, ncol(x$X))
-
   if(!is.null(x$control)) {
     control[names(x$control)] <- x$control
     if(!is.null(control$method))
@@ -583,8 +600,8 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
             ncv.config < 0 || ncv.config != floor(ncv.config))
           stop("NCV lag must be one non-negative integer")
         lag <- as.integer(min(ncv.config, n))
-        ncv.lag <- lag
         if(lag > 0L) {
+          ncv.lag <- lag
           ncv.neigh <- lapply(seq_len(n), function(i)
             seq.int(max(1L, i - lag), min(n, i + lag)))
           ncv.target <- pmin(lag + 1L, seq_len(n))
@@ -639,6 +656,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
     b0 <- if(is.null(transfer$coefficients)) bml else  transfer$coefficients
 
     x$S[[length(x$S) + 1L]] <- pen(b0)
+    if(!is.null(x$sp)) x$sp <- c(x$sp, -1)
   }
 
   ## Set up smoothing parameters.
@@ -673,7 +691,13 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       stop("invalid fixed smoothing parameter specification")
     fixed.sp <- x$sp >= 0
     lambdas[fixed.sp] <- x$sp[fixed.sp]
+    if(!any(fixed.sp)) x$sp <- NULL
   }
+  free <- which(!fixed.sp)
+  fixed.reml <- control$criterion == "reml" && length(x$S) > 0L &&
+    all(fixed.sp) && !isTRUE(control$.jr.mode)
+  ridge <- if(isTRUE(control$.jr.mode) || fixed.reml) 0 else 1e-05
+  S <- diag(ridge, ncol(x$X))
 
   ## Penalty for AIC.
   K <- if(is.null(control$K)) 2 else control$K
@@ -723,6 +747,8 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       rval$g <- drop(crossprod(rval$T, XWz))
       return(rval)
     }
+    if(local.update && rcond(XWX) < sqrt(.Machine$double.eps))
+      return(NULL)
     rval <- try(smooth.construct_dr(
       XWX = XWX, XWz = XWz, S = x$S[[1L]], ridge = dr.ridge,
       rank = x$rank, native = !identical(control$native.wfit, FALSE)
@@ -760,6 +786,83 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       "coefficients" = drop(dr$T %*% alpha),
       "edf" = sum(dr$h / denominator)
     )
+  }
+
+  qr.active <- FALSE
+  qr.roots <- NULL
+  qr.X <- NULL
+  qr.z <- NULL
+  reml_fit <- function(lambdas, Sl, root = NULL) {
+    if(!qr.active) {
+      R <- try(chol(XWX + Sl), silent = TRUE)
+      qr.active <<- inherits(R, "try-error") ||
+        rcond(R, triangular = TRUE) < .Machine$double.eps^0.25
+    }
+    if(!qr.active) {
+      P <- chol2inv(R)
+      b <- drop(backsolve(R, forwardsolve(t(R), XWz)))
+      if(!is.null(root))
+        return(list(vcov = P, coefficients = b, edf = sum(XWX * P),
+          quadratic = sum(root$values * drop(crossprod(root$vectors, b))^2)))
+      return(list("vcov" = P, "coefficients" = b,
+        "edf" = sum(XWX * P),
+        "trace" = vapply(x$S, function(S) sum(P * S), numeric(1L)),
+        "quadratic" = vapply(x$S, function(S)
+          drop(crossprod(b, S %*% b)), numeric(1L))))
+    }
+    if(is.null(qr.roots)) {
+      if(any(!is.finite(w)) || any(w < 0) || any(!is.finite(z)))
+        stop("local REML requires finite responses and non-negative weights")
+      qr.X <<- if(control$binning)
+        x$X[x$binning$match.index, , drop = FALSE] * sqrt(w) else
+        x$X * sqrt(w)
+      qr.z <<- z * sqrt(w)
+      qr.roots <<- if(!is.null(root)) {
+        keep <- seq_len(ncol(XWX) - null.dim)
+        list(sqrt(root$values[keep]) * t(root$vectors[, keep, drop = FALSE]))
+      } else lapply(seq_along(x$S), function(k) {
+        root <- eigen(x$S[[k]], symmetric = TRUE)
+        tolerance <- sqrt(.Machine$double.eps) * max(1, abs(root$values))
+        if(any(root$values < -tolerance))
+          stop("penalty matrix is not positive semi-definite")
+        keep <- if(length(x$rank) >= k) seq_len(x$rank[k]) else
+          which(root$values > tolerance)
+        if(any(root$values[setdiff(seq_along(root$values), keep)] > tolerance))
+          stop("penalty rank does not match its null space")
+        sqrt(pmax(0, root$values[keep])) *
+          t(root$vectors[, keep, drop = FALSE])
+      })
+    }
+    E <- do.call(rbind, Map(function(root, lambda) sqrt(lambda) * root,
+      qr.roots, lambdas))
+    decomposition <- qr(rbind(qr.X, E), LAPACK = TRUE)
+    R <- qr.R(decomposition)
+    if(nrow(R) < ncol(qr.X) ||
+        rcond(R, triangular = TRUE) < .Machine$double.eps)
+      stop("singular local REML augmented design")
+    Ri <- backsolve(R, diag(ncol(qr.X)))
+    pivot <- decomposition$pivot
+    P <- matrix(0, ncol(qr.X), ncol(qr.X))
+    P[pivot, pivot] <- tcrossprod(Ri)
+    b <- drop(qr.coef(decomposition, c(qr.z, rep(0, nrow(E)))))
+    list("vcov" = P, "coefficients" = b,
+      "edf" = sum((qr.X[, pivot, drop = FALSE] %*% Ri)^2),
+      "trace" = vapply(qr.roots, function(root)
+        sum((root[, pivot, drop = FALSE] %*% Ri)^2), numeric(1L)),
+      "quadratic" = vapply(qr.roots, function(root)
+        sum((root %*% b)^2), numeric(1L)))
+  }
+
+  reml_native <- function(basis = NULL) {
+    if(identical(control$native.wfit, FALSE) || !is.double(x$X) ||
+        !is.double(XWX) || !all(vapply(c(x$S, basis),
+          function(S) is.matrix(S) && is.double(S), logical(1L))))
+      return(NULL)
+    rval <- try(.Call(C_calc_smooth_reml, x$X, as.numeric(z), as.numeric(w),
+      XWX, as.numeric(XWz), x$S, as.numeric(lambdas),
+      if(control$binning) x$binning$match.index else NULL,
+      basis, as.numeric(x$rank), PACKAGE = "gamlss2"), silent = TRUE)
+    if(!inherits(rval, "try-error")) rval
   }
 
   if(local.update && length(x$S) == 1L) {
@@ -806,8 +909,8 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       rval$ridge <- 0
       changed <- !is.null(previous.lambdas) &&
         length(previous.lambdas) == length(rval$lambdas) &&
-        all(previous.lambdas > 0) &&
-        any(abs(log(rval$lambdas) - log(previous.lambdas)) >
+        all(previous.lambdas[free] > 0) &&
+        any(abs(log(rval$lambdas[free]) - log(previous.lambdas[free])) >
           sqrt(.Machine$double.eps))
       rval$.rs_smoothing <- list("changed" = changed, "scored" = FALSE,
         "criterion" = control$criterion)
@@ -826,57 +929,67 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       rval <- try(.Call(C_calc_smooth_ml, x$X, as.numeric(z), as.numeric(w),
         XWX, as.numeric(XWz), x$S[[1L]], as.numeric(lambdas),
         as.numeric(null.dim), if(control$binning) x$binning$match.index else NULL,
-        dr, penalty.root, PACKAGE = "gamlss2"), silent = TRUE)
+        dr, penalty.root, localREML, PACKAGE = "gamlss2"), silent = TRUE)
       if(!inherits(rval, "try-error"))
         return(finish_local(rval))
     }
 
     N <- sum(w != 0)
-
-    for(it in 1:50) {
+    low <- 1e-7
+    high <- 1e7
+    for(it in seq_len(if(localREML) 500L else 50L)) {
       if(is.null(dr)) {
-        P <- try(chol2inv(chol(XWX + lambdas * x$S[[1L]])), silent = TRUE)
-        if(inherits(P, "try-error"))
-          P <- solve(XWX + lambdas * x$S[[1L]])
-
-        b <- drop(P %*% XWz)
-        edf <- sum(diag(XWX %*% P))
+        state <- reml_fit(lambdas, lambdas * x$S[[1L]], penalty.root)
+        edf <- state$edf
+        b <- state$coefficients
+        quadratic <- state$quadratic
       } else {
         drs <- dr_fit(lambdas)
         b <- drs$coefficients
         edf <- drs$edf
-      }
-
-      fit <- drop(x$X %*% b)
-
-      if(control$binning)
-        fit <- fit[x$binning$match.index]
-
-      sig2 <- sum(w * (z - fit)^2) / (N - edf)
-      if(is.null(dr)) {
-        alpha <- drop(crossprod(penalty.root$vectors, b))
-        tau2 <- sum(penalty.root$values * alpha^2) / (edf - null.dim)
-      } else {
         alpha <- dr$g / (1 + lambdas * dr$d)
-        tau2 <- sum(dr$d * alpha^2) / (edf - null.dim)
+        quadratic <- sum(dr$d * alpha^2)
       }
 
-      if(tau2 < 1e-07) tau2 <- 1e-07
       lambdas.old <- lambdas
-      lambdas <- sig2/tau2
-      if(lambdas < 1e-07) lambdas <- 1e-07
-      if(lambdas > 1e+07) lambdas <- 1e+07
-      if(abs(lambdas - lambdas.old) < 1e-07 || lambdas > 1e+10) break
+      if(localREML) {
+        numerator <- edf - null.dim
+        if(!is.finite(numerator) || !is.finite(quadratic))
+          stop("non-finite local REML update")
+        if(numerator <= 0 && quadratic == 0) {
+          converged <- TRUE
+          break
+        }
+        tau2 <- if(numerator > 0) quadratic / numerator else Inf
+        lambdas <- max(1e-7, 1 / max(1e-7, tau2))
+        converged <- lambdas == lambdas.old
+        if(it < 50L) {
+          converged <- lambdas.old > 0 && abs(lambdas - lambdas.old) < 1e-7 &&
+            abs(log(lambdas) - log(lambdas.old)) < 1e-7
+        } else if(!converged) {
+          if(lambdas > lambdas.old) low <- lambdas.old else high <- lambdas.old
+          if(lambdas != 1e-7 && lambdas != 1e7)
+            lambdas <- sqrt(low * high)
+          converged <- log(high) - log(low) < 1e-8
+        }
+      } else {
+        fit <- drop(x$X %*% b)
+        if(control$binning) fit <- fit[x$binning$match.index]
+        sig2 <- sum(w * (z - fit)^2) / (N - edf)
+        tau2 <- max(1e-7, quadratic / (edf - null.dim))
+        lambdas <- min(1e7, max(1e-7, sig2 / tau2))
+        converged <- abs(lambdas - lambdas.old) < 1e-7
+      }
+      if(converged) break
     }
 
     ## The last update changes lambda after b, EDF and P were computed.
     ## Return a complete fit at the reported lambda for either solver.
     if(is.null(dr)) {
-      P <- try(chol2inv(chol(XWX + lambdas * x$S[[1L]])), silent = TRUE)
-      if(inherits(P, "try-error"))
-        P <- solve(XWX + lambdas * x$S[[1L]])
-      b <- drop(P %*% XWz)
-      edf <- sum(XWX * P)
+      state <- reml_fit(lambdas, lambdas * x$S[[1L]], penalty.root)
+      P <- state$vcov
+      b <- state$coefficients
+      edf <- state$edf
     } else {
       drs <- calc_smooth_dr_fit(dr, lambdas, native = !identical(control$native.wfit, FALSE))
       b <- drs$coefficients
@@ -887,8 +1000,13 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
     if(control$binning)
       fit <- fit[x$binning$match.index]
 
-    return(finish_local(list("coefficients" = b, "fitted.values" = fit,
-      "edf" = edf, "lambdas" = lambdas, "vcov" = P, "df" = n - edf)))
+    rval <- list("coefficients" = b, "fitted.values" = fit,
+      "edf" = edf, "lambdas" = lambdas, "vcov" = P, "df" = n - edf)
+    if(localREML) {
+      rval$reml.iterations <- it
+      rval$reml.converged <- converged
+    }
+    return(finish_local(rval))
   } else if(localREML) {
     ## The range of the total penalty is unchanged for positive lambdas.
     ## Cache its basis and update all smoothing parameters together.
@@ -922,8 +1040,8 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       rval$ridge <- 0
       changed <- !is.null(previous.lambdas) &&
         length(previous.lambdas) == length(rval$lambdas) &&
-        all(previous.lambdas > 0) &&
-        any(abs(log(rval$lambdas) - log(previous.lambdas)) >
+        all(previous.lambdas[free] > 0) &&
+        any(abs(log(rval$lambdas[free]) - log(previous.lambdas[free])) >
           sqrt(.Machine$double.eps))
       rval$.rs_smoothing <- list("changed" = changed, "scored" = FALSE,
         "criterion" = "reml")
@@ -942,40 +1060,24 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       rval
     }
 
-    native.penalties <- all(vapply(c(x$S, penalty.basis$penalties),
-      function(S) is.matrix(S) && is.double(S), logical(1L)))
-    if(!any(fixed.sp) && !identical(control$native.wfit, FALSE) && is.double(x$X) &&
-        is.double(XWX) && native.penalties) {
-      rval <- try(.Call(C_calc_smooth_reml, x$X, as.numeric(z), as.numeric(w),
-        XWX, as.numeric(XWz), x$S, as.numeric(lambdas),
-        if(control$binning) x$binning$match.index else NULL,
-        penalty.basis$penalties, PACKAGE = "gamlss2"), silent = TRUE)
-      if(!inherits(rval, "try-error"))
-        return(finish_reml(rval))
+    if(!any(fixed.sp)) {
+      rval <- reml_native(penalty.basis$penalties)
+      if(!is.null(rval)) return(finish_reml(rval))
     }
 
-    N <- sum(w != 0)
-    for(it in 1:50) {
+    for(it in seq_len(500L)) {
       Sl <- matrix(0, ncol(XWX), ncol(XWX))
       St <- matrix(0, penalty.basis$rank, penalty.basis$rank)
       for(k in seq_along(x$S)) {
         Sl <- Sl + lambdas[k] * x$S[[k]]
         St <- St + lambdas[k] * penalty.basis$penalties[[k]]
       }
-      P <- chol2inv(chol(XWX + Sl))
+      state <- reml_fit(lambdas, Sl)
       Ps <- chol2inv(chol(St))
-      b <- drop(P %*% XWz)
-      edf <- sum(XWX * P)
-      fit <- drop(x$X %*% b)
-      if(control$binning)
-        fit <- fit[x$binning$match.index]
-      sig2 <- sum(w * (z - fit)^2) / (N - edf)
-
       numerator <- vapply(seq_along(x$S), function(k)
-        sum(Ps * penalty.basis$penalties[[k]]) - sum(P * x$S[[k]]),
+        sum(Ps * penalty.basis$penalties[[k]]) - state$trace[k],
         numeric(1L))
-      quadratic <- vapply(x$S, function(S)
-        drop(crossprod(b, S %*% b)), numeric(1L))
+      quadratic <- state$quadratic
       lambdas.old <- lambdas
       for(k in which(!fixed.sp)) {
         q <- quadratic[k]
@@ -984,32 +1086,34 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
         if(a < 0 && a > -sqrt(.Machine$double.eps)) a <- 0
         lambdas[k] <- if(q <= 0) {
           if(a <= 0) lambdas[k] else 1e+07
-        } else if(a <= 0 || sig2 == 0) {
+        } else if(a <= 0) {
           1e-07
         } else {
-          lambdas[k] * sig2 * a / q
+          lambdas[k] * a / q
         }
       }
       lambdas[!is.finite(lambdas)] <- 1e+07
       lambdas <- pmin(1e+07, pmax(1e-07, lambdas))
       if(any(fixed.sp)) lambdas[fixed.sp] <- x$sp[fixed.sp]
-      if(max(abs(log(lambdas[!fixed.sp]) -
-          log(lambdas.old[!fixed.sp]))) < 1e-07)
-        break
+      converged <- max(abs(log(lambdas[!fixed.sp]) -
+        log(lambdas.old[!fixed.sp]))) < 1e-07
+      if(converged) break
     }
 
     ## Return a complete fit at the smoothing parameters from the last update.
     Sl <- matrix(0, ncol(XWX), ncol(XWX))
     for(k in seq_along(x$S))
       Sl <- Sl + lambdas[k] * x$S[[k]]
-    P <- chol2inv(chol(XWX + Sl))
-    b <- drop(P %*% XWz)
-    edf <- sum(XWX * P)
+    state <- reml_fit(lambdas, Sl)
+    P <- state$vcov
+    b <- state$coefficients
+    edf <- state$edf
     fit <- drop(x$X %*% b)
     if(control$binning)
       fit <- fit[x$binning$match.index]
     return(finish_reml(list("coefficients" = b, "fitted.values" = fit,
-      "edf" = edf, "lambdas" = lambdas, "vcov" = P, "df" = n - edf)))
+      "edf" = edf, "lambdas" = lambdas, "vcov" = P, "df" = n - edf,
+      "reml.iterations" = it, "reml.converged" = converged)))
   } else {
     if(is.null(zWz))
       zWz <- sum(w * z^2)
@@ -1123,7 +1227,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
           }
           root <- if(inherits(gradient.root, "try-error")) NULL else gradient.root
           state$gradient <- calc_smooth_wfit_gradient(XWX, XWz, x$S, l,
-            state, 1e-05, n, K, criterion.code, root = root)
+            state, ridge, n, K, criterion.code, root = root)
         } else {
           P <- state$vcov
           PBP <- P %*% XWX %*% P
@@ -1144,7 +1248,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       if(any(!is.finite(e)) || any(!is.finite(Q)))
         return(Inf)
 
-      if(!is.null(ncv.lag) && ncv.lag > 0L && gradient)
+      if(!is.null(ncv.lag) && gradient)
         return(.Call(C_calc_ncv_lag_gradient, Q, e, ncv.Xw, b, P,
           x$S, ncv.lag, PACKAGE = "gamlss2"))
       if(!is.null(ncv.lag))
@@ -1209,7 +1313,16 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
         return(ncv_eval(l))
       if(!isTRUE(control$logLik) && !is.na(criterion.code) && !rf)
         return(quadratic_eval(l)$value)
-      if(rf && !is.null(dr)) {
+      if(rf && fixed.reml) {
+        state <- reml_native()
+        if(is.null(state)) {
+          Sl <- Reduce("+", Map(function(S, k) k * S, x$S, l))
+          state <- reml_fit(l, Sl)
+        }
+        b <- state$coefficients
+        edf <- state$edf
+        P <- state$vcov
+      } else if(rf && !is.null(dr)) {
         drs <- calc_smooth_dr_fit(dr, l, native = use.native.wfit)
         b <- drs$coefficients
         edf <- drs$edf
@@ -1284,10 +1397,15 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
         if(isTRUE(control$logLik)) {
           etai <- eta
           etai[[j]] <- etai[[j]] + fit
-          rss <- -2 * family$log_likelihood(
-            par = family$map2par(etai),
-            y = y
-          )
+          par <- family$map2par(etai)
+          prior <- control$.rs_weights
+          rss <- if(is.null(prior)) {
+            -2 * family$log_likelihood(par = par, y = y)
+          } else {
+            ll <- family$pdf(par = par, y = y, log = TRUE)
+            keep <- prior != 0
+            -2 * sum(prior[keep] * ll[keep])
+          }
         } else {
           ## Weighted RSS from precomputed crossproducts:
           ## z'Wz - 2 b'X'Wz + b'X'WXb.
@@ -1296,17 +1414,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
             sum(b * (XWX %*% b))
         }
 
-        rval <- switch(
-          tolower(control$criterion),
-          "gcv" = rss * n / (n - edf)^2,
-          "aic" = rss + 2 * edf,
-          "gaic" = rss + K * edf,
-          "aicc" = rss + 2 * edf +
-            (2 * edf * (edf + 1)) / (n - edf - 1),
-          "bic" = rss + log(n) * edf
-        )
-
-        return(rval)
+        return(smooth.construct_score(rss, edf, n, K, control$criterion)$value)
       }
     }
 
@@ -1319,20 +1427,34 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
       }
     }
 
-    if(is.null(x$sp)) {
-      rho <- log(pmax(lambdas, 1e-10))
+    optimize.sp <- length(free) > 0L && !isTRUE(x$fixed)
+    if(optimize.sp) {
+      expand.sp <- function(rho) {
+        l <- lambdas
+        l[free] <- exp(rho)
+        l
+      }
+      rho <- log(pmin(1e10, pmax(lambdas[free], 1e-10)))
+      if(control$criterion == "aicc" && n <= ncol(x$X) + 1L) {
+        while(!is.finite(fl(expand.sp(rho)))) {
+          if(all(rho >= log(1e10)))
+            stop("no finite AICc for this smooth; check sample size and effective degrees of freedom")
+          rho <- pmin(rho + log(10), log(1e10))
+        }
+      }
       eps <- Inf
       lk <- 0L
       while((eps > 0.000001) && (lk < 5L)) {
         rho0 <- rho
         opt <- nlminb(
           rho,
-          objective = function(rho) fl(exp(rho)),
+          objective = function(rho) fl(expand.sp(rho)),
           gradient = if(use.gradient && !ncv) function(rho)
-            quadratic_eval(exp(rho), gradient = TRUE)$gradient else
-            if(ncv && !is.null(ncv.lag) && length(x$S)) function(rho) {
-              out <- ncv_eval(exp(rho), gradient = TRUE)
-              as.numeric(out[[2L]]) * exp(rho)
+            quadratic_eval(expand.sp(rho), gradient = TRUE)$gradient[free] else
+            if(ncv && !is.null(ncv.lag)) function(rho) {
+              out <- ncv_eval(expand.sp(rho), gradient = TRUE)
+              if(!is.list(out)) stop("non-finite neighbourhood cross-validation score")
+              as.numeric(out[[2L]])[free] * exp(rho)
             } else NULL,
           lower = pmax(rho - log(10), log(1e-10)),
           upper = pmin(rho + log(10), log(1e+10))
@@ -1348,7 +1470,7 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
           dr.attempted <- TRUE
         }
       }
-      opt <- list(par = exp(rho))
+      opt <- list(par = expand.sp(rho))
     } else {
       opt <- list(par = x$sp)
     }
@@ -1360,15 +1482,16 @@ smooth.construct_wfit <- function(x, z, w, y, eta, j, family, control, transfer,
   ## a change selected by the smoothing criterion. Compare both criteria for
   ## the same working response; these bookkeeping evaluations are not part of
   ## the smoothing search count.
-  changed <- !is.null(previous.lambdas) &&
+  changed <- optimize.sp && !is.null(previous.lambdas) &&
     length(previous.lambdas) == length(rval$lambdas) &&
-    all(previous.lambdas > 0) && all(rval$lambdas > 0) &&
-    any(abs(log(rval$lambdas) - log(previous.lambdas)) >
+    all(previous.lambdas[free] > 0) && all(rval$lambdas[free] > 0) &&
+    any(abs(log(rval$lambdas[free]) - log(previous.lambdas[free])) >
       sqrt(.Machine$double.eps))
   scored <- FALSE
   improved <- FALSE
   old.criterion <- new.criterion <- NA_real_
-  if(changed && is.null(x$sp)) {
+  if(changed) {
+    previous.lambdas[fixed.sp] <- lambdas[fixed.sp]
     old.criterion <- try(fl(previous.lambdas, count = FALSE), silent = TRUE)
     new.criterion <- try(fl(rval$lambdas, count = FALSE), silent = TRUE)
     scored <- is.numeric(old.criterion) && length(old.criterion) == 1L &&

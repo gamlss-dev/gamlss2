@@ -21,6 +21,7 @@
 #include <R_ext/BLAS.h>
 #include <R_ext/Lapack.h>
 #include <R_ext/Linpack.h>
+#include "gamlss2_reml.h"
 
 #ifndef FCONE
 # define FCONE
@@ -96,7 +97,7 @@ SEXP calc_ncv_lag_gradient(SEXP Q, SEXP e, SEXP Xw, SEXP b, SEXP P,
     error("invalid arguments to calc_ncv_lag_gradient");
   const int n = nrows(Q), p = ncols(Q), lag = INTEGER(lag_)[0];
   if(n <= 0 || nrows(Xw) != n || ncols(Xw) != p || length(b) != p ||
-     nrows(P) != p || ncols(P) != p || lag < 1)
+     nrows(P) != p || ncols(P) != p || lag < 0)
     error("incompatible arguments to calc_ncv_lag_gradient");
   const int K = length(penalties);
   const double *q = REAL(Q), *ep = REAL(e), *xp = REAL(Xw);
@@ -113,29 +114,21 @@ SEXP calc_ncv_lag_gradient(SEXP Q, SEXP e, SEXP Xw, SEXP b, SEXP P,
   for(int k = 0; k < K; k++) gp[k] = 0.0;
   double **wks = (double **) R_alloc((size_t)K, sizeof(double *));
   double **vks = (double **) R_alloc((size_t)K, sizeof(double *));
+  const char upper = 'U', left = 'L', right = 'R';
+  const int one = 1;
+  const double alpha = 1.0, beta = 0.0;
+  double *PS = (double *) R_alloc((size_t) p * p, sizeof(double));
   for(int k = 0; k < K; k++) {
     const double *sk = REAL(VECTOR_ELT(penalties, k));
-    double *w = (double *) R_alloc((size_t)p * (size_t)p, sizeof(double));
-    double *v = (double *) R_alloc((size_t)p, sizeof(double));
-    wks[k] = w; vks[k] = v;
-    for(int col = 0; col < p; col++) for(int row = 0; row < p; row++) {
-      double z = 0.0;
-      for(int a1 = 0; a1 < p; a1++) {
-        double t = 0.0;
-        for(int a2 = 0; a2 < p; a2++)
-          t += sk[a1 + (R_xlen_t)a2 * p] * pptr[a2 + (R_xlen_t)col * p];
-        z += pptr[row + (R_xlen_t)a1 * p] * t;
-      }
-      w[row + (R_xlen_t)col * p] = z;
-    }
-    for(int row = 0; row < p; row++) {
-      double z = 0.0;
-      for(int col = 0; col < p; col++) z += w[row + (R_xlen_t)col * p] * bp[col];
-      v[row] = z;
-    }
+    wks[k] = (double *) R_alloc((size_t)p * p, sizeof(double));
+    vks[k] = (double *) R_alloc((size_t)p, sizeof(double));
+    F77_CALL(dsymm)(&left, &upper, &p, &p, &alpha, pptr, &p,
+      sk, &p, &beta, PS, &p FCONE FCONE);
+    F77_CALL(dgemv)("N", &p, &p, &alpha, PS, &p, bp, &one,
+      &beta, vks[k], &one FCONE);
+    F77_CALL(dsymm)(&right, &upper, &p, &p, &alpha, pptr, &p,
+      PS, &p, &beta, wks[k], &p FCONE FCONE);
   }
-  const char upper = 'U';
-  const int one = 1;
   int info;
   for(int i = 0; i < n; i++) {
     const int first = i > lag ? i - lag : 0;
@@ -647,6 +640,11 @@ SEXP calc_smooth_dr_eval(
       break;
     case 4: {
       double den = n - e - 1.0;
+      if(den <= 0.0) {
+        value = R_PosInf;
+        rss_multiplier = edf_multiplier = 0.0;
+        break;
+      }
       value = r + 2.0 * e + 2.0 * e * (e + 1.0) / den;
       edf_multiplier = 2.0 +
         2.0 * ((2.0 * e + 1.0) * den + e * (e + 1.0)) / (den * den);
@@ -742,7 +740,8 @@ SEXP calc_smooth_dr_fit(SEXP decomposition, SEXP lambda)
 /* Local ML updates with shared matrix and residual workspaces. */
 SEXP calc_smooth_ml(
   SEXP X, SEXP z, SEXP w, SEXP XWX, SEXP XWz, SEXP penalty,
-  SEXP lambda, SEXP null_dim, SEXP index, SEXP decomposition, SEXP penalty_root
+  SEXP lambda, SEXP null_dim, SEXP index, SEXP decomposition, SEXP penalty_root,
+  SEXP unit_dispersion
 )
 {
   if(!isReal(X) || !isMatrix(X) || !isReal(XWX) || !isMatrix(XWX))
@@ -764,7 +763,9 @@ SEXP calc_smooth_ml(
     error("incompatible local ML response");
   }
   double l = asReal(lambda), null = asReal(null_dim);
-  if(!R_FINITE(l) || l < 0.0 || !R_FINITE(null) || null < 0.0 || null > p)
+  int unit = asLogical(unit_dispersion);
+  if(!R_FINITE(l) || l < 0.0 || !R_FINITE(null) || null < 0.0 || null > p ||
+      unit == NA_LOGICAL)
     error("invalid local ML constants");
   int use_dr = !isNull(decomposition);
   const double *Tptr = NULL, *dptr = NULL, *hptr = NULL, *gptr = NULL;
@@ -804,11 +805,11 @@ SEXP calc_smooth_ml(
   const double *weights = REAL(w), *response = REAL(z);
   int N = 0;
   long double zWz = 0.0L, residual_constant = 0.0L;
-  for(int i = 0; i < n; i++) {
+  if(!unit) for(int i = 0; i < n; i++) {
     if(weights[i] != 0.0) N++;
     zWz += (long double) (weights[i] * (response[i] * response[i]));
   }
-  if(use_dr) {
+  if(!unit && use_dr) {
     residual_constant = zWz;
     for(int i = 0; i < p; i++)
       residual_constant -= (long double) gptr[i] * gptr[i];
@@ -819,11 +820,19 @@ SEXP calc_smooth_ml(
   int info = 0;
   double edf = 0.0;
 
-  /* The last pass computes the returned state at the updated lambda.
-     The existing 50 Schall updates and stopping rule are unchanged. */
-  int final = 0;
-  for(int it = 0; it <= 50; it++) {
-    if(it == 50) final = 1;
+  int final = 0, iterations = 0, converged = 0;
+  const int limit = unit ? LOCAL_REML_MAXIT : 50;
+  double low = 1e-7, high = 1e7;
+  local_reml_qr qr = {0};
+  double *condition_work = NULL;
+  int *condition_iwork = NULL;
+  if(!use_dr) {
+    condition_work = (double *) R_alloc(3 * (size_t) p, sizeof(double));
+    condition_iwork = (int *) R_alloc((size_t) p, sizeof(int));
+  }
+  for(;;) {
+    final = converged || iterations == limit;
+    double qr_quadratic = 0.0, qr_trace;
     if(use_dr && final) {
       edf = smooth_dr_fit(p, Tptr, dptr, hptr, gptr, l, b, Pptr);
     } else if(use_dr) {
@@ -835,40 +844,50 @@ SEXP calc_smooth_ml(
       }
       edf = (double) edf_value;
     } else {
-      for(int j = 0; j < p; j++) {
-        for(int i = 0; i <= j; i++) {
-          R_xlen_t ij = i + (R_xlen_t) j * p;
-          Pptr[ij] = B[ij] + l * S[ij];
+      if(!qr.ready) {
+        for(int j = 0; j < p; j++) {
+          for(int i = 0; i <= j; i++) {
+            R_xlen_t ij = i + (R_xlen_t) j * p;
+            Pptr[ij] = B[ij] + l * S[ij];
+          }
+          b[j] = c[j];
         }
-        b[j] = c[j];
-      }
-      F77_CALL(dpotrf)(&upper, &p, Pptr, &p, &info FCONE);
-      if(info != 0) error("local ML Cholesky factorization failed (info = %d)", info);
-      F77_CALL(dpotrs)(&upper, &p, &nrhs, Pptr, &p, b, &p, &info FCONE);
-      if(info != 0) error("local ML triangular solve failed (info = %d)", info);
-      F77_CALL(dpotri)(&upper, &p, Pptr, &p, &info FCONE);
-      if(info != 0) error("local ML inverse failed (info = %d)", info);
-      long double edf_value = 0.0L;
-      for(int j = 0; j < p; j++) {
-        for(int i = 0; i < p; i++) {
-          R_xlen_t ij = i + (R_xlen_t) j * p;
-          R_xlen_t ji = j + (R_xlen_t) i * p;
-          edf_value += (long double) B[ij] * Pptr[i <= j ? ij : ji];
+        if(!local_reml_chol(Pptr, p, condition_work, condition_iwork)) {
+          SEXP rank = PROTECT(ScalarReal(p - null));
+          local_reml_qr_setup(&qr, X, z, w, index, &S, rank, 1);
+          UNPROTECT(1);
         }
       }
-      edf = (double) edf_value;
+      if(qr.ready) {
+        edf = local_reml_qr_fit(&qr, &l, b, Pptr, &qr_quadratic, &qr_trace,
+          condition_work, condition_iwork);
+      } else {
+        F77_CALL(dpotrs)(&upper, &p, &nrhs, Pptr, &p, b, &p, &info FCONE);
+        if(info != 0) error("local ML triangular solve failed (info = %d)", info);
+        F77_CALL(dpotri)(&upper, &p, Pptr, &p, &info FCONE);
+        if(info != 0) error("local ML inverse failed (info = %d)", info);
+        long double edf_value = 0.0L;
+        for(int j = 0; j < p; j++) {
+          for(int i = 0; i < p; i++) {
+            R_xlen_t ij = i + (R_xlen_t) j * p;
+            R_xlen_t ji = j + (R_xlen_t) i * p;
+            edf_value += (long double) B[ij] * Pptr[i <= j ? ij : ji];
+          }
+        }
+        edf = (double) edf_value;
+      }
     }
     /* With a zero-ridge DR metric, RSS and b'Sb need only the spectral
        coefficients. Form observation residuals if subtraction loses precision,
        and compute the fitted values once at the final smoothing parameter. */
     long double rss = residual_constant;
-    if(use_dr && !final) {
+    if(!unit && use_dr && !final) {
       for(int i = 0; i < p; i++) {
         long double difference = (long double) gptr[i] - alpha[i];
         rss += difference * difference;
       }
     }
-    if(!use_dr || final || rss <= sqrt(DBL_EPSILON) * zWz) {
+    if(final || (!unit && (!use_dr || rss <= sqrt(DBL_EPSILON) * zWz))) {
       if(use_dr && !final) {
         F77_CALL(dgemv)(
           &no_transpose, &p, &p, &one, Tptr, &p, alpha, &increment,
@@ -890,7 +909,9 @@ SEXP calc_smooth_ml(
       }
     }
     long double quadratic = 0.0L;
-    if(use_dr) {
+    if(qr.ready) {
+      quadratic = qr_quadratic;
+    } else if(use_dr) {
       for(int i = 0; i < p; i++)
         quadratic += (long double) dptr[i] * alpha[i] * alpha[i];
     } else {
@@ -901,30 +922,58 @@ SEXP calc_smooth_ml(
       for(int i = 0; i < p; i++)
         quadratic += (long double) values[i] * Sb[i] * Sb[i];
     }
-    double sig2 = (double) rss / (N - edf);
-    double tau2 = (double) quadratic / (edf - null);
-    if(tau2 < 1e-7) tau2 = 1e-7;
     double old = l;
-    l = sig2 / tau2;
-    if(l < 1e-7) l = 1e-7;
-    if(l > 1e7) l = 1e7;
-    if(fabs(l - old) < 1e-7 || l > 1e10) final = 1;
+    iterations++;
+    if(unit) {
+      double numerator = edf - null;
+      if(!R_FINITE(numerator) || !R_FINITE((double) quadratic))
+        error("non-finite local REML update");
+      if(numerator <= 0.0 && quadratic == 0.0L) {
+        converged = 1;
+        continue;
+      }
+      double tau2 = numerator > 0.0 ? (double) quadratic / numerator : R_PosInf;
+      l = fmax(1e-7, 1.0 / fmax(1e-7, tau2));
+      converged = l == old;
+      if(iterations < 50) {
+        converged = old > 0.0 && fabs(l - old) < LOCAL_REML_TOL &&
+          fabs(log(l) - log(old)) < LOCAL_REML_TOL;
+      } else if(!converged) {
+        if(l > old) low = old;
+        else high = old;
+        if(l != 1e-7 && l != 1e7) l = sqrt(low * high);
+        converged = log(high) - log(low) < 1e-8;
+      }
+    } else {
+      double sig2 = (double) rss / (N - edf);
+      double tau2 = (double) quadratic / (edf - null);
+      if(tau2 < 1e-7) tau2 = 1e-7;
+      l = sig2 / tau2;
+      if(l < 1e-7) l = 1e-7;
+      if(l > 1e7) l = 1e7;
+      converged = fabs(l - old) < 1e-7;
+    }
   }
   for(int j = 0; j < p; j++)
     for(int i = j + 1; i < p; i++)
       Pptr[i + (R_xlen_t) j * p] = Pptr[j + (R_xlen_t) i * p];
 
   SEXP rval, names;
-  PROTECT(rval = allocVector(VECSXP, 6));
-  PROTECT(names = allocVector(STRSXP, 6));
+  PROTECT(rval = allocVector(VECSXP, unit ? 8 : 6));
+  PROTECT(names = allocVector(STRSXP, unit ? 8 : 6));
   SET_VECTOR_ELT(rval, 0, coefficients);
   SET_VECTOR_ELT(rval, 1, fitted);
   SET_VECTOR_ELT(rval, 2, ScalarReal(edf));
   SET_VECTOR_ELT(rval, 3, ScalarReal(l));
   SET_VECTOR_ELT(rval, 4, P);
   SET_VECTOR_ELT(rval, 5, ScalarReal(n - edf));
-  const char *labels[] = {"coefficients", "fitted.values", "edf", "lambdas", "vcov", "df"};
-  for(int i = 0; i < 6; i++) SET_STRING_ELT(names, i, mkChar(labels[i]));
+  if(unit) {
+    SET_VECTOR_ELT(rval, 6, ScalarInteger(iterations));
+    SET_VECTOR_ELT(rval, 7, ScalarLogical(converged));
+  }
+  const char *labels[] = {"coefficients", "fitted.values", "edf", "lambdas", "vcov", "df",
+    "reml.iterations", "reml.converged"};
+  for(int i = 0; i < (unit ? 8 : 6); i++) SET_STRING_ELT(names, i, mkChar(labels[i]));
   setAttrib(rval, R_NamesSymbol, names);
   UNPROTECT(5);
   return rval;
@@ -1014,6 +1063,10 @@ static SEXP smooth_wfit_gradient(
     case 3: edf_multiplier = K_value; break;
     case 4: {
       double den = n_value - edf - 1.0;
+      if(den <= 0.0) {
+        rss_multiplier = edf_multiplier = 0.0;
+        break;
+      }
       edf_multiplier = 2.0 +
         2.0 * ((2.0 * edf + 1.0) * den + edf * (edf + 1.0)) /
         (den * den);
@@ -1219,7 +1272,7 @@ SEXP calc_smooth_wfit(
       value = rss + K_value * edf;
       break;
     case 4:
-      value = rss + 2.0 * edf +
+      value = n_value <= edf + 1.0 ? R_PosInf : rss + 2.0 * edf +
         (2.0 * edf * (edf + 1.0)) / (n_value - edf - 1.0);
       break;
     default:

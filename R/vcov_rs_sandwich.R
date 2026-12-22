@@ -184,11 +184,6 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
       b <- drop(Q %*% crossprod(z$X, w * response))
       edf <- sum(A * Q)
       residual <- response - drop(z$X %*% b)
-      rss <- sum(w * residual^2)
-      df <- sum(w > 0) - edf
-      if(!is.finite(rss) || rss <= 0 || !is.finite(df) || df <= 0)
-        stop("local RS residual scale is not regular.", call. = FALSE)
-      sig2 <- rss / df
       Ps <- NULL
       if(length(z$S) > 1L) {
         St <- matrix(0, z$basis$rank, z$basis$rank)
@@ -199,13 +194,8 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
           stop("local RS penalty range is singular.", call. = FALSE)
         Ps <- chol2inv(Ls)
       }
-      if(cases) {
+      if(cases)
         QX <- Q %*% t(z$X)
-        dEDF <- w * colSums(QX * (Sl %*% QX))
-        dRSS <- w * residual^2 - 2 * w * residual *
-          drop(crossprod(Sl %*% b, QX))
-        dscale <- dRSS / rss + dEDF / df
-      }
       for(j in seq_along(z$boundary)) {
         k <- z$boundary[j]
         quad <- drop(crossprod(b, z$S[[k]] %*% b))
@@ -214,14 +204,14 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
           if(!is.finite(tau2))
             stop("RS local REML boundary update is not finite.",
               call. = FALSE)
-          raw <- sig2 / max(tau2, 1e-7)
+          raw <- if(tau2 <= 0) Inf else 1 / tau2
         } else {
           num <- sum(Ps * z$basis$penalties[[k]]) -
             sum(Q * z$S[[k]])
           if(quad <= 0 && num <= 0) raw <- lambda[k]
           else if(quad <= 0) raw <- Inf
           else if(num <= 0) raw <- 0
-          else raw <- lambda[k] * sig2 * num / quad
+          else raw <- lambda[k] * num / quad
         }
         slack[z$boundary.ids[j]] <- if(lambda[k] == 1e7)
           log(raw / lambda[k]) else log(lambda[k] / raw)
@@ -243,20 +233,19 @@ vcov_rs_sandwich <- function(object, beta, V, P, blocks, index, X, eta, y,
             stop("local RS smoothing equation is at the variance-floor transition.",
               call. = FALSE)
           if(tau2 < 1e-7) {
-            out[i] <- log(sig2) - log(1e-7) - r[i]
-            if(cases) C[, i] <- dscale
+            out[i] <- -log(1e-7) - r[i]
             next
           }
         }
         if(!is.finite(num) || num <= 0 || !is.finite(quad) ||
             quad <= 0)
           stop("local RS smoothing equation is nonregular.", call. = FALSE)
-        out[i] <- log(sig2) + log(num) - log(quad)
+        out[i] <- log(num) - log(quad)
         if(cases) {
           dnum <- w * colSums(QX * (z$S[[k]] %*% QX))
           dquad <- 2 * w * residual *
             drop(crossprod(z$S[[k]] %*% b, QX))
-          C[, i] <- dscale + dnum / num - dquad / quad
+          C[, i] <- dnum / num - dquad / quad
         }
       }
     }

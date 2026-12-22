@@ -572,8 +572,11 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
         set_step(j, alpha)
   }
 
+  special.control <- control
+  special.control$.rs_weights <- weights
+  smoothing.converged <- TRUE
   ## Start outer loop.
-  while((eps[1L] > stop.eps[1L]) && (iter[1L] < maxit[1L])) {
+  while((eps[1L] > stop.eps[1L] || !smoothing.converged) && (iter[1L] < maxit[1L])) {
     objective.accepted <- FALSE
     safeguard.failed <- FALSE
     ## Old log-likelihood.
@@ -809,7 +812,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
                 special.wfit(sk, e, ew$weights, y, eta, j, family, control,
                   transfer = sfit[[j]][[k]]$transfer, iter = iter)
               } else {
-                special.wfit(sk, e, ew$weights * weights, y, eta, j, family, control,
+                special.wfit(sk, e, ew$weights * weights, y, eta, j, family, special.control,
                   transfer = sfit[[j]][[k]]$transfer, iter = iter)
               }
 
@@ -916,6 +919,9 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
 
     ## Stopping criterion.
     eps[1L] <- abs(llo1 - llo0) / (abs(llo0) + 1e-08)
+    smoothing.converged <- !any(vapply(sfit, function(terms)
+      any(vapply(terms, function(term) identical(term$reml.converged, FALSE),
+        logical(1L))), logical(1L)))
 
     ## A material decrease should have been prevented by the safeguard.
     if(!objective.accepted && iter[1L] > 0L && is.finite(llo0) &&
@@ -1026,7 +1032,7 @@ RS <- function(x, y, specials, family, offsets, weights, start, xterms, sterms, 
   }
 
   converged <- is.finite(eps[1L]) && eps[1L] <= stop.eps[1L] &&
-    !safeguard.failed && all(is.finite(d))
+    !safeguard.failed && smoothing.converged && all(is.finite(d))
 
   rval <- list(
     "fitted.values" = if(stepwise_candidate) NULL else as.data.frame(eta),

@@ -391,8 +391,8 @@ gamlss2.formula <- function(formula, data, family = Normal,
   attr(Xterms, "terms") <- mt
   if(is.null(rval$selection) | isTRUE(rval$selection$select)) {
     rval$xterms <- Xterms
-    rval$sterms <- Sterms
-    rval$specials <- Specials
+    if(is.null(rval$sterms)) rval$sterms <- Sterms
+    if(is.null(rval$specials)) rval$specials <- Specials
   } else {
     attr(rval$xterms, "terms") <- mt
   }

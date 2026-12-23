@@ -139,7 +139,6 @@ support.GAMLSS2 <- function(d, drop = TRUE, ...) {
 ##  s <- try(f$support(as.list(d), ...), silent = TRUE)
 ##  if(drop && nrow(s) == 1L) s[1L, , drop = TRUE] else s
     s <- quantile(d, probs = c(0, 1), elementwise = FALSE, drop = FALSE)
-    print(s)
     distributions3::make_support(
       s[, 1L], s[, 2L], d, drop = drop
     )

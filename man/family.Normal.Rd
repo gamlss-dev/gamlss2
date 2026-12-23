@@ -74,8 +74,7 @@ Parameter \tab Interpretation \tab Range \tab Default link \cr
   positive fallback for degenerate samples.
 
   By default, \code{family(Normal())} uses the analytic score and expected
-  Hessian provided as S3 methods in \pkg{distributions3}. With \code{regression = FALSE},
-  the score remains analytic and the Hessian is numerical by default.
+  Hessian provided as S3 methods in \pkg{distributions3}.
   Set \code{hessian = TRUE} for the analytic observed Hessian or add
   \code{expected = TRUE} for the expected Hessian.
 }
@@ -100,17 +99,14 @@ Parameter \tab Interpretation \tab Range \tab Default link \cr
 \examples{
 ## Normal distributions
 ## compare a change in mean with a change in standard deviation
-x <- seq(-6, 6, length.out = 201)
 d <- Normal(mu = c(0, 2, 0), sigma = c(1, 1, 2))
-matplot(x, t(distributions3::pdf(d, x)), type = "l",
-  lty = 1, col = c(1, 2, 4), lwd = 2, xlab = "x", ylab = "Density")
-legend("topleft", format(d), lty = 1, col = c(1, 2, 4), lwd = 2, bty = "n")
+plot(d)
 
 ## Normal families
 f_default  <- family(Normal())
 f_constr   <- family(Normal(mu = 0, sigma = NA))
 f_logmu    <- family(Normal(), links = c(mu = "log", sigma = "log"))
-f_numeric  <- family(Normal(), score = FALSE, hessian = FALSE, regression = FALSE)
+f_numeric  <- family(Normal(), score = FALSE, hessian = FALSE)
 
 ## compare parameters and their links
 f_default
@@ -127,7 +123,7 @@ air <- transform(airquality, Yearday = 120 + seq_along(Temp))
 m_analytic <- gamlss2(Temp ~ s(Yearday) | ., data = air, family = f_default)
 m_numeric  <- gamlss2(Temp ~ s(Yearday) | ., data = air, family = f_numeric)
 
-## analytic model fits properly, numeric model misses smooth sigma effect
+## similar fit for both models, small differences in optimization
 logLik(m_analytic)
 logLik(m_numeric)
 plot(m_analytic)

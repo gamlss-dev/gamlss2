@@ -5,6 +5,12 @@ hasS3method <- function (method, classes) {
   }))
 }
 
+## shortcut to allow family extraction not only from distributions3 objects but also distributions3 generators 
+family.function <- function(object, ...) {
+  object <- object()
+  family(object, ...)
+}
+
 ## S3 method for generating a gamlss2.family from a distribution object (from distributions3)
 family.distribution <- function(object, links, score = TRUE, hessian = FALSE, update = FALSE, expected = FALSE, initialize = NULL, ...) {
   ## distributions3 class

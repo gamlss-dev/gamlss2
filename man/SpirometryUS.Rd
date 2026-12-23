@@ -91,8 +91,31 @@ A data frame containing 16596 observations on 13 variables.
 }
 
 \examples{
+## data
 data("SpirometryUS", package = "gamlss2")
 summary(SpirometryUS)
+
+## basic normal GAMLSS model
+m <- gamlss2(fev1 ~ s(age) + s(height) + s(weight) | .,
+  data = SpirometryUS, subset = gender == "female")
+
+## typical height/weight across age
+nf <- data.frame(
+  age = 1:8 * 10,
+  height = c(142.3, 164.4, 163.1, 159.8)[rep(1:4, c(1, 2, 2, 3))],
+  weight = c(39.5, 61.4, 75.0, 73.0)[rep(1:4, c(1, 2, 2, 3))],
+  gender = "female"
+)
+
+## fitted normal distributions
+nf$fev1 <- predict(m, newdata = nf)
+
+## corresponding densities
+plot(nf$fev1)
+
+## quantiles across age
+matplot(nf$age, quantile(nf$fev1, c(0.05, 0.5, 0.95)),
+  type = "l", lty = c(2, 1, 2), col = 4, ylim = c(0, 4))
 }
 
 \keyword{datasets}

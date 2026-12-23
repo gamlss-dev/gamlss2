@@ -2462,6 +2462,8 @@ complete_family <- function(family, .links = NULL) {
       apply_deriv(structure(par, class = "distribution"), y, FUN = scr,
         which = which, drop = TRUE, check = FALSE)
     }
+    attr(family[["score"]], "numerical") <- family$names[!vapply(
+      family$names, function(p) is.function(family$score_functions[[p]]), logical(1L))]
   }
 
   ## set up hessian function, either numeric (via family$pdf) or from hessian_functions
@@ -2493,6 +2495,9 @@ complete_family <- function(family, .links = NULL) {
       apply_deriv(structure(par, class = "distribution"), y, FUN = hess,
         which = which, drop = TRUE, check = FALSE)
     }
+    derivatives <- get_deriv_names(family$names, expand = TRUE)
+    attr(family[["hessian"]], "numerical") <- derivatives[!vapply(
+      derivatives, function(p) is.function(family$score_functions[[p]]), logical(1L))]
   }
 
   ## if data type is unknown, process like continuous
@@ -2515,49 +2520,65 @@ print.gamlss2.family <- function(x, full = TRUE, ...)
       links <- x$links$name
     else
       links <- sapply(x$links, function(x) {
-        if(is.character(x)) return(x) else return(x$name)
+        if(is.character(x)) return(x)
+        if(is.list(x) && !is.null(x$name)) return(x$name)
+        "custom"
       })
   } else {
     links <- x$links
   }
 
-  fn <- x$family
-  ln <- paste0(links, "(", x$names, ")")
-  links <- paste(links, collapse = ", ")
-  fn <- paste0(fn, "(", paste(ln, collapse = ", ") ,")")
-
-  txt <- paste(
-    "Family:",
-    fn,
-    if (!is.null(x$full.name)) paste0("(", x$full.name, ")") else NULL
-  )
+  fn <- paste0(x$family, "(", paste(paste0(links, "(", x$names, ")"),
+    collapse = ", "), ")")
+  txt <- paste("Family:", fn,
+    if(!is.null(x$full.name)) paste0("(", x$full.name, ")") else NULL)
 
   cat(paste(strwrap(txt, width = 80, exdent = 10), collapse = "\n"), "\n")
 
-#  cat("Family:", fn, if(!is.null(x$full.name)) paste0("(", x$full.name, ")") else NULL,  "\n")
-#  if(links != "") {
-#    cat(if(length(x$links) > 1) "Link functions:" else "Link function:", links, sep = " ")
-#    cat("\n")
-#  }
-  if(full) {
-    nfun <- names(x[c("transform", "optimizer", "sampler", "results", "predict")])
-    if(!all(is.na(nfun))) {
-      nfun <- nfun[!is.na(nfun)]
-      cat("---\nFamily specific functions:\n")
-      for(j in nfun)
-        cat(" ..$ ", j, "\n", sep = "")
-    }
-    nfun <- names(x[c("score", "hessian")])
-    if(!all(is.na(nfun))) {
-      nfun <- nfun[!is.na(nfun)]
-      cat("---\nDerivative functions:\n")
-      for(j in nfun) {
-        cat(" ..$ ", j, "\n", sep = "")
-        for(i in names(x[[j]]))
-          cat(" .. ..$ ", i, "\n", sep = "")
-      }
+  if(!full) {
+    return(invisible(x))
+  }
+
+  width <- getOption("width")
+  print_line <- function(label, values, indent = 0L) {
+    if(length(values)) {
+      txt <- paste0(label, ": ", paste(values, collapse = ", "))
+      cat(paste(strwrap(txt, width = width, indent = indent, exdent = indent + 2L), collapse = "\n"),
+        "\n", sep = "")
     }
   }
+  available <- function(nams) {
+    nams[vapply(nams, function(nam) is.function(x[[nam]]), logical(1L))]
+  }
+  derivative_status <- function(what) {
+    fun <- x[[what]]
+    if(is.null(fun) && what == "hessian") fun <- x[["hess"]]
+    parameters <- if(what == "score") x$names else
+      get_deriv_names(x$names, expand = TRUE)
+    if(is.function(fun)) {
+      numerical <- attr(fun, "numerical", exact = TRUE)
+      if(is.null(numerical) || !length(numerical)) return("supplied")
+      supplied <- !(parameters %in% numerical)
+    } else if(is.list(fun)) {
+      supplied <- parameters %in% names(fun)[vapply(fun, is.function, logical(1L))]
+    } else {
+      return("numerical fallback")
+    }
+    if(all(supplied)) "supplied" else if(any(supplied))
+      "supplied + numerical fallback" else "numerical fallback"
+  }
+
+  print_line("Type", x$type)
+
+  cat("Derivatives:\n")
+  print_line("score()", derivative_status("score"), indent = 2L)
+  print_line("hessian()", derivative_status("hessian"), indent = 2L)
+  if(is.list(x$initialize))
+    print_line("Initialization", names(x$initialize)[vapply(x$initialize, is.function, logical(1L))])
+  else if(is.function(x$initialize))
+    print_line("Initialization", "supplied")
+  print_line("Family-specific functions",
+    available(c("transform", "optimizer", "sampler", "results", "predict")))
   return(invisible(x))
 }
 

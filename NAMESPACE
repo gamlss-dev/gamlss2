@@ -177,6 +177,7 @@ S3method(anova, gamlss2)
 S3method(drop1, gamlss2)
 S3method(print, drop1.gamlss2)
 
+S3method(family, function)
 S3method(family, distribution)
 S3method(family, GAMLSS)
 S3method(family, Normal)

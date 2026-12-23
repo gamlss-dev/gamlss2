@@ -1,4 +1,5 @@
 \name{family.distribution}
+\alias{family.function}
 \alias{family.distribution}
 \alias{family.GAMLSS}
 \alias{family.gamlss.family}
@@ -29,6 +30,8 @@ package).
 
 \method{family}{GAMLSS}(object, ...)
 
+\method{family}{function}(object, ...)
+
 \method{family}{Poisson}(object, links = NULL, initialize = NULL, ...)
 
 distributions3_family(
@@ -49,7 +52,8 @@ distributions3_family(
 \arguments{
 \item{object}{an object specifying a distribution, typically created by
 \code{\link[distributions3]{Normal}} or \code{\link[distributions3]{Binomial}}
-or \code{\link[gamlss.dist]{GAMLSS}}. Additionally, a
+or \code{\link[gamlss.dist]{GAMLSS}}. Alternatively, a function generating a
+distribution object. Additionally, a
 \code{\link[gamlss.dist]{gamlss.family}} from the \pkg{gamlss.dist} package
 is also supported.}
 
